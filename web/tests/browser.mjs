@@ -48,7 +48,7 @@ try {
   await page.keyboard.press("k");
   await page.locator("button.on").waitFor();
   await page.keyboard.press("]");
-  await page.locator("h1", { hasText: "racket" }).waitFor();
+  await page.locator("h1", { hasText: "Changing orbit" }).waitFor();
   await page.keyboard.press("?");
   await page.locator("dialog[open]").waitFor();
   await page.keyboard.press("Escape");
@@ -63,10 +63,34 @@ try {
   await page.getByText(/Every law held in all 31 runs/).waitFor();
   console.log(await hash());
 
+  // Every declaration can be read, also those without a scene, and leads to its scene if it has one.
+  await page.goto(url);
+  await page.locator(".card").first().waitFor();
+  await page.keyboard.press("l");
+  await page.locator(".areas li").first().waitFor();
+  const listed = await page.$$eval(".areas small", (a) => a.reduce((n, s) => n + parseInt(s.textContent.replaceAll(",", "")), 0));
+  const { libraries } = await (await fetch(`${url}data/bindings.json`)).json();
+  assert.equal(listed, libraries.reduce((n, l) => n + l.stats.declarations, 0), "the areas hold every declaration");
+  await page.keyboard.press("/");
+  await page.keyboard.type("hydrogenatom energylevel_eq");
+  await page.locator(".lean summary").first().click();
+  await page.locator(".lean pre", { hasText: "rydbergEnergy" }).waitFor();
+  await page.locator(".lean a", { hasText: "See it move" }).first().click();
+  await page.locator("h1", { hasText: "Hydrogen" }).waitFor();
+  await page.goto(`${url}#library/${encodeURIComponent("Sᵥₙ_le_log_d")}`);
+  await page.locator(".lean pre", { hasText: "Real.log" }).waitFor();
+  const areas = await page.goto(`${url}#library`).then(() => page.locator(".areas a").first().waitFor()).then(() => page.$$eval(".areas a", (a) => a.map((l) => l.getAttribute("href"))));
+  for (const area of areas) {
+    await page.goto(url + area);
+    await page.locator(".lean summary").first().click();
+    await page.locator(".lean pre").first().waitFor();
+  }
+  console.log(`${listed} declarations in ${areas.length} areas can be read.`);
+
   // A phone in the dark, without sideways scrolling.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "dark" });
-  for (const id of ["", ...ids]) {
+  for (const id of ["", "#library", areas[0], ...ids]) {
     await page.goto(url + id);
     await page.waitForTimeout(60);
     assert((await overflow()) <= 0, `${id || "the gallery"} scrolls sideways`);
@@ -75,5 +99,6 @@ try {
   console.log(`${ids.length} scenes pass.`);
 } finally {
   await browser.close();
-  process.kill(-server.pid);
+  // A server that stopped by itself must not hide the error above.
+  if (server.exitCode === null) process.kill(-server.pid);
 }

@@ -159,6 +159,17 @@ dd { margin: 0; }
 .lean small { color: var(--muted); }
 .lean code { overflow-wrap: anywhere; }
 .lean pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; background: var(--panel); padding: 10px; border-radius: 8px; margin: 8px 0; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.library .logo { margin-bottom: 20px; }
+.library .find { display: flex; flex-wrap: wrap; gap: 8px; width: min(620px, 100%); margin-top: 10px; }
+.library .find input { flex: 1 1 260px; margin: 0; }
+.library h3 { margin: 22px 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); overflow-wrap: anywhere; }
+.library .lean { padding: 7px 0; max-width: 110ch; }
+.library .lean p { margin: 6px 0; max-width: 80ch; white-space: pre-line; overflow-wrap: anywhere; }
+.library .more { justify-self: start; }
+.areas { list-style: none; padding: 0; display: grid; gap: 16px 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.areas a { display: block; font-size: 16px; font-weight: 600; }
+.areas small { color: var(--muted); }
 
 @media (max-width: 1080px) {
   .app { grid-template-columns: minmax(0, 1fr); height: auto; }

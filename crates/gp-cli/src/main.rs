@@ -1,6 +1,7 @@
 //! `gp`: everything GrandPhysics does, without the IDE.
 
 mod bench;
+mod library;
 mod serve;
 
 use anyhow::{Context, Result, bail, ensure};
@@ -63,7 +64,9 @@ enum Cmd {
         #[arg(long)]
         against: Option<PathBuf>,
     },
-    /// Write the scene catalog and its Lean bindings for the web player.
+    /// Count, for each area of the libraries, what can be read and what a scene draws.
+    Coverage,
+    /// Write the scene catalog, its Lean bindings and the whole library for the web player.
     Export {
         #[arg(default_value = "web/public/data")]
         dir: PathBuf,
@@ -267,9 +270,13 @@ fn export(root: &Path, dir: &Path) -> Result<()> {
     }
     let libraries: Vec<_> = indexes
         .iter()
-        .map(|ix| serde_json::json!({"repo": ix.repo, "commit": ix.commit, "stats": ix.stats()}))
+        .map(|ix| {
+            let url = registry.get(&ix.repo).map(|r| r.url.trim_end_matches(".git").to_owned()).unwrap_or_default();
+            serde_json::json!({"repo": ix.repo, "url": url, "commit": ix.commit, "stats": ix.stats()})
+        })
         .collect();
     std::fs::create_dir_all(dir)?;
+    library::write(dir, &library::areas(&indexes, &catalog))?;
     std::fs::write(dir.join("catalog.json"), serde_json::to_string(&catalog)?)?;
     std::fs::write(
         dir.join("bindings.json"),
@@ -439,6 +446,10 @@ fn main() -> Result<()> {
                 let exact: Index = read_index(&file)?;
                 compare(&ix, &exact);
             }
+            Ok(())
+        }
+        Cmd::Coverage => {
+            library::coverage(&library::areas(&indexes(&root)?, &gp_sim::catalog()));
             Ok(())
         }
         Cmd::Export { dir } => export(&root, &root.join(dir)),

@@ -18,7 +18,10 @@ import { type Theme, useTheme } from "./theme";
 // Three.js is large, and only the scenes with a cloud need it.
 const Cloud = lazy(() => import("./Cloud"));
 
+const Library = lazy(() => import("./Library"));
+
 const LIVE = "live";
+const LIBRARY = /^library(?:\/(.*))?$/;
 const SPEEDS = [0.25, 0.5, 1, 2];
 
 export interface Binding {
@@ -31,16 +34,20 @@ export interface Binding {
 }
 
 export interface Bindings {
-  libraries: { repo: string; commit: string; stats: { declarations: number; propositions: number } }[];
+  libraries: { repo: string; url: string; commit: string; stats: { declarations: number; propositions: number } }[];
   decls: Record<string, Binding>;
 }
 
-/** `#orbit?a=2&e=0.3` names a scene and the sliders that differ from their defaults. */
+/** `#orbit?a=2&e=0.3` names a scene and the sliders that differ from their defaults. Lean names may hold any letter. */
 function parse(hash: string): { id: string; params: Params } {
   const [id = "", query = ""] = hash.replace(/^#/, "").split("?");
   const params: Params = {};
   for (const [k, v] of new URLSearchParams(query)) if (v !== "" && Number.isFinite(Number(v))) params[k] = Number(v);
-  return { id, params };
+  try {
+    return { id: decodeURIComponent(id), params };
+  } catch {
+    return { id, params };
+  }
 }
 
 function useRoute() {
@@ -182,11 +189,13 @@ function Lean({ lean, binding }: { lean: LeanRef; binding?: Binding }) {
         {binding ? `${binding.kind} ${lean.name} ${binding.signature}` : lean.name}
       </pre>
       {binding?.doc && <p>{binding.doc}</p>}
-      {binding?.source && (
-        <a href={binding.source} target="_blank" rel="noreferrer">
-          Open the source, line {binding.line}
-        </a>
-      )}
+      <p className="links">
+        {binding?.source && (
+          <a href={binding.source} target="_blank" rel="noreferrer">
+            Open the source, line {binding.line}
+          </a>
+        )}
+      </p>
     </details>
   );
 }
@@ -230,6 +239,7 @@ const KEYS = [
   ["K", "Keep this run to compare, or let it go"],
   ["[ ]", "Previous or next scene"],
   ["G", "All scenes"],
+  ["L", "The whole library"],
   ["/", "Search"],
   ["?", "This list"],
 ];
@@ -507,7 +517,7 @@ function Player({ core, bindings, catalog, theme, id, initial, live }: { core: C
               ))}
               {library && (
                 <p className="muted small">
-                  From {library.repo} at {library.commit.slice(0, 10)}: {library.stats.declarations.toLocaleString("en")} declarations.
+                  From {library.repo} at {library.commit.slice(0, 10)}: {library.stats.declarations.toLocaleString("en")} declarations. <a href="#library">Read them all</a>
                 </p>
               )}
             </section>
@@ -543,10 +553,12 @@ export function App({ core, bindings }: { core: Core; bindings: Bindings }) {
   const route = useRoute();
   const live = route.id === LIVE;
   const spec = catalog.find((s) => s.id === route.id);
+  const place = LIBRARY.exec(route.id);
+  const title = place ? "Library" : spec?.title;
 
   useEffect(() => {
-    document.title = spec ? `${spec.title} · GrandPhysics` : "GrandPhysics";
-  }, [spec]);
+    document.title = title ? `${title} · GrandPhysics` : "GrandPhysics";
+  }, [title]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const typing = e.target instanceof HTMLElement && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
@@ -555,11 +567,20 @@ export function App({ core, bindings }: { core: Core; bindings: Bindings }) {
         e.preventDefault();
         document.getElementById("search")?.focus();
       } else if (e.key === "g") location.hash = "";
+      else if (e.key === "l") location.hash = "library";
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, []);
 
-  if (!live && !spec) return <Gallery core={core} catalog={catalog} theme={theme} logo={theme.dark ? logoDark : logoLight} />;
+  const logo = theme.dark ? logoDark : logoLight;
+  if (place) {
+    return (
+      <Suspense fallback={null}>
+        <Library bindings={bindings} catalog={catalog} place={place[1] ?? ""} logo={logo} />
+      </Suspense>
+    );
+  }
+  if (!live && !spec) return <Gallery core={core} catalog={catalog} theme={theme} logo={logo} declarations={bindings.libraries.reduce((n, l) => n + l.stats.declarations, 0)} />;
   return <Player key={route.id} core={core} bindings={bindings} catalog={catalog} theme={theme} id={route.id} initial={route.params} live={live} />;
 }
