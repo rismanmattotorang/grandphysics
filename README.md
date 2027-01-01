@@ -163,7 +163,7 @@ Version 0.1, an early release.
 | | |
 |---|---|
 | Works, and is tested | IDE on Linux, web player, desktop player, command line, agent tools, Lean proofs |
-| Builds and runs on a test machine, not signed by Apple | IDE on macOS, for Intel and Apple silicon |
+| Builds, passes its tests and plays a scene on hosted machines, not signed by Apple | IDE on macOS, for Intel and Apple silicon |
 | Written but not tested | Calls to the live model services, real GPU hardware |
 | Not started | Windows build, TPU and other accelerators, a study with learners |
 

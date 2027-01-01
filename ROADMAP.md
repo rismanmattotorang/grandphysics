@@ -8,8 +8,8 @@ Each phase rests on the one before it. A phase is **green** when every item in i
 | [1. Visualization](#phase-1-visualization) | Fields, three dimensions and new physics | Done |
 | [2. Experience](#phase-2-experience) | A learner predicts, tests and understands without a manual | Done |
 | [3. Agents](#phase-3-agents) | AI that works with checked tools | Done |
-| [4. Platforms](#phase-4-platforms) | The IDE on macOS, and real hardware | In progress |
-| [5. Launch](#phase-5-launch) | Website, film, README and paper | In progress |
+| [4. Platforms](#phase-4-platforms) | The IDE on macOS, built and tested on hosted machines | Done |
+| [5. Launch](#phase-5-launch) | Website, film, README and paper | Done |
 | [Later](#later) | What needs people, hardware or time we do not have yet | Open |
 
 ## Phase 0. Foundation
@@ -18,6 +18,7 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 
 - [x] Scene contract, simulator, twelve scenes, law checks
 - [x] Index of Lean sources, repository manager
+- [x] Index of all of PhysLib from compiled modules, with every cited theorem looked up in it
 - [x] Propositions P1 to P8 in Lean
 - [x] Stage, goals panel and Lean language in the IDE
 - [x] Web player and Tauri window
@@ -64,7 +65,7 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 
 - [x] IDE build for macOS, on Intel and Apple silicon, in CI
 - [x] The IDE starts on macOS, and the Stage plays a scene there
-- [ ] The IDE's tests pass on macOS
+- [x] The IDE's tests pass on macOS, on Intel and Apple silicon
 
 **Acceptance.** The CI run leaves a downloadable application.
 
@@ -72,7 +73,7 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 
 - [x] Final sweep across all phases
 - [x] New screenshots and an introduction film
-- [ ] Website on GitHub Pages with the live player
+- [x] Website on GitHub Pages with the live player
 - [x] README and paper revised to the released version
 
 **Acceptance.** Every number and picture in the public texts comes from the released commit.
@@ -88,4 +89,3 @@ These need something that development in the cloud cannot supply.
 | TPU backend through PJRT | Access to a TPU |
 | Success rates of AI authors | A budget for model calls |
 | Study with learners | Participants and an approved protocol |
-| Elaborated index of all of PhysLib | Mathlib's build cache in CI |

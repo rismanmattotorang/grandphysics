@@ -49,6 +49,8 @@ jobs:
           lake build
           lake env lean Audit.lean | tee audit.txt
           ! grep -oE "\[[^]]*\]" audit.txt | tr -d '[] ' | tr ',' '\n' | grep -vxE "propext|Classical.choice|Quot.sound"
+      - name: The exporter finds sorry behind other lemmas
+        run: scripts/exporter-test.sh
 
   verified:
     runs-on: ubuntu-latest

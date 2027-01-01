@@ -192,7 +192,7 @@ The simulator defines a scene as a pure function from parameters and time to a f
 \centering\input{figures/pipeline}
 \caption{Two routes to a scene. Route A starts from an existing Lean definition. Route B starts from Rust and obtains the Lean functions by translation. They meet in the simulator.}\label{fig:pipeline}
 \end{figure*}
-Fig.~\ref{fig:pipeline} gives both routes. Route~A begins with an index of the library. The scanner reads source text, so a fresh clone can be browsed without building Mathlib, which takes hours. It records the name, kind, signature, documentation and line of each declaration, and whether its body contains \code{sorry}. A second exporter, written in Lean, reads compiled modules and lists the elaborated types and dependencies. On our own proofs, the two agree on all 63 names.
+Fig.~\ref{fig:pipeline} gives both routes. Route~A begins with an index of the library. The scanner reads source text, so a fresh clone can be browsed without building Mathlib, which takes hours. It records the name, kind, signature, documentation and line of each declaration, and whether its body contains \code{sorry}. A second exporter, written in Lean, reads compiled modules and lists the elaborated types and dependencies. On our own proofs, the two agree on all 63 names. On all of PhysLib, the exporter confirms 32{,}292 of the 32{,}296 names that the scanner finds. It adds 1{,}792 more, such as unnamed instances.
 
 A person then writes the scene in Rust, or in the scene language of Section~\ref{sec:routes}, and binds it to declarations by name. We want to be exact about this step. Lean's real numbers are not computable, so no tool can run \leanname{trajectory} directly. The Rust code is a transcription to 64-bit floating point, and the binding records the claim that it is faithful. The command \code{gp check} confirms that each cited name exists, and the law monitor tests the consequences.
 
@@ -307,7 +307,7 @@ Index again, no changes & 21\,ms & \\
 \end{figure}
 \textbf{Devices.} Fig.~\ref{fig:forces} compares force kernels for gravity with $n$ bodies, the standard all-pairs method~\cite{nyland2007}. Four threads gain a factor of 3.1 at 8{,}192 bodies. We had no GPU to measure. CPU and GPU backends exist, the latter through wgpu on Vulkan, Metal and Direct3D~12. TPUs and other accelerators are an interface without an implementation. The kernel is available to the library and the benchmark and is not yet used by a built-in scene.
 
-\textbf{Correctness.} All 44 law checks pass, and all 68 cited names resolve at the pinned commit. Each of the 20 questions has exactly one right option. A browser test answers every question, sweeps a slider, and uses the player by keyboard alone and at the width of a phone. The check earned its place during development, when it found two citations with a wrong namespace.
+\textbf{Correctness.} All 44 law checks pass, and all 68 cited names resolve at the pinned commit. All 68 are compiled, and none rests on \code{sorry}. Each of the 20 questions has exactly one right option. A browser test answers every question, sweeps a slider, and uses the player by keyboard alone and at the width of a phone. The check earned its place during development, when it found two citations with a wrong namespace.
 
 \textbf{Editor.} We built and ran the IDE on Linux and exercised the Stage, the sliders, live scene files, the goals panel, the agent tools and the jump from a scene to its Lean source. A clean build of Zed took 12.5 minutes on the same machine, and a rebuild after a change to our crate about 15 seconds.
 
@@ -316,7 +316,7 @@ Index again, no changes & 21\,ms & \\
   \item \textbf{No learner study.} The studies we cite concern other tools. Whether GrandPhysics helps anyone learn is open.
   \item \textbf{Transcription.} The step from a Lean definition to Rust is made by a person and supported by checks, not by a proof.
   \item \textbf{Meaning.} A scene that conserves its stated quantities can still model the wrong system, and a proved theorem can say less than its reader believes. The tools show both, and a person has to read them.
-  \item \textbf{Platforms.} We developed and tested the IDE on Linux. The macOS builds for Intel and Apple silicon open and play a scene on hosted test machines. They are not signed by Apple, and nobody has used them for a working day. Windows has not been built.
+  \item \textbf{Platforms.} We developed and tested the IDE on Linux. The macOS builds for Intel and Apple silicon pass the same tests and play a scene on hosted machines. They are not signed by Apple, and nobody has used them for a working day. Windows has not been built.
   \item \textbf{Linear cost model.} All-pairs forces cost $O(n^2)$, so the planner counts pairs, not bodies. Proposition~\ref{p:planner} then applies as far as the cost per pair is constant.
   \item \textbf{Screening is not a sandbox.} Lean drafts run in the elaborator with the rights of the user.
 \end{itemize}

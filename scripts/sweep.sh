@@ -30,6 +30,7 @@ step lint    cargo clippy --all-targets -- -D warnings
 step test    cargo test
 step laws    cargo run --release -q -p gp-cli -- check examples/*.gpscene.json
 need lake lean && (cd lean && audit) > "$logs/lean.log" 2>&1 && echo "  ok    lean" || failed+=(lean)
+need lake exporter && step exporter scripts/exporter-test.sh
 need npm web && { pushd web > /dev/null; logs=../$logs step web web; popd > /dev/null; }
 if [ "${1:-}" = ide ]; then pushd zed > /dev/null; logs=../$logs step ide cargo test -p gp_stage; popd > /dev/null; fi
 

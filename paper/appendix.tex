@@ -118,7 +118,7 @@ A frame is \code{\{t, panels, readouts\}}. A panel has a title, a view rectangle
 Limits: 64\,KB per file, 12 state variables, 200 shapes, 8 trails, 2{,}000 characters per formula, nesting depth 48, duration up to 600\,s. Unknown fields and unknown names are errors.
 
 \subsection{Index file, schema \code{grandphysics.index/1}}
-The file maps each module name to its path, the SHA-256 hash of its source and its declarations. A declaration has \code{name}, \code{kind}, \code{signature}, \code{line}, and optionally \code{doc}, \code{sorry} and \code{private}. The elaborated exporter adds \code{uses}.
+The file maps each module name to its path, the SHA-256 hash of its source and its declarations. A declaration has \code{name}, \code{kind}, \code{signature}, \code{line}, and optionally \code{doc}, \code{sorry} and \code{private}. The exporter adds \code{uses}.
 
 \subsection{Backend interface}
 \begin{lstlisting}

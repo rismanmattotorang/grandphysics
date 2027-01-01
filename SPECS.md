@@ -119,6 +119,8 @@ Schema `grandphysics.index/1`:
 - `sorry` and `private` appear only when true.
 - A refresh must reuse an entry when its hash is equal, and the result must equal a fresh index. (P8)
 - `lean/GPExport.lean` writes the same schema from compiled modules, with elaborated types and a `uses` list. `gp index --against` compares the two.
+- In the scan, `sorry` means that the text of the declaration contains it. In the exporter's index it must also be true when a proof rests on another declaration of the project that is not proved.
+- `gp check --exact <file>` must fail when a cited name is missing from the exporter's index, or rests on `sorry` there. `.github/workflows/index.yml` runs it on all of PhysLib and keeps the index as an artifact.
 
 ## 8. Repositories
 
@@ -145,8 +147,8 @@ The planner times each backend at 128 and 1,536 bodies, fits setup time and time
 |---|---|
 | CPU, one core and many | Done |
 | GPU through wgpu: Vulkan, Metal, Direct3D 12 | Done. Tested with a software driver only. |
-| CUDA, ROCm, native Metal | Milestone M6 |
-| TPU and other accelerators through PJRT | Milestone M9 |
+| CUDA, ROCm, native Metal | Open, needs the hardware. See [Later](ROADMAP.md#later). |
+| TPU and other accelerators through PJRT | Open, needs access to a TPU |
 
 The kernel serves the library and `gp bench`. No built-in scene uses it yet.
 
