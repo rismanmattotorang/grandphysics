@@ -12,8 +12,8 @@ Each phase rests on the one before it. A phase is **green** when every item in i
 | [5. Launch](#phase-5-launch) | Website, film, README and paper | Done |
 | [6. Coverage](#phase-6-coverage) | All of PhysLib can be read, and every area of physics in it has a scene | Done |
 | [7. Local AI](#phase-7-local-ai) | Strong small models run on the learner's own machine | Done |
-| [8. Cloud AI and settings](#phase-8-cloud-ai-and-settings) | Cloud providers as an option, keys in the keychain, one page of settings | Next |
-| [9. Agents](#phase-9-agents) | An assistant that works the same with a local and a cloud model | Open |
+| [8. Cloud AI and settings](#phase-8-cloud-ai-and-settings) | Cloud providers as an option, keys in the keychain, one page of settings | Done |
+| [9. Agents](#phase-9-agents) | An assistant that works the same with a local and a cloud model | Next |
 | [10. Knowledge graph](#phase-10-knowledge-graph) | The assistant finds what is proved, with a source for every link | Done |
 | [11. Knowledge on screen](#phase-11-knowledge-on-screen) | A learner sees sources for a question, and what to open next | Done |
 | [12. Faster engine](#phase-12-faster-engine) | Apple silicon, new model architectures, GPU | Open |
@@ -115,12 +115,12 @@ The research is in [`docs/research/hybrid-ai.md`](docs/research/hybrid-ai.md).
 
 ## Phase 8. Cloud AI and settings
 
-- [ ] Claude, OpenAI, OpenRouter and DeepSeek with streaming and tools
-- [ ] A local server (Ollama, LM Studio, llama.cpp) as the path to a GPU
-- [ ] Keys in the system keychain, with a test for each
-- [ ] Settings in the IDE: local or cloud, model, limits, privacy, and what to do when something fails
+- [x] Claude, OpenAI, OpenRouter and DeepSeek with streaming and tools
+- [x] A local server (Ollama, LM Studio, llama.cpp) as the path to a GPU
+- [x] Keys in the system keychain, with a test for each
+- [x] Settings in the IDE: local or cloud, model, limits, privacy, and what to do when something fails
 
-**Acceptance.** Every provider passes the same tests against a mock server. No key is ever in a file or a log.
+**Acceptance.** Every provider passes the same tests against a mock server, because the project has no keys to test with. No key is ever in a file or a log.
 
 ## Phase 9. Agents
 

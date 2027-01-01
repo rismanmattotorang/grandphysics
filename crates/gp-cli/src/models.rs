@@ -1,6 +1,9 @@
-//! `gp ai models` and its neighbors: the local models on this machine.
+//! `gp ai models`, `status`, `use` and `key`: which AI answers, and what it needs.
 
 use anyhow::{Context, Result, bail, ensure};
+use gp_ai::keys::{self, Secret, Source};
+use gp_ai::settings::Engine;
+use gp_ai::{Mode, Provider, Settings, chat, cloud, meter};
 use gp_local::store::{State, size};
 use gp_local::{Cancel, Fit, Machine, ModelSpec, Store, catalog};
 use std::io::{IsTerminal, Write};
@@ -30,7 +33,8 @@ pub fn ready(id: Option<&str>) -> Result<(&'static ModelSpec, std::path::PathBuf
 
 pub fn list() {
     let (machine, store) = (Machine::detect(), Store::default());
-    println!("{}\n", machine.summary());
+    println!("{}", machine.summary());
+    println!("Memory is read at {:.0} GB/s. The engine uses {}.\n", machine.bandwidth / 1e9, machine.kernels);
     let default = catalog::default_for(&machine).map(|m| &m.id);
     for m in catalog::all() {
         let state = match store.state(m) {
@@ -51,7 +55,13 @@ pub fn list() {
             println!("    The maker reports: {}.", scores.join(", "));
         }
     }
-    println!("\nModels are kept in {}", store.dir().display());
+    println!("\nModels are kept in {}\n", store.dir().display());
+    for p in cloud::providers() {
+        println!("{} (cloud, `--provider {}`). {}", p.name, p.id.id(), p.note);
+        for m in &p.models {
+            println!("    {:<32} {}", m.id, m.about);
+        }
+    }
 }
 
 pub fn download(id: Option<&str>) -> Result<()> {
@@ -92,5 +102,118 @@ pub fn verify(id: Option<&str>) -> Result<()> {
 pub fn remove(id: &str) -> Result<()> {
     let m = choose(Some(id))?;
     println!("Removed {}, which frees {}.", m.name, size(Store::default().remove(m)?));
+    Ok(())
+}
+
+pub fn settings() -> Settings {
+    let (s, note) = Settings::load(&Settings::path());
+    if let Some(note) = note {
+        eprintln!("{note}");
+    }
+    s
+}
+
+/// Sets the model of the AI that the settings choose.
+pub fn set_model(s: &mut Settings, model: String) -> Result<()> {
+    match (s.mode, s.local.engine) {
+        (Mode::Cloud, _) => {
+            s.cloud.models.insert(s.cloud.provider, model);
+        }
+        (Mode::Local, Engine::Server) => s.local.server_model = model,
+        (Mode::Local, Engine::BuiltIn) => s.local.model = Some(choose(Some(&model))?.id.clone()),
+    }
+    Ok(())
+}
+
+pub fn choose_ai(provider: Option<Provider>, model: Option<String>, server: Option<String>) -> Result<()> {
+    let mut s = settings();
+    match provider {
+        Some(p) => {
+            ensure!(server.is_none(), "--server goes with `gp ai use local`");
+            (s.mode, s.cloud.provider) = (Mode::Cloud, p);
+        }
+        None => {
+            s.mode = Mode::Local;
+            s.local.engine = if server.is_some() { Engine::Server } else { Engine::BuiltIn };
+            if let Some(url) = server {
+                let models = chat::server_models(&url)?;
+                println!("The server offers: {}", models.join(", "));
+                (s.local.server_url, s.local.server_model) = (url, String::new());
+            }
+        }
+    }
+    if let Some(m) = model {
+        set_model(&mut s, m)?;
+    }
+    s.save(&Settings::path()).with_context(|| format!("saving {}", Settings::path().display()))?;
+    status()
+}
+
+pub fn status() -> Result<()> {
+    let s = settings();
+    match (s.mode, s.local.engine) {
+        (Mode::Local, Engine::BuiltIn) => match chat::local_choice(&s, &Store::default()) {
+            Ok(m) => println!("Local AI with {}. Nothing leaves this machine.", m.name),
+            Err(e) => println!("Local AI, not ready. {} Run `gp ai download`.", e.message),
+        },
+        (Mode::Local, Engine::Server) => println!("Local AI through the server at {}.", s.local.server_url),
+        (Mode::Cloud, _) => {
+            let p = s.cloud.provider;
+            println!(
+                "Cloud AI: {} with {}. Questions are sent to {}.",
+                p.info().name,
+                s.cloud.model(p),
+                p.info().maker
+            );
+            let (used, limit) = (meter::today(&meter::path()).tokens, s.limits.cloud_tokens_per_day);
+            let limit = if limit == 0 { "no limit".into() } else { format!("a limit of {limit}") };
+            println!("{used} tokens used today, with {limit}.");
+        }
+    }
+    let mut unavailable = None;
+    for p in Provider::ALL {
+        let state = match keys::find(p) {
+            Ok(Some((k, Source::Environment))) => format!("key {} from {}", k.hint(), p.info().key_var),
+            Ok(Some((k, Source::Keychain))) => format!("key {} from the keychain", k.hint()),
+            Ok(None) => "no key".into(),
+            Err(e) => {
+                unavailable = Some(e.message);
+                "no key".into()
+            }
+        };
+        println!("    {:<12} {state}", p.info().name);
+    }
+    if let Some(why) = unavailable {
+        println!("{why}");
+    }
+    println!("Settings: {}", Settings::path().display());
+    Ok(())
+}
+
+pub fn set_key(p: Provider) -> Result<()> {
+    let info = p.info();
+    if std::io::stdin().is_terminal() {
+        println!("Create a key at {}, paste it here and press Enter.", info.key_page);
+    }
+    let mut line = String::new();
+    std::io::stdin().read_line(&mut line)?;
+    let key = Secret::new(&line)?;
+    chat::test_key(p, &key, settings().cloud.model(p))?;
+    keys::save(p, &key)?;
+    println!("{} accepted the key. It is in the system keychain.", info.name);
+    Ok(())
+}
+
+pub fn test_key(p: Provider) -> Result<()> {
+    let (key, _) = keys::find(p)?.with_context(|| format!("there is no key for {}", p.info().name))?;
+    let s = settings();
+    chat::test_key(p, &key, s.cloud.model(p))?;
+    println!("{} accepts the key for {}.", p.info().name, s.cloud.model(p));
+    Ok(())
+}
+
+pub fn remove_key(p: Provider) -> Result<()> {
+    let found = keys::remove(p)?;
+    println!("{}", if found { "The key is deleted." } else { "There was no key in the keychain." });
     Ok(())
 }

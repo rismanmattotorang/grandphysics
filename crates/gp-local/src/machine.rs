@@ -26,18 +26,52 @@ impl Machine {
         let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
         let cores = sysinfo::System::physical_core_count().unwrap_or(threads).clamp(1, threads);
         let probe = smiley_core::telem::Machine::cached(cores);
-        Self { cpu, cores, memory, bandwidth: probe.bandwidth, kernels: probe.simd.into() }
+        let bandwidth = best(&crate::store::home().join("machine.json"), &cpu, cores, probe.bandwidth);
+        Self { cpu, cores, memory, bandwidth, kernels: probe.simd.into() }
     }
 
     /// One line for people.
     pub fn summary(&self) -> String {
         format!(
-            "{}, {} cores, {:.0} GB of memory read at {:.0} GB/s, engine kernels: {}",
+            "{}, {} cores, {:.0} GB of memory",
             if self.cpu.is_empty() { "Unknown processor" } else { &self.cpu },
             self.cores,
-            self.memory as f64 / 1e9,
-            self.bandwidth / 1e9,
-            self.kernels
+            self.memory as f64 / 1e9
         )
+    }
+}
+
+#[derive(Serialize, Deserialize)]
+struct Measured {
+    cpu: String,
+    cores: usize,
+    bandwidth: f64,
+}
+
+/// The highest speed seen on this machine. Another program can only make a
+/// measurement too low, and a low one would hide good models.
+fn best(file: &std::path::Path, cpu: &str, cores: usize, now: f64) -> f64 {
+    let old = std::fs::read(file).ok().and_then(|b| serde_json::from_slice::<Measured>(&b).ok());
+    let old = old.filter(|m| m.cpu == cpu && m.cores == cores).map_or(0.0, |m| m.bandwidth);
+    if now > old {
+        let m = Measured { cpu: cpu.into(), cores, bandwidth: now };
+        // Without the file, only this run knows the speed.
+        let _ = file.parent().map(std::fs::create_dir_all);
+        let _ = std::fs::write(file, serde_json::to_vec(&m).unwrap_or_default());
+    }
+    now.max(old)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_busy_moment_does_not_make_the_machine_slow() {
+        let file = std::env::temp_dir().join(format!("gp-machine-{}.json", std::process::id()));
+        let _ = std::fs::remove_file(&file);
+        assert_eq!(best(&file, "x", 4, 40e9), 40e9);
+        assert_eq!(best(&file, "x", 4, 4e9), 40e9);
+        assert_eq!(best(&file, "another", 4, 4e9), 4e9);
     }
 }

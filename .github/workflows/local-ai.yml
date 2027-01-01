@@ -1,0 +1,43 @@
+name: Local AI
+# Runs the engine, a real small model and the real keychain on the machines of our users.
+on:
+  push:
+    branches: [main]
+    paths: &paths [crates/smiley-core/**, crates/gp-local/**, crates/gp-ai/**, .github/workflows/local-ai.yml]
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  model:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: { shell: bash }
+    env:
+      GP_HOME: ${{ github.workspace }}/gp-home
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show
+      - run: cargo test --release -p smiley-core -p gp-local -p gp-ai
+      - name: The keychain keeps and deletes a key
+        run: GP_TEST_KEYCHAIN=1 cargo test --release -p gp-ai --test keychain -- --nocapture
+      - name: Download and verify a model
+        run: |
+          cargo run --release -p gp-cli --no-default-features -- ai download minicpm5-1b
+          cargo run --release -p gp-cli --no-default-features -- ai verify minicpm5-1b
+          cargo run --release -p gp-cli --no-default-features -- ai models
+      - name: The model answers, calls a tool, and can be cancelled
+        run: GP_TEST_MODEL="$GP_HOME/models/MiniCPM5-1B-Q4_K_M.gguf" cargo test --release -p gp-local --test model -- --nocapture --test-threads=1
+      - name: Speed
+        run: cargo run --release -p gp-local --example chat -- "$GP_HOME/models/MiniCPM5-1B-Q4_K_M.gguf" quick "Explain in 200 words why the sky is blue. $(head -c 2500 SPECS.md | tr '\n' ' ')" | tail -1
