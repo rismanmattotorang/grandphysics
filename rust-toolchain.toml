@@ -1,0 +1,6 @@
+# Matches the Zed commit pinned in ide/zed.lock.json, so both builds share a toolchain.
+[toolchain]
+channel = "1.100.0"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]

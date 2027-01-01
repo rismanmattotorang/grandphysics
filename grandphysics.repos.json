@@ -1,0 +1,10 @@
+{
+  "repos": [
+    {
+      "name": "physlib",
+      "url": "https://github.com/leanprover-community/physlib.git",
+      "branch": "master",
+      "commit": "538ceb73d8cf65c5057f1028c3303b3f25de66a3"
+    }
+  ]
+}

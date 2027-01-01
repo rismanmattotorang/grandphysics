@@ -1,0 +1,24 @@
+[package]
+name = "gp-compute"
+description = "Compute backend abstraction: CPU, GPU and plug-in accelerators"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[features]
+# Vulkan, Metal and Direct3D 12 through wgpu.
+gpu = ["dep:wgpu", "dep:pollster", "dep:bytemuck"]
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+rayon.workspace = true
+serde.workspace = true
+bytemuck = { version = "1", features = ["derive"], optional = true }
+pollster = { version = "0.4", optional = true }
+wgpu = { version = "31", optional = true }

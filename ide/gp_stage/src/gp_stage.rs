@@ -1,0 +1,42 @@
+//! What GrandPhysics adds to Zed: an animation stage, a Lean goals panel, and
+//! Lean 4 as a built-in language. Zed itself only calls [`init`] and adds the
+//! panel, so the patch against upstream stays small.
+
+mod goals;
+mod lean;
+mod library;
+mod paint;
+mod stage;
+
+pub use goals::GoalsPanel;
+pub use stage::StageView;
+
+use gpui::{App, actions};
+use language::LanguageRegistry;
+use std::sync::Arc;
+use workspace::Workspace;
+
+actions!(
+    stage,
+    [
+        /// Opens the GrandPhysics stage.
+        Open,
+        /// Opens the stage beside the editor, on the scene that fits the open file.
+        OpenToTheSide,
+        /// Plays or pauses the scene.
+        TogglePlay,
+        /// Returns the scene to its start.
+        Restart,
+        /// Shows or hides the Lean goals panel.
+        ToggleGoals
+    ]
+);
+
+pub fn init(languages: Arc<LanguageRegistry>, cx: &mut App) {
+    lean::register(&languages);
+    cx.observe_new(|workspace: &mut Workspace, _, _| {
+        StageView::register(workspace);
+        GoalsPanel::register(workspace);
+    })
+    .detach();
+}

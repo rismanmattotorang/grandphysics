@@ -1,0 +1,400 @@
+//! `gp`: everything GrandPhysics does, without the IDE.
+
+mod bench;
+mod serve;
+
+use anyhow::{Context, Result, bail, ensure};
+use clap::{Parser, Subcommand, ValueEnum};
+use gp_ai::{LeanGate, Model, Provider};
+use gp_lean::{Decl, Index, ModuleEntry};
+use gp_repos::Registry;
+use gp_scene::{Params, SceneSpec};
+use gp_sim::Scene;
+use serde::Serialize;
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+#[derive(Parser)]
+#[command(name = "gp", version, about = "Relearn physics from Lean definitions, in motion")]
+struct Cli {
+    /// Project folder, the one that holds grandphysics.repos.json.
+    #[arg(long, global = true, default_value = ".")]
+    root: PathBuf,
+    #[command(subcommand)]
+    command: Cmd,
+}
+
+#[derive(Subcommand)]
+enum Cmd {
+    /// List the built-in scenes.
+    Scenes,
+    /// Run every law check and confirm that every cited Lean name exists.
+    Check {
+        /// Also check these .gpscene.json files.
+        files: Vec<PathBuf>,
+    },
+    /// Print one frame as JSON.
+    Frame {
+        /// A scene id or a .gpscene.json file.
+        scene: String,
+        #[arg(long, default_value_t = 0.0)]
+        t: f64,
+        /// Parameter values, such as --set k=12.
+        #[arg(long = "set", value_parser = parse_assignment)]
+        set: Vec<(String, f64)>,
+    },
+    /// Search declarations by name and docstring.
+    Search {
+        query: Vec<String>,
+        #[arg(long, default_value_t = 15)]
+        limit: usize,
+    },
+    /// Write the declaration index of a repository as JSON.
+    Index {
+        #[arg(default_value = "physlib")]
+        repo: String,
+        #[arg(short, long)]
+        out: PathBuf,
+    },
+    /// Write the scene catalog and its Lean bindings for the web player.
+    Export {
+        #[arg(default_value = "web/public/data")]
+        dir: PathBuf,
+    },
+    /// Manage the Lean repositories to learn from.
+    #[command(subcommand)]
+    Repo(RepoCmd),
+    /// Let a model write a scene or a Lean file, checked before it is saved.
+    Ai {
+        kind: Draft,
+        request: String,
+        #[arg(short, long)]
+        out: PathBuf,
+        #[arg(long, value_enum, default_value = "claude")]
+        provider: ProviderArg,
+        #[arg(long)]
+        model: Option<String>,
+        /// How many drafts to allow.
+        #[arg(long, default_value_t = 4)]
+        rounds: usize,
+        /// Lean project to check in. Its modules may then be imported.
+        #[arg(long)]
+        project: Option<PathBuf>,
+        #[arg(long)]
+        import: Vec<String>,
+    },
+    /// Measure the indexer, the renderer and the compute devices.
+    Bench {
+        /// Print JSON instead of a table.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Serve the web player on this machine.
+    Serve {
+        /// A scene file to show, reloaded when it changes.
+        scene: Option<PathBuf>,
+        #[arg(long, default_value_t = 4747)]
+        port: u16,
+        #[arg(long, default_value = "web/dist")]
+        web: PathBuf,
+    },
+}
+
+#[derive(Subcommand)]
+enum RepoCmd {
+    List,
+    /// Register a repository and clone it.
+    Add {
+        url: String,
+        #[arg(long)]
+        name: Option<String>,
+        #[arg(long)]
+        branch: Option<String>,
+    },
+    /// Clone or fast-forward, then report which statements changed.
+    Update {
+        name: Option<String>,
+    },
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum Draft {
+    Scene,
+    Lean,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum ProviderArg {
+    Claude,
+    Openai,
+    Openrouter,
+}
+
+fn parse_assignment(s: &str) -> Result<(String, f64)> {
+    let (k, v) = s.split_once('=').context("expected name=value")?;
+    Ok((k.into(), v.parse().with_context(|| format!("{v:?} is not a number"))?))
+}
+
+fn open_scene(name: &str, params: &Params) -> Result<(SceneSpec, Box<dyn Scene>)> {
+    if name.ends_with(".json") {
+        let text = std::fs::read_to_string(name).with_context(|| format!("reading {name}"))?;
+        return gp_sim::dsl::open(&text, params).map_err(anyhow::Error::msg);
+    }
+    gp_sim::open(name, params).with_context(|| format!("no scene named {name:?}; see `gp scenes`"))
+}
+
+/// Indexes every registered repository that is present on disk.
+fn indexes(root: &Path) -> Result<Vec<Index>> {
+    let mut all = vec![];
+    for r in Registry::load(root)?.repos {
+        if let Some(dir) = gp_repos::locate(root, &r.name) {
+            all.push(gp_lean::index_tree(&dir, &r.name, &gp_repos::head(&dir)?, None)?.0);
+        }
+    }
+    Ok(all)
+}
+
+fn find<'a>(indexes: &'a [Index], name: &str) -> Option<(&'a Index, &'a ModuleEntry, &'a Decl)> {
+    indexes.iter().find_map(|ix| ix.find(name).map(|(_, e, d)| (ix, e, d)))
+}
+
+fn check(root: &Path, files: &[PathBuf]) -> Result<()> {
+    let indexes = indexes(root)?;
+    if indexes.is_empty() {
+        println!("No repository is cloned yet, so Lean names are not checked. Run `gp repo update`.");
+    }
+    let mut names: Vec<String> = gp_sim::catalog().into_iter().map(|s| s.id).collect();
+    names.extend(files.iter().map(|f| f.to_string_lossy().into_owned()));
+    let mut problems = 0;
+    for name in names {
+        let (spec, scene) = open_scene(&name, &Params::new())?;
+        println!("{}", spec.title);
+        for c in scene.checks() {
+            problems += usize::from(!c.holds());
+            let mark = if c.holds() { "ok  " } else { "FAIL" };
+            println!("  {mark} {:<58} {:>9.2e} <= {:.0e}", c.law, c.residual, c.tolerance);
+        }
+        for l in spec.lean.iter().filter(|_| !indexes.is_empty()) {
+            match find(&indexes, &l.name) {
+                Some((_, _, d)) if d.sorry => {
+                    problems += 1;
+                    println!("  FAIL {} is not fully proved", l.name);
+                }
+                Some(_) => println!("  lean {}", l.name),
+                None => {
+                    problems += 1;
+                    println!("  FAIL {} does not exist", l.name);
+                }
+            }
+        }
+    }
+    ensure!(problems == 0, "{problems} problem(s)");
+    Ok(())
+}
+
+#[derive(Serialize)]
+struct Binding<'a> {
+    repo: &'a str,
+    path: &'a str,
+    source: Option<String>,
+    #[serde(flatten)]
+    decl: &'a Decl,
+}
+
+fn export(root: &Path, dir: &Path) -> Result<()> {
+    let registry = Registry::load(root)?;
+    let indexes = indexes(root)?;
+    let catalog = gp_sim::catalog();
+    let mut bindings = BTreeMap::new();
+    for name in catalog.iter().flat_map(|s| &s.lean).map(|l| &l.name) {
+        let (ix, e, decl) = find(&indexes, name).with_context(|| format!("{name} is not in any cloned repository"))?;
+        let url = registry.get(&ix.repo)?.url.trim_end_matches(".git").to_owned();
+        let source = url
+            .starts_with("https://github.com/")
+            .then(|| format!("{url}/blob/{}/{}#L{}", ix.commit, e.path, decl.line));
+        bindings.insert(name, Binding { repo: &ix.repo, path: &e.path, source, decl });
+    }
+    let libraries: Vec<_> = indexes
+        .iter()
+        .map(|ix| serde_json::json!({"repo": ix.repo, "commit": ix.commit, "stats": ix.stats()}))
+        .collect();
+    std::fs::create_dir_all(dir)?;
+    std::fs::write(dir.join("catalog.json"), serde_json::to_string(&catalog)?)?;
+    std::fs::write(
+        dir.join("bindings.json"),
+        serde_json::to_string(&serde_json::json!({"libraries": libraries, "decls": bindings}))?,
+    )?;
+    println!("{} scenes and {} Lean bindings written to {}", catalog.len(), bindings.len(), dir.display());
+    Ok(())
+}
+
+fn repo(root: &Path, cmd: RepoCmd) -> Result<()> {
+    let mut registry = Registry::load(root)?;
+    let targets = match cmd {
+        RepoCmd::List => {
+            for r in &registry.repos {
+                let at = gp_repos::locate(root, &r.name);
+                let state = at.map_or("not cloned".into(), |d| d.display().to_string());
+                println!("{:<16} {}  {}", r.name, r.url, state);
+            }
+            return Ok(());
+        }
+        RepoCmd::Add { url, name, branch } => {
+            vec![registry.add(&url, name.as_deref(), branch.as_deref())?.name.clone()]
+        }
+        RepoCmd::Update { name: Some(n) } => vec![registry.get(&n)?.name.clone()],
+        RepoCmd::Update { name: None } => registry.repos.iter().map(|r| r.name.clone()).collect(),
+    };
+    for name in targets {
+        let r = registry.get(&name)?.clone();
+        let old = match gp_repos::locate(root, &name) {
+            Some(dir) => Some(gp_lean::index_tree(&dir, &name, &gp_repos::head(&dir)?, None)?.0),
+            None => None,
+        };
+        let (dir, update) = gp_repos::sync(root, &r)?;
+        registry.set_commit(&name, &update.after);
+        registry.save(root)?;
+        let (new, fresh) = gp_lean::index_tree(&dir, &name, &update.after, old.as_ref())?;
+        let s = new.stats();
+        println!(
+            "{name} at {}: {} declarations in {} modules, {fresh} files read",
+            &update.after[..10],
+            s.declarations,
+            s.modules
+        );
+        if let Some(old) = old {
+            let d = gp_lean::diff(&old, &new);
+            println!("  {} added, {} removed, {} statements changed", d.added.len(), d.removed.len(), d.changed.len());
+            for l in gp_sim::catalog().iter().flat_map(|s| s.lean.iter().map(move |l| (s, l))) {
+                if d.changed.contains(&l.1.name) || d.removed.contains(&l.1.name) {
+                    println!("  review the scene {:?}: {} changed upstream", l.0.title, l.1.name);
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Declarations that match words of the request, as grounding for the model.
+fn context(indexes: &[Index], request: &str) -> String {
+    let words: Vec<String> = request
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| w.len() > 4)
+        .map(|w| w.trim_end_matches('s').to_lowercase())
+        .collect();
+    let mut hits: Vec<(usize, &Decl)> = indexes
+        .iter()
+        .flat_map(|ix| ix.modules.values().flat_map(|m| &m.decls))
+        .filter(|d| !d.private && !d.sorry)
+        .map(|d| {
+            let text = format!("{} {}", d.name, d.doc.as_deref().unwrap_or("")).to_lowercase();
+            (words.iter().filter(|w| text.contains(w.as_str())).count(), d)
+        })
+        .filter(|(score, _)| *score > 0)
+        .collect();
+    hits.sort_by_key(|(score, d)| (std::cmp::Reverse(*score), d.signature.len()));
+    let mut out = String::new();
+    for (_, d) in hits.into_iter().take(20) {
+        out += &format!("\n- {} {}", d.name, d.signature.split_whitespace().collect::<Vec<_>>().join(" "));
+    }
+    if out.is_empty() { "\n(none match)".into() } else { out }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn ai(
+    root: &Path,
+    kind: Draft,
+    request: &str,
+    out: &Path,
+    model: &Model,
+    rounds: usize,
+    project: Option<PathBuf>,
+    import: Vec<String>,
+) -> Result<()> {
+    ensure!(!out.exists(), "{} already exists; choose another name", out.display());
+    let indexes = indexes(root)?;
+    let prompt = format!("{request}\n\nLean declarations that may be relevant:{}", context(&indexes, request));
+    let (text, used) = match kind {
+        Draft::Scene => {
+            let done = gp_ai::author(model, &gp_ai::scene_system(), &prompt, rounds, |json| {
+                let spec = gp_ai::check_scene(json)?;
+                if let Some(l) = spec.lean.iter().find(|l| find(&indexes, &l.name).is_none()) {
+                    bail!("the Lean declaration {:?} does not exist", l.name);
+                }
+                Ok(spec)
+            })?;
+            (done.text, done.rounds)
+        }
+        Draft::Lean => {
+            let command =
+                if project.is_some() { vec!["lake".into(), "env".into(), "lean".into()] } else { vec!["lean".into()] };
+            let prompt = format!(
+                "{prompt}\n\nModules you may import: {}",
+                if import.is_empty() { "none".into() } else { import.join(", ") }
+            );
+            let gate = LeanGate { command, dir: project, allowed_imports: import, timeout: Duration::from_secs(300) };
+            let done = gp_ai::author(model, gp_ai::LEAN_SYSTEM, &prompt, rounds, |src| gate.check(src))?;
+            println!("The Lean kernel accepted: {}", done.value.join(", "));
+            (done.text, done.rounds)
+        }
+    };
+    std::fs::write(out, text + "\n")?;
+    println!("Saved {} after {used} draft(s).", out.display());
+    Ok(())
+}
+
+fn main() -> Result<()> {
+    let cli = Cli::parse();
+    let root = cli.root.canonicalize().with_context(|| format!("no folder {}", cli.root.display()))?;
+    match cli.command {
+        Cmd::Scenes => {
+            for s in gp_sim::catalog() {
+                println!("{:<22} {:<34} {}", s.id, s.title, s.idea);
+            }
+            Ok(())
+        }
+        Cmd::Check { files } => check(&root, &files),
+        Cmd::Frame { scene, t, set } => {
+            ensure!(t.is_finite(), "t must be a finite number");
+            let (_, s) = open_scene(&scene, &set.into_iter().collect())?;
+            println!("{}", serde_json::to_string(&s.frame(t))?);
+            Ok(())
+        }
+        Cmd::Search { query, limit } => {
+            for ix in indexes(&root)? {
+                for (module, d) in ix.search(&query.join(" "), limit) {
+                    println!(
+                        "{} {}\n    {}:{}",
+                        d.name,
+                        d.signature.split_whitespace().collect::<Vec<_>>().join(" "),
+                        module,
+                        d.line
+                    );
+                }
+            }
+            Ok(())
+        }
+        Cmd::Index { repo, out } => {
+            let dir = gp_repos::locate(&root, &repo)
+                .with_context(|| format!("{repo} is not cloned; run `gp repo update {repo}`"))?;
+            let previous = std::fs::read(&out).ok().and_then(|b| serde_json::from_slice::<Index>(&b).ok());
+            let (ix, fresh) = gp_lean::index_tree(&dir, &repo, &gp_repos::head(&dir)?, previous.as_ref())?;
+            std::fs::write(&out, serde_json::to_string(&ix)?)?;
+            println!("{} declarations, {fresh} files read", ix.stats().declarations);
+            Ok(())
+        }
+        Cmd::Export { dir } => export(&root, &root.join(dir)),
+        Cmd::Repo(cmd) => repo(&root, cmd),
+        Cmd::Ai { kind, request, out, provider, model, rounds, project, import } => {
+            let provider = match provider {
+                ProviderArg::Claude => Provider::Claude,
+                ProviderArg::Openai => Provider::OpenAi,
+                ProviderArg::Openrouter => Provider::OpenRouter,
+            };
+            ai(&root, kind, &request, &out, &Model::new(provider, model)?, rounds, project, import)
+        }
+        Cmd::Bench { json } => bench::run(&root, json),
+        Cmd::Serve { scene, port, web } => serve::run(&root.join(web), scene, port),
+    }
+}

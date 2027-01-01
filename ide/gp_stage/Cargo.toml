@@ -1,0 +1,43 @@
+[package]
+name = "gp_stage"
+description = "The GrandPhysics stage, Lean goals panel and Lean 4 support for Zed"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+# Built inside the Zed workspace, so every crate it links is the pinned one.
+workspace = "../../zed"
+
+[lib]
+path = "src/gp_stage.rs"
+doctest = false
+
+[dependencies]
+anyhow.workspace = true
+collections.workspace = true
+editor.workspace = true
+futures.workspace = true
+gp-lean = { path = "../../crates/gp-lean" }
+gp-repos = { path = "../../crates/gp-repos" }
+gp-scene = { path = "../../crates/gp-scene" }
+gp-sim = { path = "../../crates/gp-sim" }
+gpui.workspace = true
+language.workspace = true
+log.workspace = true
+lsp.workspace = true
+multi_buffer.workspace = true
+project.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+text.workspace = true
+theme.workspace = true
+tree-sitter-lean = { git = "https://github.com/Julian/tree-sitter-lean", rev = "c7642ea8d749a4b03c836afeb339601426c9ab0b" }
+ui.workspace = true
+util.workspace = true
+workspace.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tree-sitter.workspace = true

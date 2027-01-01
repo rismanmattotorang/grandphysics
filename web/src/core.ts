@@ -1,0 +1,119 @@
+// The physics core, compiled from Rust. Types mirror `gp-scene`.
+
+export type Point = [number, number];
+export type Ink = "primary" | "secondary" | "tertiary" | "warm" | "muted" | "faint" | "text";
+
+export interface Param {
+  id: string;
+  symbol: string;
+  label: string;
+  unit: string;
+  min: number;
+  max: number;
+  step: number;
+  default: number;
+  options?: string[];
+}
+
+export interface LeanRef {
+  name: string;
+  role: "defines" | "checks";
+  note: string;
+}
+
+export interface Spec {
+  id: string;
+  title: string;
+  domain: string;
+  idea: string;
+  explore: string[];
+  equation: string;
+  duration: number;
+  params: Param[];
+  lean: LeanRef[];
+}
+
+export type Prim =
+  | { k: "line"; pts: Point[]; ink: Ink; w: number; dash?: boolean }
+  | { k: "area"; pts: Point[]; ink: Ink; alpha: number }
+  | { k: "disc"; c: Point; r: number; ink: Ink }
+  | { k: "dots"; pts: Point[]; r: number; ink: Ink }
+  | { k: "arrow"; from: Point; to: Point; ink: Ink; w: number }
+  | { k: "label"; at: Point; text: string; ink: Ink };
+
+export interface Panel {
+  title: string;
+  view: [number, number, number, number];
+  equal: boolean;
+  axes: [string, string] | null;
+  prims: Prim[];
+}
+
+export interface Frame {
+  t: number;
+  panels: Panel[];
+  readouts: { label: string; value: number; unit: string }[];
+  cloud?: [number, number, number][];
+}
+
+export interface Chart {
+  title: string;
+  x: string;
+  y: string;
+  series: { label: string; ink: Ink; pts: Point[] }[];
+  timeline: boolean;
+}
+
+export interface Check {
+  law: string;
+  lean: string | null;
+  residual: number;
+  tolerance: number;
+}
+
+export interface Opened {
+  scene: number;
+  spec: Spec;
+  charts: Chart[];
+  checks: Check[];
+}
+
+export type Params = Record<string, number>;
+export type Source = { id: string } | { file: string };
+
+interface Abi {
+  memory: WebAssembly.Memory;
+  gp_alloc(len: number): number;
+  gp_call(ptr: number, len: number): number;
+  gp_free_result(ptr: number): void;
+}
+
+export class Core {
+  private constructor(private readonly abi: Abi) {}
+
+  static async load(): Promise<Core> {
+    const response = await fetch("./gp.wasm");
+    if (!response.ok) throw new Error(`The physics core is missing (${response.status}). Run "npm run core".`);
+    const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
+    return new Core(instance.exports as unknown as Abi);
+  }
+
+  private call<T>(request: object): T {
+    const bytes = new TextEncoder().encode(JSON.stringify(request));
+    const ptr = this.abi.gp_alloc(bytes.length);
+    new Uint8Array(this.abi.memory.buffer, ptr, bytes.length).set(bytes);
+    const out = this.abi.gp_call(ptr, bytes.length);
+    // The call may have grown the memory, so the buffer is read afresh.
+    const size = new DataView(this.abi.memory.buffer).getUint32(out, true);
+    const text = new TextDecoder().decode(new Uint8Array(this.abi.memory.buffer, out + 4, size));
+    this.abi.gp_free_result(out);
+    const reply = JSON.parse(text) as { ok: T } | { error: string };
+    if ("error" in reply) throw new Error(reply.error);
+    return reply.ok;
+  }
+
+  catalog = () => this.call<Spec[]>({ op: "catalog" });
+  open = (source: Source, params: Params) => this.call<Opened>({ op: "open", ...source, params });
+  frame = (scene: number, t: number) => this.call<Frame>({ op: "frame", scene, t });
+  close = (scene: number) => this.call<null>({ op: "close", scene });
+}

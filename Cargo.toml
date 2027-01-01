@@ -1,0 +1,35 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# The Zed checkout and the crates that build inside it have their own workspace.
+exclude = ["zed", "ide", "verified"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/rismanmattotorang/grandphysics"
+authors = ["Gaussian R&D Team"]
+publish = false
+
+[workspace.dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+rayon = "1.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+gp-ai = { path = "crates/gp-ai" }
+gp-compute = { path = "crates/gp-compute" }
+gp-lean = { path = "crates/gp-lean" }
+gp-repos = { path = "crates/gp-repos" }
+gp-scene = { path = "crates/gp-scene" }
+gp-sim = { path = "crates/gp-sim" }
+
+[workspace.lints.clippy]
+todo = "deny"
+dbg_macro = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

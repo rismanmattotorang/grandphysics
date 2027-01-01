@@ -1,0 +1,16 @@
+/target
+node_modules/
+dist/
+.lake/
+/repos/
+/zed/
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+*.out
+.DS_Store
+/web/public/gp.wasm
+/web/public/data/

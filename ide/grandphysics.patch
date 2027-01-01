@@ -1,0 +1,986 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 12f7338..6c80d17 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -7434,6 +7434,71 @@ dependencies = [
+  "uuid",
+ ]
+ 
++[[package]]
++name = "gp-lean"
++version = "0.1.0"
++dependencies = [
++ "anyhow",
++ "rayon",
++ "serde",
++ "sha2 0.10.9",
++]
++
++[[package]]
++name = "gp-repos"
++version = "0.1.0"
++dependencies = [
++ "anyhow",
++ "serde",
++ "serde_json",
++]
++
++[[package]]
++name = "gp-scene"
++version = "0.1.0"
++dependencies = [
++ "serde",
++ "serde_json",
++]
++
++[[package]]
++name = "gp-sim"
++version = "0.1.0"
++dependencies = [
++ "gp-scene",
++ "serde",
++ "serde_json",
++]
++
++[[package]]
++name = "gp_stage"
++version = "0.1.0"
++dependencies = [
++ "anyhow",
++ "collections",
++ "editor",
++ "futures 0.3.34",
++ "gp-lean",
++ "gp-repos",
++ "gp-scene",
++ "gp-sim",
++ "gpui",
++ "language",
++ "log",
++ "lsp",
++ "multi_buffer",
++ "project",
++ "serde",
++ "serde_json",
++ "text",
++ "theme",
++ "tree-sitter",
++ "tree-sitter-lean",
++ "ui",
++ "util",
++ "workspace",
++]
++
+ [[package]]
+ name = "gpu-allocator"
+ version = "0.28.0"
+@@ -15466,9 +15531,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "rayon"
+-version = "1.11.0"
++version = "1.12.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "368f01d005bf8fd9b1206fb6fa653e6c4a81ceb1466406b81792d87c5677a58f"
++checksum = "fb39b166781f92d482534ef4b4b1b2568f42613b53e5b6c160e24cfbfa30926d"
+ dependencies = [
+  "either",
+  "rayon-core",
+@@ -19799,6 +19864,15 @@ name = "tree-sitter-language"
+ version = "0.1.8"
+ source = "git+https://github.com/tree-sitter/tree-sitter?rev=80e2aa24464f4388d5436f9f13cd02bb46f0ff9c#80e2aa24464f4388d5436f9f13cd02bb46f0ff9c"
+ 
++[[package]]
++name = "tree-sitter-lean"
++version = "0.2.0"
++source = "git+https://github.com/Julian/tree-sitter-lean?rev=c7642ea8d749a4b03c836afeb339601426c9ab0b#c7642ea8d749a4b03c836afeb339601426c9ab0b"
++dependencies = [
++ "cc",
++ "tree-sitter-language",
++]
++
+ [[package]]
+ name = "tree-sitter-md"
+ version = "0.3.2"
+@@ -23233,7 +23307,6 @@ dependencies = [
+  "assets",
+  "audio",
+  "auto_update",
+- "auto_update_ui",
+  "breadcrumbs",
+  "call",
+  "call_hierarchy",
+@@ -23244,7 +23317,6 @@ dependencies = [
+  "client",
+  "clock",
+  "codestral",
+- "collab_ui",
+  "collections",
+  "command_palette",
+  "component_preview",
+@@ -23256,7 +23328,6 @@ dependencies = [
+  "db",
+  "debug_adapter_extension",
+  "debugger_tools",
+- "debugger_ui",
+  "dev_container",
+  "diagnostics",
+  "edit_prediction",
+@@ -23269,7 +23340,6 @@ dependencies = [
+  "extension_host",
+  "extensions_ui",
+  "feature_flags",
+- "feedback",
+  "file_finder",
+  "fs",
+  "futures 0.3.34",
+@@ -23278,6 +23348,7 @@ dependencies = [
+  "git_ui",
+  "git_ui_core",
+  "go_to_line",
++ "gp_stage",
+  "gpui",
+  "gpui_http_client",
+  "gpui_platform",
+@@ -23289,7 +23360,6 @@ dependencies = [
+  "inspector_ui",
+  "install_cli",
+  "itertools 0.14.0",
+- "journal",
+  "json_schema_store",
+  "keymap_editor",
+  "language",
+@@ -23313,7 +23383,6 @@ dependencies = [
+  "miniprofiler_ui",
+  "nix 0.30.1",
+  "notifications",
+- "onboarding",
+  "outline",
+  "outline_panel",
+  "parking_lot",
+diff --git a/Cargo.toml b/Cargo.toml
+index 258714e..77cacd3 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -195,6 +195,7 @@ members = [
+     "crates/sqlez_macros",
+     "crates/streaming_diff",
+     "crates/svg_preview",
++    "../ide/gp_stage",
+     "crates/syntax_theme",
+     "crates/system_specs",
+     "crates/tab_switcher",
+@@ -287,7 +288,6 @@ askpass = { path = "crates/askpass" }
+ assets = { path = "crates/assets" }
+ audio = { path = "crates/audio" }
+ auto_update = { path = "crates/auto_update" }
+-auto_update_ui = { path = "crates/auto_update_ui" }
+ aws_http_client = { path = "crates/aws_http_client" }
+ bedrock = { path = "crates/bedrock" }
+ breadcrumbs = { path = "crates/breadcrumbs" }
+@@ -342,7 +342,6 @@ extension_suggest = { path = "crates/extension_suggest" }
+ extensions_ui = { path = "crates/extensions_ui" }
+ feature_flags = { path = "crates/feature_flags" }
+ feature_flags_macros = { path = "crates/feature_flags_macros" }
+-feedback = { path = "crates/feedback" }
+ file_content = { path = "crates/file_content" }
+ file_finder = { path = "crates/file_finder" }
+ file_icons = { path = "crates/file_icons" }
+@@ -367,7 +366,6 @@ image_viewer = { path = "crates/image_viewer" }
+ input_latency_ui = { path = "crates/input_latency_ui" }
+ inspector_ui = { path = "crates/inspector_ui" }
+ install_cli = { path = "crates/install_cli" }
+-journal = { path = "crates/journal" }
+ json_schema_store = { path = "crates/json_schema_store" }
+ keymap_editor = { path = "crates/keymap_editor" }
+ language = { path = "crates/language" }
+@@ -405,7 +403,6 @@ node_runtime = { path = "crates/node_runtime" }
+ notifications = { path = "crates/notifications" }
+ oauth_callback_server = { path = "crates/oauth_callback_server" }
+ ollama = { path = "crates/ollama" }
+-onboarding = { path = "crates/onboarding" }
+ open_ai = { path = "crates/open_ai" }
+ open_path_prompt = { path = "crates/open_path_prompt" }
+ open_router = { path = "crates/open_router", features = ["schemars"] }
+@@ -457,6 +454,7 @@ sqlez = { path = "crates/sqlez" }
+ sqlez_macros = { path = "crates/sqlez_macros" }
+ streaming_diff = { path = "crates/streaming_diff" }
+ svg_preview = { path = "crates/svg_preview" }
++gp_stage = { path = "../ide/gp_stage" }
+ syntax_theme = { path = "crates/syntax_theme" }
+ system_specs = { path = "crates/system_specs" }
+ tab_switcher = { path = "crates/tab_switcher" }
+@@ -949,6 +947,8 @@ proc-macro2 = { opt-level = 3 }
+ # proc-macros end
+ 
+ tree-sitter = { opt-level = 3 }
++gp-sim = { opt-level = 3 }
++gp-lean = { opt-level = 3 }
+ taffy = { opt-level = 3 }
+ resvg = { opt-level = 3 }
+ wasmtime = { opt-level = 3 }
+@@ -970,7 +970,6 @@ file_content = { codegen-units = 1 }
+ file_icons = { codegen-units = 1 }
+ image_viewer = { codegen-units = 1 }
+ install_cli = { codegen-units = 1 }
+-journal = { codegen-units = 1 }
+ json_schema_store = { codegen-units = 1 }
+ llama_cpp = { codegen-units = 1 }
+ lmstudio = { codegen-units = 1 }
+diff --git a/assets/settings/default.json b/assets/settings/default.json
+index 64bf9f3..9198184 100644
+--- a/assets/settings/default.json
++++ b/assets/settings/default.json
+@@ -636,13 +636,13 @@
+     // Whether to show the project host and name in the titlebar.
+     "show_project_items": true,
+     // Whether to show onboarding banners in the titlebar.
+-    "show_onboarding_banner": true,
++    "show_onboarding_banner": false,
+     // Whether to show user picture in the titlebar.
+     "show_user_picture": true,
+     // Whether to show the user menu in the titlebar.
+     "show_user_menu": true,
+     // Whether to show the sign in button in the titlebar.
+-    "show_sign_in": true,
++    "show_sign_in": false,
+     // Whether to show the menus in the titlebar.
+     "show_menus": false,
+     // Whether to open the menus in the titlebar on hover.
+@@ -1748,9 +1748,9 @@
+   // Control what info is collected by Zed.
+   "telemetry": {
+     // Send debug info like crash reports.
+-    "diagnostics": true,
++    "diagnostics": false,
+     // Send anonymized usage data like what languages you're using Zed with.
+-    "metrics": true,
++    "metrics": false,
+     // Allow sending requests to Anthropic models that cannot be offered with
+     // Zero Data Retention
+     "anthropic_retention": false,
+@@ -1761,7 +1761,7 @@
+   "disable_ai": false,
+   // Automatically update Zed. This setting may be ignored on Linux if
+   // installed through a package manager.
+-  "auto_update": true,
++  "auto_update": false,
+   // How to render LSP `textDocument/documentColor` colors in the editor.
+   //
+   // Possible values:
+diff --git a/crates/cli/src/main.rs b/crates/cli/src/main.rs
+index ad7a1fa..19e44a4 100644
+--- a/crates/cli/src/main.rs
++++ b/crates/cli/src/main.rs
+@@ -871,7 +871,7 @@ mod linux {
+                 // libexec is the standard, lib/zed is for Arch (and other non-libexec distros),
+                 // ./zed is for the target directory in development builds.
+                 let possible_locations =
+-                    ["../libexec/zed-editor", "../lib/zed/zed-editor", "./zed"];
++                    ["../libexec/zed-editor", "../lib/zed/zed-editor", "./grandphysics"];
+                 possible_locations
+                     .iter()
+                     .find_map(|p| dir.join(p).canonicalize().ok().filter(|path| path != &cli))
+@@ -1410,7 +1410,7 @@ mod mac_os {
+             user_data_dir: Option<&str>,
+         ) -> io::Result<ExitStatus> {
+             let path = match self {
+-                Bundle::App { app_bundle, .. } => app_bundle.join("Contents/MacOS/zed"),
++                Bundle::App { app_bundle, .. } => app_bundle.join("Contents/MacOS/grandphysics"),
+                 Bundle::LocalPath { executable, .. } => executable.clone(),
+             };
+ 
+@@ -1424,7 +1424,7 @@ mod mac_os {
+ 
+         fn path(&self) -> PathBuf {
+             match self {
+-                Bundle::App { app_bundle, .. } => app_bundle.join("Contents/MacOS/zed"),
++                Bundle::App { app_bundle, .. } => app_bundle.join("Contents/MacOS/grandphysics"),
+                 Bundle::LocalPath { executable, .. } => executable.clone(),
+             }
+         }
+diff --git a/crates/paths/src/paths.rs b/crates/paths/src/paths.rs
+index ecd56fe..d83f7a9 100644
+--- a/crates/paths/src/paths.rs
++++ b/crates/paths/src/paths.rs
+@@ -15,7 +15,7 @@ pub const EDITORCONFIG_NAME: &str = ".editorconfig";
+ /// and state directory paths.
+ ///
+ /// Forks should change this to avoid colliding with Zed's user data.
+-pub const APP_NAME: &str = "Zed";
++pub const APP_NAME: &str = "GrandPhysics";
+ 
+ /// Lowercased form of [`APP_NAME`], for use in XDG-style paths on
+ /// Linux/FreeBSD and the macOS `~/.config` fallback.
+diff --git a/crates/release_channel/src/lib.rs b/crates/release_channel/src/lib.rs
+index 91c9fc9..f5c6c20 100644
+--- a/crates/release_channel/src/lib.rs
++++ b/crates/release_channel/src/lib.rs
+@@ -205,10 +205,10 @@ impl ReleaseChannel {
+     /// Returns the display name for this [`ReleaseChannel`].
+     pub fn display_name(&self) -> &'static str {
+         match self {
+-            ReleaseChannel::Dev => "Zed Dev",
+-            ReleaseChannel::Nightly => "Zed Nightly",
+-            ReleaseChannel::Preview => "Zed Preview",
+-            ReleaseChannel::Stable => "Zed",
++            ReleaseChannel::Dev => "GrandPhysics Dev",
++            ReleaseChannel::Nightly => "GrandPhysics Nightly",
++            ReleaseChannel::Preview => "GrandPhysics Preview",
++            ReleaseChannel::Stable => "GrandPhysics",
+         }
+     }
+ 
+@@ -227,19 +227,19 @@ impl ReleaseChannel {
+         if cfg!(target_os = "windows") {
+             // Must match the AppUserModelID on the Windows installer's shortcuts.
+             match self {
+-                ReleaseChannel::Dev => "ZedIndustries.Zed.Dev",
+-                ReleaseChannel::Nightly => "ZedIndustries.Zed.Nightly",
+-                ReleaseChannel::Preview => "ZedIndustries.Zed.Preview",
+-                ReleaseChannel::Stable => "ZedIndustries.Zed",
++                ReleaseChannel::Dev => "Gaussian.GrandPhysics.Dev",
++                ReleaseChannel::Nightly => "Gaussian.GrandPhysics.Nightly",
++                ReleaseChannel::Preview => "Gaussian.GrandPhysics.Preview",
++                ReleaseChannel::Stable => "Gaussian.GrandPhysics",
+             }
+         } else {
+             // Used as the Wayland application ID and X11 WM_CLASS.
+             // Must also match the macOS bundle identifier.
+             match self {
+-                ReleaseChannel::Dev => "dev.zed.Zed-Dev",
+-                ReleaseChannel::Nightly => "dev.zed.Zed-Nightly",
+-                ReleaseChannel::Preview => "dev.zed.Zed-Preview",
+-                ReleaseChannel::Stable => "dev.zed.Zed",
++                ReleaseChannel::Dev => "id.gaussian.GrandPhysics-Dev",
++                ReleaseChannel::Nightly => "id.gaussian.GrandPhysics-Nightly",
++                ReleaseChannel::Preview => "id.gaussian.GrandPhysics-Preview",
++                ReleaseChannel::Stable => "id.gaussian.GrandPhysics",
+             }
+         }
+     }
+diff --git a/crates/settings/src/keymap_file.rs b/crates/settings/src/keymap_file.rs
+index 21a47d8..2fe608e 100644
+--- a/crates/settings/src/keymap_file.rs
++++ b/crates/settings/src/keymap_file.rs
+@@ -192,8 +192,16 @@ impl KeymapFile {
+                 }),
+                 None => Ok(key_bindings),
+             },
+-            KeymapFileLoadResult::SomeFailedToLoad { error_message, .. } => {
+-                anyhow::bail!("Error loading built-in keymap \"{asset_path}\": {error_message}",)
++            // The built-in keymaps also bind actions of panels that GrandPhysics leaves out.
++            KeymapFileLoadResult::SomeFailedToLoad {
++                mut key_bindings, ..
++            } => {
++                if let Some(source) = source {
++                    for key_binding in &mut key_bindings {
++                        key_binding.set_meta(source.meta());
++                    }
++                }
++                Ok(key_bindings)
+             }
+             KeymapFileLoadResult::JsonParseFailure { error } => {
+                 anyhow::bail!("JSON parse error in built-in keymap \"{asset_path}\": {error}")
+diff --git a/crates/workspace/src/welcome.rs b/crates/workspace/src/welcome.rs
+index 4dac078..f9a5903 100644
+--- a/crates/workspace/src/welcome.rs
++++ b/crates/workspace/src/welcome.rs
+@@ -19,7 +19,7 @@ use settings::{DefaultOpenBehavior, Settings};
+ use ui::{ButtonLike, Divider, DividerColor, KeyBinding, Vector, VectorName, prelude::*};
+ use util::ResultExt;
+ use zed_actions::{
+-    Extensions, OpenKeymap, OpenOnboarding, OpenSettings, assistant::ToggleFocus, command_palette,
++    Extensions, OpenKeymap, OpenSettings, assistant::ToggleFocus, command_palette,
+ };
+ 
+ #[derive(PartialEq, Clone, Debug, Deserialize, Serialize, JsonSchema, Action)]
+@@ -451,9 +451,9 @@ impl Render for WelcomePage {
+         };
+ 
+         let welcome_label = if self.fallback_to_recent_projects {
+-            "Welcome back to Zed"
++            "Welcome back to GrandPhysics"
+         } else {
+-            "Welcome to Zed"
++            "Welcome to GrandPhysics"
+         };
+ 
+         h_flex()
+@@ -483,32 +483,30 @@ impl Render for WelcomePage {
+                             .child(Vector::square(VectorName::ZedLogo, rems_from_px(45_f32)))
+                             .child(
+                                 v_flex().child(Headline::new(welcome_label)).child(
+-                                    Label::new("The editor for what's next")
++                                    Label::new("Physics you can prove, in motion")
+                                         .size(LabelSize::Small)
+                                         .color(Color::Muted)
+                                         .italic(),
+                                 ),
+                             ),
+                     )
++                    .child(
++                        Button::new("open-stage", "Open the Stage")
++                            .full_width()
++                            .style(ButtonStyle::Filled)
++                            .on_click(|_, window, cx| {
++                                if let Some(action) = cx.build_action("stage::Open", None).log_err()
++                                {
++                                    window.dispatch_action(action, cx);
++                                }
++                            }),
++                    )
+                     .child(first_section.render(Default::default(), &self.focus_handle))
+                     .child(second_section)
+                     .when(ai_enabled && !showing_recent_projects, |this| {
+                         let agent_tab_index = next_tab_index;
+                         next_tab_index += 1;
+                         this.child(self.render_agent_card(agent_tab_index, cx))
+-                    })
+-                    .when(!self.fallback_to_recent_projects, |this| {
+-                        this.child(
+-                            v_flex().gap_4().child(Divider::horizontal()).child(
+-                                Button::new("welcome-exit", "Return to Onboarding")
+-                                    .tab_index(next_tab_index as isize)
+-                                    .full_width()
+-                                    .label_size(LabelSize::XSmall)
+-                                    .on_click(|_, window, cx| {
+-                                        window.dispatch_action(OpenOnboarding.boxed_clone(), cx);
+-                                    }),
+-                            ),
+-                        )
+                     }),
+             )
+     }
+diff --git a/crates/zed/Cargo.toml b/crates/zed/Cargo.toml
+index f456c29..58f043a 100644
+--- a/crates/zed/Cargo.toml
++++ b/crates/zed/Cargo.toml
+@@ -5,7 +5,7 @@ name = "zed"
+ version = "1.36.0"
+ publish.workspace = true
+ license = "GPL-3.0-or-later"
+-default-run = "zed"
++default-run = "grandphysics"
+ 
+ [lints]
+ workspace = true
+@@ -52,7 +52,7 @@ visual-tests = [
+ ]
+ 
+ [[bin]]
+-name = "zed"
++name = "grandphysics"
+ path = "src/main.rs"
+ 
+ [[bin]]
+@@ -76,7 +76,6 @@ askpass.workspace = true
+ assets.workspace = true
+ audio.workspace = true
+ auto_update.workspace = true
+-auto_update_ui.workspace = true
+ breadcrumbs.workspace = true
+ call.workspace = true
+ call_hierarchy.workspace = true
+@@ -87,7 +86,6 @@ cli.workspace = true
+ client.workspace = true
+ clock = { workspace = true, optional = true }
+ codestral.workspace = true
+-collab_ui.workspace = true
+ collections.workspace = true
+ command_palette.workspace = true
+ component_preview.workspace = true
+@@ -99,7 +97,6 @@ dap_adapters.workspace = true
+ db.workspace = true
+ debug_adapter_extension.workspace = true
+ debugger_tools.workspace = true
+-debugger_ui.workspace = true
+ dev_container.workspace = true
+ diagnostics.workspace = true
+ editor.workspace = true
+@@ -109,7 +106,6 @@ extension.workspace = true
+ extension_host.workspace = true
+ extensions_ui.workspace = true
+ feature_flags.workspace = true
+-feedback.workspace = true
+ file_finder.workspace = true
+ fs.workspace = true
+ futures.workspace = true
+@@ -141,7 +137,6 @@ image_viewer.workspace = true
+ input_latency_ui.workspace = true
+ inspector_ui.workspace = true
+ install_cli.workspace = true
+-journal.workspace = true
+ json_schema_store.workspace = true
+ keymap_editor.workspace = true
+ language.workspace = true
+@@ -164,7 +159,6 @@ migrator.workspace = true
+ mimalloc = { version = "0.1", optional = true }
+ miniprofiler_ui.workspace = true
+ notifications.workspace = true
+-onboarding.workspace = true
+ outline.workspace = true
+ outline_panel.workspace = true
+ parking_lot.workspace = true
+@@ -196,6 +190,7 @@ smol.workspace = true
+ snippet_provider.workspace = true
+ snippets_ui.workspace = true
+ svg_preview.workspace = true
++gp_stage.workspace = true
+ sysinfo.workspace = true
+ tab_switcher.workspace = true
+ tasks_ui.workspace = true
+@@ -281,39 +276,39 @@ repl = { workspace = true, features = ["test-support"] }
+ 
+ [package.metadata.bundle-dev]
+ icon = ["resources/app-icon-dev@2x.png", "resources/app-icon-dev.png"]
+-identifier = "dev.zed.Zed-Dev"
+-name = "Zed Dev"
++identifier = "id.gaussian.GrandPhysics-Dev"
++name = "GrandPhysics Dev"
+ category = "Developer Tool"
+ osx_minimum_system_version = "12.0"
+ osx_info_plist_exts = ["resources/info/*"]
+-osx_url_schemes = ["zed"]
++osx_url_schemes = ["grandphysics"]
+ 
+ [package.metadata.bundle-nightly]
+ icon = ["resources/app-icon-nightly@2x.png", "resources/app-icon-nightly.png"]
+-identifier = "dev.zed.Zed-Nightly"
+-name = "Zed Nightly"
++identifier = "id.gaussian.GrandPhysics-Nightly"
++name = "GrandPhysics Nightly"
+ category = "Developer Tool"
+ osx_minimum_system_version = "12.0"
+ osx_info_plist_exts = ["resources/info/*"]
+-osx_url_schemes = ["zed"]
++osx_url_schemes = ["grandphysics"]
+ 
+ [package.metadata.bundle-preview]
+ icon = ["resources/app-icon-preview@2x.png", "resources/app-icon-preview.png"]
+-identifier = "dev.zed.Zed-Preview"
+-name = "Zed Preview"
++identifier = "id.gaussian.GrandPhysics-Preview"
++name = "GrandPhysics Preview"
+ category = "Developer Tool"
+ osx_minimum_system_version = "12.0"
+ osx_info_plist_exts = ["resources/info/*"]
+-osx_url_schemes = ["zed"]
++osx_url_schemes = ["grandphysics"]
+ 
+ [package.metadata.bundle-stable]
+ icon = ["resources/app-icon@2x.png", "resources/app-icon.png"]
+-identifier = "dev.zed.Zed"
+-name = "Zed"
++identifier = "id.gaussian.GrandPhysics"
++name = "GrandPhysics"
+ category = "Developer Tool"
+ osx_minimum_system_version = "12.0"
+ osx_info_plist_exts = ["resources/info/*"]
+-osx_url_schemes = ["zed"]
++osx_url_schemes = ["grandphysics"]
+ 
+ [package.metadata.cargo-shear]
+ ignored = ["profiling", "tracing"]
+diff --git a/crates/zed/src/main.rs b/crates/zed/src/main.rs
+index ce8a8e2..549d26a 100644
+--- a/crates/zed/src/main.rs
++++ b/crates/zed/src/main.rs
+@@ -22,7 +22,6 @@ use anyhow::{Context as _, Result};
+ use clap::Parser;
+ use cli::FORCE_CLI_MODE_ENV_VAR_NAME;
+ use client::{Client, ProxySettings, RefreshLlmTokenListener, UserStore, parse_zed_link};
+-use collab_ui::channel_view::ChannelView;
+ use collections::HashMap;
+ use crashes::InitCrashHandler;
+ use db::kvp::{GlobalKeyValueStore, KeyValueStore};
+@@ -43,7 +42,6 @@ use gpui::{
+ 
+ use gpui_tokio::Tokio;
+ use language::LanguageRegistry;
+-use onboarding::{FIRST_OPEN, show_onboarding_view};
+ use project_panel::ProjectPanel;
+ use remote::RemoteConnectionOptions;
+ use reqwest_client::ReqwestClient;
+@@ -68,14 +66,14 @@ use std::{
+ use theme::{ActiveTheme, GlobalTheme, ThemeRegistry};
+ use theme_settings::load_user_theme;
+ use util::{
+-    ResultExt, maybe,
++    ResultExt,
+     paths::{PathStyle, SanitizedPath},
+ };
+ use uuid::Uuid;
+ use workspace::{
+     AppState, MultiWorkspace, PathList, SerializedWorkspaceLocation, SessionWorkspace, Toast,
+     WorkspaceSettings, WorkspaceStore,
+-    notifications::{NotificationId, NotifyResultExt},
++    notifications::NotificationId,
+     restore_multiworkspace,
+ };
+ use zed::{
+@@ -578,7 +576,6 @@ fn main() {
+         #[cfg(target_os = "macos")]
+         zed::move_to_applications::init(cx);
+         project::Project::init(&client, cx);
+-        debugger_ui::init(cx);
+         debugger_tools::init(cx);
+         client::init(&client, cx);
+         feature_flags::FeatureFlagStore::init(cx);
+@@ -645,9 +642,7 @@ fn main() {
+         AppState::set_global(app_state.clone(), cx);
+ 
+         watcher_debug::init(app_state.clone(), cx);
+-        auto_update::init(client.clone(), cx);
+         dap_adapters::init(cx);
+-        auto_update_ui::init(cx);
+         reliability::init(client.clone(), app_state.workspace_store.clone(), cx);
+         extension_host::init(
+             extension_host_proxy.clone(),
+@@ -750,7 +745,6 @@ fn main() {
+         });
+         vim::init(cx);
+         terminal_view::init(cx);
+-        journal::init(app_state.clone(), cx);
+         encoding_selector::init(cx);
+         language_selector::init(cx);
+         line_ending_selector::init(cx);
+@@ -761,13 +755,12 @@ fn main() {
+         language_tools::init(cx);
+         call::init(app_state.client.clone(), app_state.user_store.clone(), cx);
+         notifications::init(app_state.client.clone(), app_state.user_store.clone(), cx);
+-        collab_ui::init(&app_state, cx);
+         git_ui::init(cx);
+-        feedback::init(cx);
+         markdown_preview::init(cx);
+         tabular_data_preview::init(cx);
+         svg_preview::init(cx);
+-        onboarding::init(cx);
++        title_bar::init(cx);
++        gp_stage::init(app_state.languages.clone(), cx);
+         settings_ui::init(cx);
+         keymap_editor::init(cx);
+         extensions_ui::init(cx);
+@@ -1775,60 +1768,7 @@ fn handle_open_request(request: OpenRequest, app_state: Arc<AppState>, cx: &mut
+         }));
+     }
+ 
+-    if !request.open_channel_notes.is_empty() || request.join_channel.is_some() {
+-        cx.spawn(async move |cx| {
+-            let result = maybe!(async {
+-                if let Some(task) = task {
+-                    task.await?;
+-                }
+-                let client = app_state.client.clone();
+-                // we continue even if connection fails as join_channel/ open channel notes will
+-                // show a visible error message.
+-                client.connect(true, cx).await.into_response().log_err();
+-
+-                if let Some(channel_id) = request.join_channel {
+-                    cx.update(|cx| {
+-                        workspace::join_channel(
+-                            client::ChannelId(channel_id),
+-                            app_state.clone(),
+-                            None,
+-                            None,
+-                            cx,
+-                        )
+-                    })
+-                    .await?;
+-                }
+-
+-                let workspace_window =
+-                    workspace::get_any_active_multi_workspace(app_state, cx.clone()).await?;
+-
+-                let workspace = workspace_window.read_with(cx, |mw, _| mw.workspace().clone())?;
+-                let weak_workspace = workspace.downgrade();
+-
+-                let mut promises = Vec::new();
+-                for (channel_id, heading) in request.open_channel_notes {
+-                    promises.push(cx.update_window(workspace_window.into(), |_, window, cx| {
+-                        ChannelView::open(
+-                            client::ChannelId(channel_id),
+-                            heading,
+-                            workspace.clone(),
+-                            window,
+-                            cx,
+-                        )
+-                    })?)
+-                }
+-                for result in future::join_all(promises).await {
+-                    result.notify_workspace_async_err(weak_workspace.clone(), cx);
+-                }
+-                anyhow::Ok(())
+-            })
+-            .await;
+-            if let Err(err) = result {
+-                fail_to_open_window_async(err, cx);
+-            }
+-        })
+-        .detach()
+-    } else if let Some(task) = task {
++    if let Some(task) = task {
+         cx.spawn(async move |cx| {
+             if let Err(err) = task.await {
+                 fail_to_open_window_async(err, cx);
+@@ -1893,7 +1833,6 @@ pub(crate) async fn restore_or_create_workspace(
+     app_state: Arc<AppState>,
+     cx: &mut AsyncApp,
+ ) -> Result<()> {
+-    let kvp = cx.update(|cx| KeyValueStore::global(cx));
+     if let Some(multi_workspaces) = restorable_workspaces(cx, &app_state).await {
+         let mut error_count = 0;
+         for multi_workspace in multi_workspaces {
+@@ -2004,8 +1943,6 @@ pub(crate) async fn restore_or_create_workspace(
+             })
+             .await?;
+         }
+-    } else if matches!(kvp.read_kvp(FIRST_OPEN), Ok(None)) {
+-        cx.update(|cx| show_onboarding_view(app_state, cx)).await?;
+     } else {
+         cx.update(|cx| {
+             workspace::open_new(
+diff --git a/crates/zed/src/zed.rs b/crates/zed/src/zed.rs
+index a4abb88..6d948f9 100644
+--- a/crates/zed/src/zed.rs
++++ b/crates/zed/src/zed.rs
+@@ -24,7 +24,6 @@ use assets::Assets;
+ use breadcrumbs::Breadcrumbs;
+ use client::zed_urls;
+ use collections::VecDeque;
+-use debugger_ui::debugger_panel::DebugPanel;
+ use editor::{Editor, MultiBuffer};
+ use extension_host::ExtensionStore;
+ use feature_flags::{FeatureFlagAppExt as _, PanicFeatureFlag};
+@@ -54,7 +53,6 @@ use language_tools::lsp_log_view::LspLogToolbarItemView;
+ use markdown::{Markdown, MarkdownElement, MarkdownFont, MarkdownStyle};
+ use migrate::{MigrationBanner, MigrationEvent, MigrationNotification, MigrationType};
+ use migrator::migrate_keymap;
+-use onboarding::multibuffer_hint::MultibufferHint;
+ pub use open_listener::*;
+ use outline_panel::OutlinePanel;
+ use paths::{
+@@ -778,9 +776,7 @@ fn initialize_panels(window: &mut Window, cx: &mut Context<Workspace>) -> Task<a
+         let outline_panel = OutlinePanel::load(workspace_handle.clone(), cx.clone());
+         let terminal_panel = TerminalPanel::load(workspace_handle.clone(), cx.clone());
+         let git_panel = GitPanel::load(workspace_handle.clone(), cx.clone());
+-        let channels_panel =
+-            collab_ui::collab_panel::CollabPanel::load(workspace_handle.clone(), cx.clone());
+-        let debug_panel = DebugPanel::load(workspace_handle.clone(), cx);
++        let goals_panel = gp_stage::GoalsPanel::load(workspace_handle.clone(), cx.clone());
+ 
+         async fn add_panel_when_ready(
+             panel_task: impl Future<Output = anyhow::Result<Entity<impl workspace::Panel>>> + 'static,
+@@ -802,8 +798,7 @@ fn initialize_panels(window: &mut Window, cx: &mut Context<Workspace>) -> Task<a
+             add_panel_when_ready(outline_panel, workspace_handle.clone(), cx.clone()),
+             add_panel_when_ready(terminal_panel, workspace_handle.clone(), cx.clone()),
+             add_panel_when_ready(git_panel, workspace_handle.clone(), cx.clone()),
+-            add_panel_when_ready(channels_panel, workspace_handle.clone(), cx.clone()),
+-            add_panel_when_ready(debug_panel, workspace_handle.clone(), cx.clone()),
++            add_panel_when_ready(goals_panel, workspace_handle.clone(), cx.clone()),
+             initialize_agent_panel(workspace_handle.clone(), cx.clone()).map(|r| r.log_err()),
+         );
+ 
+@@ -1325,14 +1320,6 @@ fn register_actions(
+                 workspace.toggle_panel_focus::<OutlinePanel>(window, cx);
+             },
+         )
+-        .register_action(
+-            |workspace: &mut Workspace,
+-             _: &collab_ui::collab_panel::ToggleFocus,
+-             window: &mut Window,
+-             cx: &mut Context<Workspace>| {
+-                workspace.toggle_panel_focus::<collab_ui::collab_panel::CollabPanel>(window, cx);
+-            },
+-        )
+         .register_action(
+             |workspace: &mut Workspace,
+              _: &terminal_panel::ToggleFocus,
+@@ -1473,8 +1460,6 @@ fn initialize_pane(
+     let workspace_handle = cx.weak_entity();
+     pane.update(cx, |pane, cx| {
+         pane.toolbar().update(cx, |toolbar, cx| {
+-            let multibuffer_hint = cx.new(|_| MultibufferHint::new());
+-            toolbar.add_item(multibuffer_hint, window, cx);
+             let solo_diff_style_toolbar = cx.new(SoloDiffStyleToolbar::new);
+             toolbar.add_item(solo_diff_style_toolbar, window, cx);
+             let file_diff_style_toolbar = cx.new(FileDiffStyleToolbar::new);
+diff --git a/crates/zed/src/zed/app_menus.rs b/crates/zed/src/zed/app_menus.rs
+index aff790d..fccb9dd 100644
+--- a/crates/zed/src/zed/app_menus.rs
++++ b/crates/zed/src/zed/app_menus.rs
+@@ -1,10 +1,9 @@
+-use collab_ui::collab_panel;
+ use gpui::{App, Menu, MenuItem, OsAction};
+ use project::DisableAiSettings;
+ use release_channel::ReleaseChannel;
+ use settings::Settings;
+ use terminal_view::terminal_panel;
+-use zed_actions::{Quit, assistant, debug_panel, dev, git_panel, project_panel};
++use zed_actions::{Quit, assistant, dev, git_panel, project_panel};
+ 
+ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
+     let mut view_items = vec![
+@@ -42,9 +41,9 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
+         MenuItem::separator(),
+         MenuItem::action("Project Panel", project_panel::ToggleFocus),
+         MenuItem::action("Outline Panel", outline_panel::ToggleFocus),
+-        MenuItem::action("Collab Panel", collab_panel::ToggleFocus),
++        MenuItem::action("Stage", gp_stage::OpenToTheSide),
++        MenuItem::action("Lean Goals", gp_stage::ToggleGoals),
+         MenuItem::action("Terminal Panel", terminal_panel::Toggle),
+-        MenuItem::action("Debugger Panel", debug_panel::ToggleFocus),
+     ];
+ 
+     if !DisableAiSettings::get_global(cx).disable_ai {
+@@ -68,11 +67,10 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
+ 
+     vec![
+         Menu {
+-            name: "Zed".into(),
++            name: "GrandPhysics".into(),
+             disabled: false,
+             items: vec![
+-                MenuItem::action("About Zed", zed_actions::About),
+-                MenuItem::action("Check for Updates", auto_update::Check),
++                MenuItem::action("About GrandPhysics", zed_actions::About),
+                 MenuItem::separator(),
+                 MenuItem::submenu(Menu::new("Settings").items([
+                     MenuItem::action("Open Settings", zed_actions::OpenSettings),
+@@ -103,13 +101,13 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
+                 MenuItem::action("Install CLI", install_cli::InstallCliBinary),
+                 MenuItem::separator(),
+                 #[cfg(target_os = "macos")]
+-                MenuItem::action("Hide Zed", super::Hide),
++                MenuItem::action("Hide GrandPhysics", super::Hide),
+                 #[cfg(target_os = "macos")]
+                 MenuItem::action("Hide Others", super::HideOthers),
+                 #[cfg(target_os = "macos")]
+                 MenuItem::action("Show All", super::ShowAll),
+                 MenuItem::separator(),
+-                MenuItem::action("Quit Zed", Quit),
++                MenuItem::action("Quit GrandPhysics", Quit),
+             ],
+         },
+         Menu {
+@@ -276,19 +274,8 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
+                         reveal_target: None,
+                     },
+                 ),
+-                MenuItem::action("Start Debugger", debugger_ui::Start),
+                 MenuItem::separator(),
+                 MenuItem::action("Edit tasks.json…", zed_actions::OpenProjectTasks),
+-                MenuItem::action("Edit debug.json…", zed_actions::OpenProjectDebugTasks),
+-                MenuItem::separator(),
+-                MenuItem::action("Continue", debugger_ui::Continue),
+-                MenuItem::action("Step Over", debugger_ui::StepOver),
+-                MenuItem::action("Step Into", debugger_ui::StepInto),
+-                MenuItem::action("Step Out", debugger_ui::StepOut),
+-                MenuItem::separator(),
+-                MenuItem::action("Toggle Breakpoint", editor::actions::ToggleBreakpoint),
+-                MenuItem::action("Edit Breakpoint", editor::actions::EditLogBreakpoint),
+-                MenuItem::action("Clear All Breakpoints", debugger_ui::ClearAllBreakpoints),
+             ],
+         },
+         Menu {
+@@ -304,35 +291,18 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
+             name: "Help".into(),
+             disabled: false,
+             items: vec![
+-                MenuItem::action(
+-                    "View Release Notes Locally",
+-                    auto_update_ui::ViewReleaseNotesLocally,
+-                ),
+-                MenuItem::action("View Telemetry", zed_actions::OpenTelemetryLog),
+                 MenuItem::action("View Dependency Licenses", zed_actions::OpenLicenses),
+-                MenuItem::action("Show Welcome", onboarding::ShowWelcome),
+-                MenuItem::separator(),
+-                MenuItem::action("File Bug Report...", zed_actions::feedback::FileBugReport),
+-                MenuItem::action("Request Feature...", zed_actions::feedback::RequestFeature),
+-                MenuItem::action("Email Us...", zed_actions::feedback::EmailZed),
+                 MenuItem::separator(),
+                 MenuItem::action(
+-                    "Documentation",
++                    "GrandPhysics Repository",
+                     super::OpenBrowser {
+-                        url: "https://zed.dev/docs".into(),
++                        url: "https://github.com/rismanmattotorang/grandphysics".into(),
+                     },
+                 ),
+-                MenuItem::action("Zed Repository", feedback::OpenZedRepo),
+                 MenuItem::action(
+-                    "Zed Twitter",
++                    "Editor Documentation (Zed)",
+                     super::OpenBrowser {
+-                        url: "https://twitter.com/zeddotdev".into(),
+-                    },
+-                ),
+-                MenuItem::action(
+-                    "Join the Team",
+-                    super::OpenBrowser {
+-                        url: "https://zed.dev/jobs".into(),
++                        url: "https://zed.dev/docs".into(),
+                     },
+                 ),
+             ],
+diff --git a/crates/zed/src/zed/open_listener.rs b/crates/zed/src/zed/open_listener.rs
+index e829a86..989403d 100644
+--- a/crates/zed/src/zed/open_listener.rs
++++ b/crates/zed/src/zed/open_listener.rs
+@@ -5,7 +5,6 @@ use anyhow::{Context as _, Result, anyhow};
+ use cli::{CliRequest, CliResponse, CliResponseSink};
+ use cli::{IpcHandshake, ipc};
+ use client::{ZedLink, parse_zed_link};
+-use db::kvp::KeyValueStore;
+ use editor::Editor;
+ use fs::Fs;
+ use futures::channel::mpsc::{UnboundedReceiver, UnboundedSender};
+@@ -16,8 +15,6 @@ use futures::{FutureExt, StreamExt};
+ use git_ui::multi_diff_view::MultiDiffView;
+ use git_ui_core::file_diff_view::FileDiffView;
+ use gpui::{App, AsyncApp, Global, TaskExt, WindowHandle};
+-use onboarding::FIRST_OPEN;
+-use onboarding::show_onboarding_view;
+ use recent_projects::{RemoteSettings, navigate_to_positions, open_remote_project};
+ use remote::{RemoteConnectionOptions, WslConnectionOptions};
+ use settings::Settings;
+@@ -896,13 +893,7 @@ async fn open_workspaces(
+         };
+ 
+     if grouped_locations.is_empty() {
+-        // If we have no paths to open, show the welcome screen if this is the first launch
+-        let kvp = cx.update(|cx| KeyValueStore::global(cx));
+-        if matches!(kvp.read_kvp(FIRST_OPEN), Ok(None)) {
+-            cx.update(|cx| show_onboarding_view(app_state, cx).detach());
+-        }
+-        // If not the first launch, show an empty window with empty editor
+-        else {
++        {
+             cx.update(|cx| {
+                 let open_options = OpenOptions {
+                     env,
+diff --git a/crates/zed/src/zed/quick_action_bar/preview.rs b/crates/zed/src/zed/quick_action_bar/preview.rs
+index 96b38d0..3ceb829 100644
+--- a/crates/zed/src/zed/quick_action_bar/preview.rs
++++ b/crates/zed/src/zed/quick_action_bar/preview.rs
+@@ -33,6 +33,20 @@ impl QuickActionBar {
+             && TabularDataPreviewPane::is_tabular_data_file(&editor, cx)
+         {
+             PreviewTarget::TabularData(editor)
++        } else if gp_stage::StageView::can_show(active_item.as_ref(), cx) {
++            return Some(
++                IconButton::new("open-stage", IconName::PlayOutlined)
++                    .icon_size(IconSize::Small)
++                    .style(ButtonStyle::Subtle)
++                    .tooltip(Tooltip::for_action_title(
++                        "Show on the Stage",
++                        &gp_stage::OpenToTheSide,
++                    ))
++                    .on_click(|_, window, cx| {
++                        window.dispatch_action(Box::new(gp_stage::OpenToTheSide), cx)
++                    })
++                    .into_any_element(),
++            );
+         } else {
+             return None;
+         };

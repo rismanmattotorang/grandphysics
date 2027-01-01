@@ -1,0 +1,7 @@
+name = "GrandPhysics"
+version = "0.1.0"
+defaultTargets = ["GrandPhysics"]
+# No dependencies: the design proofs need only Lean's core library.
+
+[[lean_lib]]
+name = "GrandPhysics"
