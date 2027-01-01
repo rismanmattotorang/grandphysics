@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>GrandPhysics film</title>
+<style>
+  :root { font: 400 30px/1.35 "IBM Plex Sans", sans-serif; color: #eef2fb; background: #0d1426; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1920px; height: 1080px; overflow: hidden; position: relative; }
+  #scene, #grid { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+  #shot { position: absolute; left: 0; top: 168px; width: 1920px; height: 912px; border: 0; border-top: 1px solid #2a344e; object-fit: cover; object-position: top; background: #0d1426; }
+  #caption { position: absolute; left: 72px; top: 52px; font-size: 60px; line-height: 1.08; letter-spacing: -.035em; white-space: pre-line; }
+  #caption.big { top: auto; bottom: 88px; font-size: 148px; letter-spacing: -.05em; line-height: .98; }
+  #caption.top { top: 88px; font-size: 104px; letter-spacing: -.045em; line-height: 1; }
+  #sub { position: absolute; right: 72px; top: 60px; width: 620px; font-size: 27px; color: #a3adc4; }
+  #cursor { position: absolute; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: #ffb02e66; border: 3px solid #ffb02e; }
+  #grid { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr); padding: 340px 72px 56px; }
+  #grid div { border: solid #2a344e; border-width: 1px 0 0 1px; padding: 8px 16px; font-size: 20px; color: #a3adc4; position: relative; }
+  #grid canvas { width: 100%; height: 130px; display: block; }
+  #log { position: absolute; left: 72px; right: 72px; top: 400px; }
+  #log div { display: grid; grid-template-columns: 300px 1fr 420px; gap: 40px; border-top: 1px solid #2a344e; padding: 26px 0; font-size: 32px; }
+  #log code { font: 27px/1.4 "IBM Plex Mono", monospace; color: #a3adc4; }
+  #log b { font-weight: 500; }
+  .no { color: #ff8a80; } .yes { color: #4cc38a; }
+  #end { position: absolute; left: 72px; right: 72px; bottom: 72px; display: flex; justify-content: space-between; align-items: end; color: #a3adc4; font-size: 30px; }
+  #end img { height: 72px; }
+  [hidden] { display: none !important; }
+</style>
+<canvas id="scene"></canvas><div id="grid" hidden></div><div id="log" hidden></div>
+<iframe id="player" class="shot" hidden></iframe><img id="shot" hidden alt="">
+<p id="caption"></p><p id="sub"></p><div id="cursor" hidden></div>
+<div id="end" hidden><img src="../public/media/logo-dark.svg" alt=""><span>github.com/rismanmattotorang/grandphysics</span><span>Open source, by the Gaussian R&amp;D Team</span></div>
+<style>#player { position: absolute; left: 0; top: 168px; width: 1476.9px; height: 701.5px; transform: scale(1.3); transform-origin: 0 0; border: 0; border-top: 1px solid #2a344e; }</style>
+<script type="module" src="./film.ts"></script>

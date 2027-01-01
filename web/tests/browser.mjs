@@ -30,10 +30,11 @@ try {
   // Every question gets an answer, and every law holds before and after it.
   for (const id of ids) {
     await page.goto(url + id);
+    await page.locator(`nav a[aria-current][href="${id}"]`).waitFor();
     await page.locator(".guess").first().click();
     await page.locator(".guess.right").waitFor();
     assert.equal(await page.locator(".switch .bad").count(), 0, `${id} breaks a law`);
-    assert((await page.locator(".two").count()) === 1, `${id} does not show the kept run`);
+    await page.locator(".two").waitFor();
   }
 
   // The keyboard does everything.

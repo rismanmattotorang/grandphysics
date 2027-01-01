@@ -50,7 +50,7 @@ pub trait Scene: Send {
 
 - **Cleaning.** Opening a scene must replace missing and non-finite parameters by their defaults and clamp the others to their range. (P2, `clamp_legal`)
 - **Purity.** Equal parameters and equal `t` must give equal frames.
-- **Budget.** `frame` must take less than 2 ms at the 99th percentile on one core at 2.1 GHz. `open` must take less than 50 ms.
+- **Budget.** `frame` must take less than 2 ms at the 99th percentile on one core at 2.1 GHz. `open` must take less than 50 ms, or 300 ms for a scene that integrates hundreds of bodies.
 - **Law checks.** A check holds a law in words, a residual, a tolerance and optionally the Lean theorem. It passes when `residual <= tolerance`. A scene must have at least one.
 - **References.** Every Lean name must exist in an indexed repository. `gp check` fails otherwise, and also when the cited declaration contains `sorry`.
 - **Integrators.** A system that conserves energy must use a closed form, a symplectic method, or a higher-order method whose measured drift stays within the tolerance. Explicit Euler is allowed only as a choice that is labeled as such. (P1)

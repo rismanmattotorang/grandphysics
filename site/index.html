@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GrandPhysics: see the law move, read why it holds</title>
+<meta name="description" content="An open-source IDE for relearning physics. Live simulations beside the Lean theorems they draw, and agents whose claims are checked.">
+<meta property="og:title" content="GrandPhysics">
+<meta property="og:description" content="See the law move. Read why it holds.">
+<meta property="og:image" content="https://rismanmattotorang.github.io/grandphysics/media/poster.jpg">
+<meta name="theme-color" content="#0d1426">
+<link rel="icon" href="./media/mark.svg">
+<script type="module" src="./main.ts"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="./" aria-label="GrandPhysics home"><img src="./media/logo-dark.svg" alt="GrandPhysics" width="168" height="32"></a>
+  <nav aria-label="Main">
+    <a href="#learn">Learn</a>
+    <a href="#agents">Agents</a>
+    <a href="#scenes">Scenes</a>
+    <a href="./docs/">Docs</a>
+    <a href="./grandphysics.pdf">Paper</a>
+    <a href="https://github.com/rismanmattotorang/grandphysics">GitHub</a>
+  </nav>
+  <a class="cta" href="./play/">Open the player</a>
+</header>
+
+<main id="content">
+  <section class="hero">
+    <h1>See the law move.<br>Read why it holds.</h1>
+    <div class="lead">
+      <p>GrandPhysics is an open-source IDE for relearning physics. Each simulation runs beside the Lean theorem it draws, and measures its own law while you change it.</p>
+      <p class="links"><a class="button" href="./play/">Open the player</a><a class="arrow" href="#film">Watch the film</a></p>
+    </div>
+  </section>
+
+  <section class="live" aria-label="Live simulation">
+    <div class="tabs" role="tablist" aria-label="Scene"></div>
+    <div class="bench">
+      <div class="panels"></div>
+      <div class="desk">
+        <h2 class="name">Loading the simulator</h2>
+        <p class="idea"></p>
+        <div class="controls"></div>
+        <dl class="laws" aria-label="Laws checked on this run"></dl>
+        <p class="lean"></p>
+      </div>
+    </div>
+    <p class="note">This is the released simulator, compiled to WebAssembly and running on this page. <button class="pause" type="button">Pause</button></p>
+  </section>
+
+  <section class="light statement">
+    <p>Textbooks state laws and hide the motion. Simulations show motion and hide the law. Proof libraries are exact, and nothing in them moves. We put the three on one screen.</p>
+  </section>
+
+  <section class="light film" id="film">
+    <video controls preload="none" poster="./media/poster.jpg" width="1920" height="1080">
+      <source src="./media/film.mp4" type="video/mp4">
+      <track kind="captions" src="./media/film.vtt" srclang="en" label="English">
+    </video>
+  </section>
+
+  <section class="light feature" id="learn">
+    <header><h2>Guess first</h2><p>Each scene asks a question before it answers one. You choose, and both cases run over each other. Nobody marks the right option by hand: the simulator measures it.</p></header>
+    <img src="./media/question.jpg" alt="A question about an orbit, answered, with both runs drawn over each other" loading="lazy">
+  </section>
+  <section class="light feature flip">
+    <header><h2>Then look for the pattern</h2><p>Sweep any slider against any reading. Period against orbit size gives Kepler's third law, and the chart says whether every law held in every run.</p></header>
+    <img src="./media/sweep.jpg" alt="A chart of orbital period against semi-major axis" loading="lazy">
+  </section>
+  <section class="light feature">
+    <header><h2>Then read the theorem</h2><p>The IDE is built from the Zed editor. Lean source, proof goals at the cursor and the moving scene share one window. PhysLib comes first, and any Lean repository can follow.</p></header>
+    <img src="./media/ide.jpg" alt="The GrandPhysics IDE with Lean source, proof goals and a live scene" loading="lazy">
+  </section>
+
+  <section class="evidence">
+    <h2>A convincing picture can be wrong. So we label the evidence.</h2>
+    <div class="cols">
+      <div><h3>Proved</h3><p>The Lean kernel accepted the theorem, for real numbers and under its stated assumptions.</p></div>
+      <div><h3>Checked</h3><p>The simulator measured the error of the law on this run and compared it with a stated tolerance.</p></div>
+      <div><h3>Drawn</h3><p>Pixels. Good for intuition and nothing more.</p></div>
+    </div>
+  </section>
+
+  <section class="agents" id="agents">
+    <header><h2>Agents propose.<br>The simulator and the kernel decide.</h2>
+    <p>Ten tools let an agent run scenes, sweep parameters, search Lean libraries and submit proofs. None of them returns a number that a language model made up. They work in the IDE and in any client of the Model Context Protocol.</p></header>
+    <table>
+      <thead><tr><th>Role</th><th>What you use it for</th><th>What stops it from fooling you</th></tr></thead>
+      <tbody>
+        <tr><th>Tutor</th><td>Learn by predicting, one question at a time</td><td>The list of scenes gives it questions without answers</td></tr>
+        <tr><th>Scene author</th><td>Turn a description into a running simulation</td><td>A drifting law or an invented citation is refused</td></tr>
+        <tr><th>Prover</th><td>State a claim in Lean and prove it</td><td>Only the kernel accepts, with three standard axioms</td></tr>
+        <tr><th>Experimenter</th><td>Look for a law, then try to break it</td><td>Every sweep reports its worst error</td></tr>
+        <tr><th>Referee</th><td>Sort a claim into proved, measured, refuted or open</td><td>Each verdict needs a declaration or a run</td></tr>
+      </tbody>
+    </table>
+    <p class="links"><a class="arrow" href="./docs/agents.html">Read how agents work</a></p>
+  </section>
+
+  <section class="light scenes" id="scenes">
+    <header><h2>Twenty scenes, from a pendulum to the Higgs field</h2><p>Point at one to play it. Each cites the PhysLib definitions it draws.</p></header>
+    <div class="grid"></div>
+  </section>
+
+  <section class="numbers">
+    <h2>Measured, not promised</h2>
+    <dl>
+      <div><dt>to compute a frame of the slowest scene, median</dt><dd>0.24 ms</dd></div>
+      <div><dt>to index all 2,024 modules of PhysLib</dt><dd>0.09 s</dd></div>
+      <div><dt>law checks on the built-in scenes, all passing</dt><dd>44</dd></div>
+      <div><dt>design decisions proved in Lean before they were built</dt><dd>8</dd></div>
+    </dl>
+    <p>Times are from a cloud machine with four Xeon cores at 2.1 GHz and no GPU. Whether people learn more with GrandPhysics has not been studied yet. <a href="./grandphysics.pdf">The paper</a> lists what is still open.</p>
+  </section>
+
+  <section class="light start" id="start">
+    <header><h2>Start</h2></header>
+    <div class="cols">
+      <div><h3>In the browser</h3><p>Nothing to install.</p><a class="button" href="./play/">Open the player</a></div>
+      <div><h3>As an IDE</h3><p>Build from source on Linux or macOS. The guide lists the steps.</p><a class="arrow" href="./docs/">Read the guide</a></div>
+      <div><h3>With your agent</h3><p>Add the tool server to any MCP client.</p><pre tabindex="0"><code>gp mcp</code></pre></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <img src="./media/logo-dark.svg" alt="GrandPhysics" width="168" height="32">
+  <p>Made by the Gaussian R&amp;D Team at <a href="https://gaussian.id">Gaussian.id</a>, #1 Digital Twin company in Indonesia.</p>
+  <p>GrandPhysics code is under the MIT license. The IDE follows Zed's GPL-3.0-or-later.</p>
+  <nav aria-label="Footer"><a href="./docs/">Docs</a><a href="./docs/specification.html">Specification</a><a href="./docs/roadmap.html">Roadmap</a><a href="./grandphysics.pdf">Paper</a><a href="https://github.com/rismanmattotorang/grandphysics">GitHub</a></nav>
+</footer>
+</body>
+</html>

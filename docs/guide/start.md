@@ -1,0 +1,54 @@
+# Start
+
+GrandPhysics comes in three forms that share one simulator. The **player** runs in a browser. The **IDE** adds Lean source and proof goals. The **`gp` command** checks scenes, searches libraries and serves tools to agents.
+
+## Play now
+
+Open the [player](https://rismanmattotorang.github.io/grandphysics/play/). Pick *Orbits and vis-viva* and answer its question before you move a slider.
+
+To run it on your own machine, install [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22 or later.
+
+```sh
+git clone https://github.com/rismanmattotorang/grandphysics && cd grandphysics
+cargo run --release -p gp-cli -- repo update      # clones PhysLib
+cd web && npm install && npm run core && npm run data && npm run dev
+```
+
+## Install the command
+
+```sh
+cargo install --path crates/gp-cli
+gp scenes
+gp check          # runs every law and looks up every cited theorem
+gp bench          # measures your machine
+```
+
+## Build the IDE
+
+The IDE is Zed at a pinned commit with our patch. Compiling it took 12 minutes on a cloud machine with four cores. First install what Zed needs on [macOS](https://zed.dev/docs/development/macos) or [Linux](https://zed.dev/docs/development/linux).
+
+```sh
+./ide/apply.sh                        # gets Zed and applies the patch
+cd zed && cargo run --release -p zed
+```
+
+If Zed's repository is already on your disk, `./ide/apply.sh ../zed` copies from it and leaves your clone alone.
+
+On a Mac, `./ide/bundle-macos.sh` turns the compiled binary into an application. It is not signed by Apple, so open it the first time with a right-click and *Open*.
+
+## Turn on Lean
+
+Proof goals need [Lean](https://lean-lang.org/install/). Before you open a file from PhysLib, fetch the compiled libraries that it uses:
+
+```sh
+cd repos/physlib && lake exe cache get
+```
+
+Without that step, Lean compiles Mathlib when the first file opens, and this takes hours.
+
+## Next
+
+- [Use the player](player.md)
+- [Use the IDE](ide.md)
+- [Write a scene](scene-files.md)
+- [Work with agents](agents.md)

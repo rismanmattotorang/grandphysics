@@ -43,6 +43,8 @@ export function Sweep({ core, source, spec, params, readouts, t, theme }: { core
     () => (p && run.pts.length > 1 ? { title: reading, x: `${p.label} ${p.unit && `(${p.unit})`}`, y: unit ?? "", timeline: true, series: [{ label: reading, ink: "primary", pts: run.pts }] } : null),
     [p, run.pts, reading, unit],
   );
+  const held = run.worst <= 1 ? "✓ Every law held in all" : "! A law failed in at least one of";
+  const said = chart ? `${held} ${run.pts.length} runs of this sweep.` : "Running the sweep";
   if (!p) return <p className="muted">This scene has no slider to sweep.</p>;
   return (
     <div className="sweep">
@@ -65,7 +67,7 @@ export function Sweep({ core, source, spec, params, readouts, t, theme }: { core
       </div>
       {chart && <Plot chart={chart} cursor={params[p.id] ?? p.default} theme={theme} />}
       <p className="muted small" role="status">
-        {run.worst <= 1 ? "✓ Every law held" : "! A law failed"} in all {run.pts.length} runs of this sweep.
+        {said}
       </p>
     </div>
   );

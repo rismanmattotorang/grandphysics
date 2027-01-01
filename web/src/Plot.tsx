@@ -35,6 +35,7 @@ const Lines = memo(function Lines({ chart, kept, theme }: { chart: Chart; kept?:
 
   return (
     <ResponsiveLine
+      ariaLabel={`${chart.title} against ${chart.x}`}
       data={data}
       margin={MARGIN}
       colors={(s) => s.color}

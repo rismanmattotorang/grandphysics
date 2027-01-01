@@ -23,7 +23,7 @@ audit() {
   lake build && lake env lean Audit.lean | tee /dev/stderr | grep -oE "\[[^]]*\]" | tr -d '[] ' | tr ',' '\n' |
     { ! grep -vxE "propext|Classical.choice|Quot.sound"; }
 }
-web() { npm run core && npm run data && npm run build && npm test; }
+web() { npm run core && npm run data && npm run build && npm test && npm run site; }
 
 step format  cargo fmt --check
 step lint    cargo clippy --all-targets -- -D warnings

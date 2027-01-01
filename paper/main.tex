@@ -38,11 +38,11 @@
 \maketitle
 
 \begin{abstract}
-Physics libraries for proof assistants state laws precisely, and animations make laws easy to see. Learners seldom get both in one place. GrandPhysics is an integrated development environment that puts a moving, adjustable picture beside the Lean definition it draws. It is built from the Zed editor at a pinned commit, with one added crate and a small patch. One Rust simulator feeds both the native view in the editor and a React player in the browser. Each picture checks its own physical law while it runs and names the theorem that states the law. We treated eight design decisions as mathematical problems and proved a proposition for each in Lean before building on it. Twelve scenes cite 41 declarations of PhysLib, and all 22 law checks pass. Frames take at most 0.17\,ms at the median on a cloud processor, and the whole of PhysLib, 2{,}024 modules, is indexed in 0.11\,s. Two further paths extend the system: Rust functions translated to Lean by Charon and Aeneas and then proved, and scenes or proofs written by a language model and accepted only after a machine check. We also state what is not shown yet, above all whether learners learn more with it.
+Physics libraries for proof assistants state laws precisely, and animations make laws easy to see. Learners seldom get both in one place. GrandPhysics is an integrated development environment that puts a moving, adjustable picture beside the Lean definition it draws. It is built from the Zed editor at a pinned commit, with one added crate and a small patch. One Rust simulator feeds both the native view in the editor and a React player in the browser. Each picture checks its own physical law while it runs and names the theorem that states the law. We treated eight design decisions as mathematical problems and proved a proposition for each in Lean before building on it. Twenty scenes cite 68 declarations of PhysLib, and all 44 law checks pass. Each scene first asks for a prediction, and the simulator, not the author, decides which answer is right. Ten tools let a language model run scenes, search the library and submit proofs, and every result comes from the simulator or the Lean kernel. Frames take at most 0.24\,ms at the median on a cloud processor, and the whole of PhysLib, 2{,}024 modules, is indexed in 0.09\,s. A further path starts from Rust: functions translated to Lean by Charon and Aeneas, with five theorems about them. We also state what is not shown yet, above all whether learners learn more with it.
 \end{abstract}
 
 \begin{IEEEkeywords}
-interactive theorem proving, Lean~4, physics education, scientific visualization, Rust, integrated development environments
+interactive theorem proving, Lean~4, physics education, scientific visualization, AI agents, Rust, integrated development environments
 \end{IEEEkeywords}
 
 \section{Introduction}
@@ -50,16 +50,21 @@ Returning to physics after some years is hard for a particular reason. The ideas
 
 Formal libraries offer what simulations lack. PhysLib, which grew out of HepLean~\cite{toobysmith2024}, states physical definitions and theorems in Lean~4~\cite{moura2021} on top of Mathlib~\cite{mathlib2020}. At the commit we use it holds 32{,}684 declarations, and a small kernel has checked every proof. Nothing in it moves, however, and few learners begin with a file of Lean.
 
-GrandPhysics joins the two. A person opens \leanname{HarmonicOscillator} in the editor, and a mass on a spring swings beside the source. They drag the mass, the period changes, and a line under the picture says that energy is still conserved, by how much, and which theorem says it must be. This paper reports four results:
+GrandPhysics joins the two. A person opens \leanname{HarmonicOscillator} in the editor, and a mass on a spring swings beside the source. They drag the mass, the period changes, and a line under the picture says that energy is still conserved, by how much, and which theorem says it must be. This paper reports five results:
 \begin{itemize}
   \item A design method in which each architectural decision is a problem statement with a proposition that the Lean kernel has accepted (Section~\ref{sec:design}).
-  \item An architecture that turns Zed into a physics environment with a patch of 14 files, and that draws the same frames in the editor and the browser (Section~\ref{sec:arch}).
-  \item Scenes that separate what is proved, what is checked and what is only drawn (Section~\ref{sec:scenes}).
+  \item An architecture that turns Zed into a physics environment with a patch of 19 source files, and that draws the same frames in the editor and the browser (Section~\ref{sec:arch}).
+  \item Scenes that separate what is proved, what is checked and what is only drawn, and questions whose answers are computed (Section~\ref{sec:scenes}).
+  \item A tool interface for AI agents in which no tool returns a number or a statement that the model wrote (Section~\ref{sec:agents}).
   \item Two routes for new material, from Rust and from language models, that both end at a machine check (Section~\ref{sec:routes}).
 \end{itemize}
 
 \section{Related Work}\label{sec:related}
 \textbf{Physics in proof assistants.} Tooby-Smith formalized index notation and Wick's theorem in Lean~\cite{toobysmith2024,toobysmith2025}. Lean4Physics adds a benchmark of college-level problems with its own library of units and theorems~\cite{li2025}. These projects serve people who prove. We build on them for people who learn.
+
+\textbf{Language models and formal physics.} FormalScience pairs one domain expert with a language model to formalize physics problems, and finds that a statement can be formally valid and still not mean what was intended~\cite{meadows2026}. We take that finding as a design constraint: our prover role has to name the gap between the request and the statement.
+
+\textbf{Learning by predicting.} In a study of classroom demonstrations, 61\% of responses without a demonstration gave the correct outcome. Watching raised this to 70\%, and predicting first to 77\%~\cite{crouch2004}. A randomized trial found that students learned more in less time with a carefully designed AI tutor than in an active-learning class~\cite{kestin2025}. Both results shaped the interface. Neither concerns GrandPhysics.
 
 \textbf{Interfaces for Lean.} ProofWidgets lets Lean code show interactive HTML in the information view of an editor~\cite{nawrocki2023}. Its pictures come from Lean programs inside the running session. Ours come from a compiled simulator, so they need no built library and no server, and they can run at the refresh rate of the display.
 
@@ -115,7 +120,7 @@ Let $u$ and $o$ be edits. If no path is touched by both, then $o(u(t))=u(o(t))$ 
 \begin{proof}
 Fix a path $x$. If only $u$ touches $x$, both orders give $u$'s contents at $x$. The same holds for $o$, and if neither touches $x$, both orders give $t(x)$. The second claim is the contrapositive at a single path.
 \end{proof}
-The files to review after a Zed release are therefore the intersection of two lists (Fig.~\ref{fig:overlay}). This argues for few touched files, and our patch touches 14, of which one is the lock file. The proposition is about text. Two edits to different files can still disagree in meaning, which is why an upgrade also has to compile and pass the tests.
+The files to review after a Zed release are therefore the intersection of two lists (Fig.~\ref{fig:overlay}). This argues for few touched files, and our patch touches 19, of which one is the lock file. The proposition is about text. Two edits to different files can still disagree in meaning, which is why an upgrade also has to compile and pass the tests.
 
 \begin{figure}[t]
 \centering\input{figures/overlay}
@@ -130,7 +135,7 @@ The set $R(a)$ of crates reachable from $a$ builds, and it is contained in every
 \begin{proof}
 A set builds when it is closed under $D$. $R(a)$ is closed by definition. If $K$ is closed and contains $a$, induction along a path from $a$ shows that $K$ contains each crate on it. A removed edge can only remove paths.
 \end{proof}
-The useful move is thus to cut edges at the root. We removed six: automatic update, feedback, onboarding, journal, debugger and collaboration panels. The set went from 220 to 214 workspace crates. A deeper cut that we have computed but not built, which ends at 191, is on the roadmap. Zed's editor core is tightly connected, and we report the modest number rather than suggest a smaller editor than we have.
+The useful move is thus to cut edges at the root. We removed six: automatic update, feedback, onboarding, journal, debugger and collaboration panels. The set went from 220 to 214 workspace crates. Zed's editor core is tightly connected, and we report the modest number rather than suggest a smaller editor than we have.
 
 \subsection{A slider that answers now}
 Opening a scene can take longer than the time between two slider events (Table~\ref{tab:perf}). If each event is queued and each run takes $c\ge 2$ event intervals, then after $ck$ events only $k$ have been served, and the backlog $(c-1)k$ keeps growing for as long as the learner drags. A mailbox with one place replaces the waiting request instead (Fig.~\ref{fig:mailbox}).
@@ -178,16 +183,16 @@ The proof is short, and its value is in what it makes explicit. Trust moves from
 Zed is written in Rust and draws its interface on the GPU through GPUI, which became a separate repository in 2026~\cite{zedgpui}. It brings an editor, a language-server client, git, a terminal and an agent panel that already speaks to Anthropic, OpenAI and OpenRouter. Zed's extensions run as WebAssembly and can add languages, themes and commands. They cannot draw custom panels or send custom messages to a language server, and GrandPhysics needs both. That decided for an overlay at source level. Of the existing extensions we adopted the Lean grammar and the editor queries of \emph{zed-lean4}, and compiled them in.
 
 \subsection{Parts}
-Fig.~\ref{fig:arch} shows the system. The crate \code{gp\_stage} is the only one that knows about Zed. It adds three things to the editor: the \emph{Stage}, which draws and controls a scene; the \emph{Lean goals} panel, which asks the Lean server for the proof state at the cursor; and Lean~4 as a built-in language. Everything else is an ordinary Rust workspace that builds in about a minute without Zed.
+Fig.~\ref{fig:arch} shows the system. The crate \code{gp\_stage} is the only one that knows about Zed. It adds four things to the editor: the \emph{Stage}, which draws and controls a scene; the \emph{Lean goals} panel, which asks the Lean server for the proof state at the cursor; Lean~4 as a built-in language; and the tools of Section~\ref{sec:agents} in the agent panel. Everything else is an ordinary Rust workspace that builds in about a minute without Zed.
 
-The simulator defines a scene as a pure function from parameters and time to a frame. A frame holds panels, and a panel holds six kinds of mark: lines, areas, discs, dots, arrows and labels. Colors are roles such as \emph{primary} or \emph{muted}, and each front end maps them to its own theme. Since frames depend on nothing but their inputs, scrubbing, replay and a second renderer cannot drift apart. In the browser the same crate runs as WebAssembly~\cite{haas2017} and returns the same JSON.
+The simulator defines a scene as a pure function from parameters and time to a frame. A frame holds panels, and a panel holds seven kinds of mark: lines, areas, discs, dots, arrows, labels and scalar fields. Colors are roles such as \emph{primary} or \emph{muted}, and each front end maps them to its own theme. Since frames depend on nothing but their inputs, scrubbing, replay and a second renderer cannot drift apart. In the browser the same crate runs as WebAssembly~\cite{haas2017} and returns the same JSON. Charts use Nivo, and particle scenes in three dimensions use Three.js.
 
 \subsection{From Lean to a picture}
 \begin{figure*}[t]
 \centering\input{figures/pipeline}
 \caption{Two routes to a scene. Route A starts from an existing Lean definition. Route B starts from Rust and obtains the Lean functions by translation. They meet in the simulator.}\label{fig:pipeline}
 \end{figure*}
-Fig.~\ref{fig:pipeline} gives both routes. Route~A begins with an index of the library. The scanner reads source text, so a fresh clone can be browsed without building Mathlib, which takes hours. It records the name, kind, signature, documentation and line of each declaration, and whether its body contains \code{sorry}. A second exporter, written in Lean, reads compiled modules and lists the elaborated types and dependencies. On our own proofs, the two agree on all 62 names.
+Fig.~\ref{fig:pipeline} gives both routes. Route~A begins with an index of the library. The scanner reads source text, so a fresh clone can be browsed without building Mathlib, which takes hours. It records the name, kind, signature, documentation and line of each declaration, and whether its body contains \code{sorry}. A second exporter, written in Lean, reads compiled modules and lists the elaborated types and dependencies. On our own proofs, the two agree on all 63 names.
 
 A person then writes the scene in Rust, or in the scene language of Section~\ref{sec:routes}, and binds it to declarations by name. We want to be exact about this step. Lean's real numbers are not computable, so no tool can run \leanname{trajectory} directly. The Rust code is a transcription to 64-bit floating point, and the binding records the claim that it is faithful. The command \code{gp check} confirms that each cited name exists, and the law monitor tests the consequences.
 
@@ -197,8 +202,8 @@ PhysLib is the first repository and not a special case. \code{gp repo add} regis
 \section{Scenes and Trust}\label{sec:scenes}
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.78\textwidth]{../docs/images/ide-goals.png}
-\caption{GrandPhysics on Linux. The Lean source of Proposition~\ref{p:planner} is on the left, the Stage with the harmonic oscillator on the right, and the Lean goals panel shows the proof state at the cursor.}\label{fig:ide}
+\includegraphics[width=.78\textwidth]{../docs/images/ide-goals.jpg}
+\caption{GrandPhysics on Linux. Left: the Lean proof of Proposition~\ref{p:euler}. Middle: the Stage runs the same explicit Euler method, and the total energy climbs as the theorem says. Right: the proof state at the cursor, in the induction step.}\label{fig:ide}
 \end{figure*}
 
 \begin{figure}[t]
@@ -207,23 +212,68 @@ PhysLib is the first repository and not a special case. \code{gp repo add} regis
 \end{figure}
 A beautiful animation can be wrong. We therefore separate three levels of evidence and label them on screen (Fig.~\ref{fig:trust}). A theorem in Lean is \emph{proved}, for real numbers and under its hypotheses. A law is \emph{checked} when the simulator evaluates its residual along the run and compares it with a tolerance that the scene states. Everything else is \emph{drawn}.
 
-The twelve built-in scenes cover mechanics, waves, quantum mechanics, heat, relativity and condensed matter (Table~\ref{tab:scenes} in the Appendix). Three show how the levels interact:
+The twenty built-in scenes cover mechanics, waves, electromagnetism, quantum mechanics, heat, relativity, condensed matter and the Higgs field (Table~\ref{tab:scenes} in the Appendix). Four show how the levels interact:
 \begin{itemize}
   \item \textbf{Simple pendulum.} PhysLib defines the exact period as an elliptic integral and leaves its link to the motion as an open task. The scene measures the period of the simulated swing and finds the formula to within $2.5\times10^{-7}$. That is evidence for an open statement and is labeled as evidence.
   \item \textbf{Quantum tunnelling.} A wave packet meets a barrier. The solver uses the Crank--Nicolson form, which is unitary, and the total probability stays at one to $6\times10^{-14}$.
+  \item \textbf{Two charges.} PhysLib proves that the divergence of a point charge's field is concentrated at the charge. The scene integrates the flux through a moving sphere, and the count changes only when the sphere crosses a charge (Fig.~\ref{fig:player}).
   \item \textbf{Ideal gas.} Pressure comes from counting wall impacts of moving particles, so $PV=NT$ holds only on average, and its tolerance is 10\%. The learner sees a law that emerges from many bodies.
 \end{itemize}
+
+\subsection{Predict, then run}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.49\textwidth]{../docs/images/player-question.jpg}\hfill
+\includegraphics[width=.49\textwidth]{../docs/images/player-field.jpg}
+\caption{The web player. Left: a question after the answer. The kept run is grey on the stage and dashed in the chart. Right: two charges with the field as a scalar map, in the dark theme.}\label{fig:player}
+\end{figure*}
+Each scene opens with a question, for example how much longer the year of a planet becomes when its orbit is four times as wide. A question names two settings, a reading, and for each option an interval. The author never marks the right option. The simulator runs both settings, and the right option is the one whose interval contains the measured ratio or difference. A scene is refused unless exactly one interval does. An author who is wrong about the physics therefore cannot publish a wrong answer, and when the simulator changes, the question is judged anew.
+
+After the answer, both runs stay on screen, the old one in grey. The learner can keep any run in this way. A \emph{sweep} then generalizes the single comparison: it runs the scene at 31 settings of one slider, charts any reading, and states whether every law held in every run. The period of an orbit against its size traces Kepler's third law.
+
+\section{Agents with Checked Tools}\label{sec:agents}
+A language model is useful for what the rest of the system cannot do: hold a conversation, turn a description into a model, or guess a pattern. It is unreliable for what the rest of the system does well. We divide the work along that line.
+
+The crate \code{gp-mcp} serves ten tools over the Model Context Protocol~\cite{mcp2026}. The IDE starts it for its agent panel without any setup, and other clients can run \code{gp mcp}. Table~\ref{tab:tools} groups the tools by who decides their result. Five prompts, which we call roles, set a way of working: a \emph{tutor} that asks for predictions, a \emph{scene author}, a \emph{prover}, an \emph{experimenter} that searches for a law and then tries to break it, and a \emph{referee} that sorts claims into proved, measured, refuted or open.
+
+\begin{table}[t]
+\caption{Agent Tools and Who Decides Their Result}\label{tab:tools}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}l>{\ttfamily\scriptsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Decided by} & \normalfont\footnotesize\textbf{Tools} \\
+\midrule
+Simulator & list\_scenes, run\_scene, sweep, judge\_challenge \\
+Library source & search\_declarations, read\_declaration \\
+Simulator and library & scene\_format, check\_scene, save\_scene \\
+Lean kernel & check\_lean \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Three rules keep the interface honest. First, a wrong name, slider or value is an error that lists the valid ones, because a silent default would answer a different question. Second, \code{list\_scenes} shows questions and not answers, so a tutor cannot leak what it has not seen. Third, \code{save\_scene} is the only tool that writes to the project, and it repeats the check, writes to one folder and never replaces a file.
+
+Two refusals illustrate the effect. We gave \code{check\_scene} a spring pendulum with a small drag term that its text did not mention. It answered that the law ``Energy is conserved'' drifts by $1.07\times10^{-2}$ where $10^{-6}$ is allowed. We gave \code{check\_lean} a false form of Kepler's law closed with \code{sorry}, and it refused the file before elaboration.
+
+The combination points at research as well as learning. An experimenter can sweep a parameter, propose a conserved quantity and test it over the whole range, and a prover can then try to state and prove it. Each step leaves evidence of a known kind. We have built this path and tested its parts. We have not used it to find anything new.
 
 \section{New Material}\label{sec:routes}
 \subsection{A small language for scenes}
 A scene file is JSON that states variables, their rates of change, shapes with formulas as coordinates, and quantities that must stay constant. The simulator integrates it with a fourth-order Runge--Kutta method. Formulas have arithmetic and 21 functions, and no loops, definitions of functions, or input and output. Every accepted file therefore terminates and touches nothing outside itself, so a scene from a stranger or a model can be opened safely. Saving is not needed: the Stage follows the text as it is typed.
 
 \subsection{From Rust}
-Where no Lean exists yet, Route~B starts from Rust. Aeneas accepts safe Rust and has no floating-point semantics, so we translate the integer skeleton of the simulator: range clamping, one oscillator step, a loop over $n$ steps, and the conserved quantity.
-%VERIFIED%
+Where no Lean exists yet, Route~B starts from Rust. Aeneas accepts safe Rust and has no floating-point semantics, so we translate the integer skeleton of the simulator: range clamping, one oscillator step, a loop over $n$ steps, and the conserved quantity. Five theorems about the translated functions are accepted by the kernel:
+\begin{itemize}
+  \item \leanname{clamp\_spec}: a slider value ends inside its range, and a legal value is unchanged.
+  \item \leanname{step\_spec}: for states of bounded energy, one step does not overflow, returns the exact integer step and conserves the quantity of Proposition~\ref{p:euler} with $h=1$.
+  \item \leanname{advance\_spec}: the loop conserves it for every 32-bit step count $n$.
+  \item \leanname{six\_steps}: after six steps the integer oscillator is back where it began.
+  \item \leanname{shadow\_spec}: the function that reports the quantity computes it without overflow.
+\end{itemize}
+The statements speak about what the Rust program returns, including the absence of overflow. Tests alone could not cover the loop, which has up to $2^{32}-1$ steps.
 
 \subsection{From a language model}
-The command \code{gp ai} sends a request to Claude, OpenAI or OpenRouter and runs the loop of Fig.~\ref{fig:gate}. Before the kernel sees a Lean draft, a screen rejects words that could fake a proof or run code during elaboration, such as \code{axiom} and \code{\#eval}. The screen can only reject more, never accept more. Zed's own agent panel remains available for conversation. We have tested the loop with scripted models, including one that cheats, and the request formats against recorded shapes. We have not measured how often a given model succeeds.
+The command \code{gp ai} sends a request to Claude, OpenAI or OpenRouter and runs the loop of Fig.~\ref{fig:gate}. Before the kernel sees a Lean draft, a screen rejects words that could fake a proof or run code during elaboration, such as \code{axiom} and \code{\#eval}. The screen can only reject more, never accept more. We have tested the loop with scripted models, including one that cheats, and the request formats against recorded shapes. An independent client, the official protocol library, connects to the tool server in both its current and its previous revision. We have not measured how often a given model succeeds.
 
 \section{Evaluation}\label{sec:eval}
 All times are from a cloud machine with four cores of an Intel Xeon at 2.1\,GHz and no GPU. The commands are \code{gp bench} and \code{gp check}.
@@ -235,20 +285,21 @@ All times are from a cloud machine with four cores of an Intel Xeon at 2.1\,GHz 
 \toprule
 \textbf{Operation} & \textbf{Median} & \textbf{99th pct.} \\
 \midrule
-Frame, orbit & 0.074\,ms & 0.099\,ms \\
-Frame, slowest scene (quantum oscillator) & 0.165\,ms & 0.219\,ms \\
+Frame, orbit & 0.074\,ms & 0.098\,ms \\
+Frame, slowest scene (two charges) & 0.242\,ms & 0.281\,ms \\
 \midrule
-Open simple pendulum & 0.36\,ms & \\
-Open double pendulum & 4.80\,ms & \\
-Open quantum tunnelling & 16.9\,ms & \\
+Open simple pendulum & 0.35\,ms & \\
+Open double pendulum & 4.76\,ms & \\
+Open Ising magnet & 15.2\,ms & \\
+Open colliding galaxies & 241\,ms & \\
 \midrule
-Index PhysLib, 2{,}024 modules & 108\,ms & \\
-Index again, no changes & 24\,ms & \\
+Index PhysLib, 2{,}024 modules & 85\,ms & \\
+Index again, no changes & 21\,ms & \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{Speed.} At 60 frames per second a frame has 16.7\,ms. Computing one takes about 1\% of that (Table~\ref{tab:perf}). Opening a scene runs the whole simulation once, which the mailbox of Section~\ref{sec:design} moves off the interface thread. The web player held 61 frames per second in headless Chromium with the double pendulum, from a WebAssembly module of 611\,KB.
+\textbf{Speed.} At 60 frames per second a frame has 16.7\,ms. Computing one takes at most 2\% of that (Table~\ref{tab:perf}). Opening a scene runs the whole simulation once, which the mailbox of Section~\ref{sec:design} moves off the interface thread. The galaxies are the slow exception, since they integrate an $n$-body system in advance. The web player held 61 frames per second in headless Chromium with the double pendulum, from a WebAssembly module of 815\,KB.
 
 \begin{figure}[t]
 \centering\input{figures/forces}
@@ -256,21 +307,32 @@ Index again, no changes & 24\,ms & \\
 \end{figure}
 \textbf{Devices.} Fig.~\ref{fig:forces} compares force kernels for gravity with $n$ bodies, the standard all-pairs method~\cite{nyland2007}. Four threads gain a factor of 3.1 at 8{,}192 bodies. We had no GPU to measure. CPU and GPU backends exist, the latter through wgpu on Vulkan, Metal and Direct3D~12. TPUs and other accelerators are an interface without an implementation. The kernel is available to the library and the benchmark and is not yet used by a built-in scene.
 
-\textbf{Correctness.} All 22 law checks pass, and all 41 cited names resolve at the pinned commit. The check earned its place during development, when it found two citations with a wrong namespace.
+\textbf{Correctness.} All 44 law checks pass, and all 68 cited names resolve at the pinned commit. Each of the 20 questions has exactly one right option. A browser test answers every question, sweeps a slider, and uses the player by keyboard alone and at the width of a phone. The check earned its place during development, when it found two citations with a wrong namespace.
 
-\textbf{Editor.} We built and ran the IDE on Linux and exercised the Stage, the sliders, live scene files, the goals panel and the jump from a scene to its Lean source. A clean build of Zed took 12.5 minutes on the same machine, and a rebuild after a change to our crate about 15 seconds.
+\textbf{Editor.} We built and ran the IDE on Linux and exercised the Stage, the sliders, live scene files, the goals panel, the agent tools and the jump from a scene to its Lean source. A clean build of Zed took 12.5 minutes on the same machine, and a rebuild after a change to our crate about 15 seconds.
 
 \section{Limitations}\label{sec:limits}
 \begin{itemize}
-  \item \textbf{No learner study.} The studies we cite concern other tools. Whether GrandPhysics helps anyone learn is open, and the roadmap includes a study.
+  \item \textbf{No learner study.} The studies we cite concern other tools. Whether GrandPhysics helps anyone learn is open.
   \item \textbf{Transcription.} The step from a Lean definition to Rust is made by a person and supported by checks, not by a proof.
-  \item \textbf{Platforms.} The IDE has run on Linux only. The patch covers macOS and Windows names and icons, which we have not built.
+  \item \textbf{Meaning.} A scene that conserves its stated quantities can still model the wrong system, and a proved theorem can say less than its reader believes. The tools show both, and a person has to read them.
+  \item \textbf{Platforms.} The IDE has run on Linux. Builds for macOS are automated and not signed by Apple, and nobody has used them for a working day. Windows has not been built.
   \item \textbf{Linear cost model.} All-pairs forces cost $O(n^2)$, so the planner counts pairs, not bodies. Proposition~\ref{p:planner} then applies as far as the cost per pair is constant.
   \item \textbf{Screening is not a sandbox.} Lean drafts run in the elaborator with the rights of the user.
 \end{itemize}
 
+\section{Further Research}\label{sec:further}
+Five questions follow from this work. Each has a test that could come out either way.
+\begin{itemize}
+  \item \textbf{Does it teach?} A registered trial with a pre-test and a delayed post-test could compare GrandPhysics with the same scenes without the Lean source, and with text alone. This would separate the effect of motion from the effect of seeing the theorem.
+  \item \textbf{Can the transcription be proved?} The open step is from real numbers to floating point. Interval arithmetic inside Lean could bound the distance between a frame and its definition at each time, and would move part of the picture from \emph{checked} to \emph{proved}.
+  \item \textbf{Can definitions draw themselves?} A Lean attribute could carry types, units and ranges from a definition to a scene. Then a change in PhysLib would fail the scene when it is built, and would not wait for a reader to notice.
+  \item \textbf{How good are the roles?} A benchmark with held-out laws could measure how often an experimenter finds a conserved quantity, how often it reports one that is false, and how much of either the checks catch. The refusals matter as much as the successes.
+  \item \textbf{Where is the textbook not yet formal?} The pendulum scene already measures a statement that PhysLib leaves open. Collecting such gaps, each with numerical evidence, would give formalizers a list ordered by what learners need.
+\end{itemize}
+
 \section{Conclusion}
-GrandPhysics shows that a learner can have the motion and the theorem side by side, from a modest change to an existing editor. Writing design decisions as propositions was most useful where it limited our claims: it showed what an overlay does not guarantee, and where trust sits when a model writes the proof. The source, the proofs and this paper are in one repository under the MIT license; the patch to Zed and the built IDE follow Zed's GPL. The next steps are a signed macOS build, GPU measurements and a study with learners.
+GrandPhysics shows that a learner can have the motion and the theorem side by side, from a modest change to an existing editor. Writing design decisions as propositions was most useful where it limited our claims: it showed what an overlay does not guarantee, and where trust sits when a model writes the proof. The same separation carried over to agents. They are free to guess, because guesses are cheap when something else decides. The source, the proofs, the player and this paper are in one repository\footnote{\url{https://github.com/rismanmattotorang/grandphysics}} under the MIT license; the patch to Zed and the built IDE follow Zed's GPL.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

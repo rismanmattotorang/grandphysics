@@ -1,17 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Core, Frame, Panel, Point, Spec } from "./core";
+import type { Core, Spec } from "./core";
 import { DOMAINS } from "./domains";
+import { picture } from "./picture";
 import { answered } from "./progress";
 import { Stage } from "./Stage";
 import type { Theme } from "./theme";
-
-/** The first panel without its frame, or the particles of a box seen at an angle. */
-function picture(frame: Frame): Panel {
-  const first = frame.panels[0];
-  if (first && !frame.cloud?.length) return { ...first, title: "", axes: null };
-  const pts = (frame.cloud ?? []).map(([x, y, z]): Point => [x - 0.5 + 0.35 * (z - 0.5), y - 0.5 + 0.2 * (z - 0.5)]);
-  return { title: "", axes: null, equal: true, view: [-0.9, -0.7, 0.9, 0.7], prims: [{ k: "dots", pts, r: 2, ink: "primary" }] };
-}
 
 /** Opens its scene when it scrolls into view, and plays while it is pointed at or focused. */
 function Card({ core, spec, theme }: { core: Core; spec: Spec; theme: Theme }) {

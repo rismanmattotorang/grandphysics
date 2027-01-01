@@ -9,7 +9,7 @@ Each phase rests on the one before it. A phase is **green** when every item in i
 | [2. Experience](#phase-2-experience) | A learner predicts, tests and understands without a manual | Done |
 | [3. Agents](#phase-3-agents) | AI that works with checked tools | Done |
 | [4. Platforms](#phase-4-platforms) | The IDE on macOS, and real hardware | In progress |
-| [5. Launch](#phase-5-launch) | Website, film, README and paper | Planned |
+| [5. Launch](#phase-5-launch) | Website, film, README and paper | In progress |
 | [Later](#later) | What needs people, hardware or time we do not have yet | Open |
 
 ## Phase 0. Foundation
@@ -69,10 +69,10 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 
 ## Phase 5. Launch
 
-- [ ] Final sweep across all phases
-- [ ] New screenshots and an introduction film
+- [x] Final sweep across all phases
+- [x] New screenshots and an introduction film
 - [ ] Website on GitHub Pages with the live player
-- [ ] README and paper revised to the released version
+- [x] README and paper revised to the released version
 
 **Acceptance.** Every number and picture in the public texts comes from the released commit.
 

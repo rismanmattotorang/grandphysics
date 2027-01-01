@@ -5,33 +5,44 @@
   </picture>
 </p>
 
-<p align="center"><b>An IDE for relearning physics. See a law move, change it, then read the theorem that proves it.</b></p>
+<h1 align="center">See the law move. Read why it holds.</h1>
+
+<p align="center">An open-source IDE for relearning physics. Live simulations run beside the Lean theorems they draw,<br>and agents work with tools that check what they claim.</p>
 
 <p align="center">
-  <a href="#start-in-two-minutes">Start</a> ·
-  <a href="#what-you-can-do">Features</a> ·
-  <a href="#how-it-works">How it works</a> ·
+  <a href="https://rismanmattotorang.github.io/grandphysics/"><b>Website</b></a> ·
+  <a href="https://rismanmattotorang.github.io/grandphysics/play/"><b>Open the player</b></a> ·
+  <a href="docs/guide/start.md">Guide</a> ·
   <a href="paper/main.pdf">Paper</a> ·
   <a href="SPECS.md">Specification</a> ·
-  <a href="#status">Status</a>
+  <a href="ROADMAP.md">Roadmap</a>
 </p>
 
-<p align="center"><img src="docs/images/hero.svg" alt="A mass on a spring and its orbit in phase space move beside the Lean theorem that says the energy is constant" width="100%"></p>
+<p align="center">
+  <a href="https://github.com/rismanmattotorang/grandphysics/actions/workflows/ci.yml"><img src="https://github.com/rismanmattotorang/grandphysics/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2456e6" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Lean-4.37.1-0d1426" alt="Lean 4.37.1">
+  <img src="https://img.shields.io/badge/Rust-1.100-0d1426" alt="Rust 1.100">
+</p>
 
-Most of physics is easier to remember when it moves. Most of it is written down in pages where nothing does. GrandPhysics puts both on one screen: the Lean definition on the left, and the same definition as a moving picture on the right. Drag the mass and the period changes. Under the picture, a line tells you whether energy is still conserved, by how much, and which theorem says it has to be.
+<p align="center"><a href="site/public/media/film.mp4"><img src="docs/images/film.gif" alt="Scenes from the film: a double pendulum, a question about an orbit, the IDE with a Lean proof, and agents whose claims are refused or accepted" width="100%"></a></p>
+<p align="center"><a href="site/public/media/film.mp4">Watch the film with sound, 1:27</a></p>
+
+Textbooks state laws and hide the motion. Simulations show the motion and hide the law. Proof libraries are exact, and nothing in them moves. GrandPhysics puts the three on one screen. Drag the mass and the period changes. Under the picture, a line says whether energy is still conserved, by how much, and which theorem says it has to be.
 
 It is built from the [Zed](https://zed.dev) editor, and it starts with [PhysLib](https://github.com/leanprover-community/physlib), the physics library for Lean 4.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/ide-stage.png">
-    <img src="docs/images/ide-goals.png" alt="The GrandPhysics IDE with an animated harmonic oscillator, its energy chart and its Lean source" width="100%">
-  </picture>
-</p>
+## Three things to do first
+
+<table>
+<tr><td width="50%"><img src="docs/images/player-question.jpg" alt="A question about the year of a planet, with both orbits drawn over each other"></td><td><h3>Guess, then look</h3>Each of the twenty scenes opens with a question. Pick an answer, and both cases run over each other. Nobody marked the right option: the simulator measures it.</td></tr>
+<tr><td><h3>Find the pattern</h3>Sweep any slider against any reading. Period against orbit size gives Kepler's third law, and the chart says whether every law held in every run.</td><td><img src="docs/images/player-sweep.jpg" alt="Orbital period against semi-major axis"></td></tr>
+<tr><td><img src="docs/images/ide-goals.jpg" alt="The IDE with a Lean proof, a spiralling oscillator and the open proof goal"></td><td><h3>Break it, and read why</h3>Switch the oscillator to <i>Explicit Euler</i>. Energy climbs and the check turns red. The theorem beside it says exactly how fast: a factor of 1 + h² at every step.</td></tr>
+</table>
 
 ## Start in two minutes
 
-The player runs in your browser. You need [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22 or later.
+The [player](https://rismanmattotorang.github.io/grandphysics/play/) needs no installation. To run it yourself, install [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22 or later.
 
 ```sh
 git clone https://github.com/rismanmattotorang/grandphysics && cd grandphysics
@@ -39,7 +50,7 @@ cargo run --release -p gp-cli -- repo update      # clones PhysLib
 cd web && npm install && npm run core && npm run data && npm run dev
 ```
 
-Open the address it prints. Start with the harmonic oscillator, switch the integrator to *Explicit Euler*, and watch a small numerical error break a law of nature.
+The [guide](docs/guide/start.md) covers the `gp` command, the IDE and Lean.
 
 <details>
 <summary><b>Build the full IDE</b></summary>
@@ -71,19 +82,31 @@ cd web && npm install && npm run core && npm run data && cd ../desktop && cargo 
 
 </details>
 
-## What you can do
+## Agents that cannot fool you
 
-**See a definition move.** Twenty scenes from PhysLib: oscillators, pendulums, orbits, waves, quantum tunnelling, blackbody radiation, an ideal gas, the twin paradox and a crystal chain. Each one links to the Lean source it draws.
+A language model can write a convincing animation of something false. Here it proposes, and the simulator and the Lean kernel decide. Ten tools work in the IDE from the first start and in any client of the [Model Context Protocol](https://modelcontextprotocol.io) through `gp mcp`.
 
-**Break a law on purpose.** Every scene measures its own conservation law while it runs. Choose a bad integrator and the check turns red.
+<img src="docs/images/ide-agent.jpg" alt="The agent panel beside a live scene" width="100%">
 
-**Follow the proof.** The Lean goals panel shows what is left to prove at the cursor, as you type.
+| Role | What you use it for | What stops it from fooling you |
+|---|---|---|
+| **Tutor** | Learn by predicting, one question at a time | It sees questions without answers |
+| **Scene author** | Turn a description into a simulation | A drifting law or an invented citation is refused |
+| **Prover** | State a claim in Lean and prove it | Only the kernel accepts |
+| **Experimenter** | Look for a law, then try to break it | Every sweep reports its worst error |
+| **Referee** | Sort a claim into proved, measured, refuted or open | Each verdict needs a declaration or a run |
 
-**Write your own scene.** A scene is one JSON file with formulas. It reloads as you type, and it cannot run code, so files from other people are safe to open. Start from [`spring-pendulum.gpscene.json`](examples/spring-pendulum.gpscene.json).
+For research, these chain together: sweep a parameter, guess a conserved quantity, try to break it over the whole range, then prove it. The path is built and its parts are tested. It has not discovered anything yet.
 
-**Ask a model, and check its work.** Claude, OpenAI or OpenRouter can draft a scene or a Lean proof. GrandPhysics accepts a proof only after the Lean kernel does.
+## Twenty scenes
 
-**Bring your own library.** PhysLib is the first repository. Add others, update them, and see which scenes cite a theorem that changed.
+<img src="docs/images/player-field.jpg" alt="Two charges with field lines, a potential map and a sphere that counts the flux" width="100%">
+
+Oscillators, pendulums, orbits, a tumbling racket, colliding galaxies, waves, charges, light, quantum tunnelling, blackbody radiation, an ideal gas, a two-level system, spacetime, twins, a crystal chain, the Ising magnet and the Higgs potential. They cite 68 declarations of PhysLib and measure 44 laws.
+
+A scene can also be one JSON file with formulas. It reloads as you type, and it cannot run code, so files from other people are safe to open. [Write one](docs/guide/scene-files.md).
+
+## The command line
 
 ```sh
 gp repo add https://github.com/owner/lean-project.git
@@ -126,8 +149,8 @@ The design was proved before it was built. Eight decisions, such as which integr
 
 | Measured on a 4-core cloud machine | |
 |---|---:|
-| One frame of the slowest scene, median | 0.17 ms |
-| Index all of PhysLib, 2,024 modules | 0.11 s |
+| One frame of the slowest scene, median | 0.24 ms |
+| Index all of PhysLib, 2,024 modules | 0.09 s |
 | Index it again after no change | 0.02 s |
 | Web player | 61 frames per second |
 
@@ -139,12 +162,12 @@ Version 0.1, an early release.
 
 | | |
 |---|---|
-| Works, and was tested on Linux | IDE, command-line tool, web player, desktop player, Lean proofs |
-| Written but not built yet | IDE on macOS and Windows |
+| Works, and is tested | IDE on Linux, web player, desktop player, command line, agent tools, Lean proofs |
+| Builds automatically, not signed by Apple | IDE on macOS, for Intel and Apple silicon |
 | Written but not tested | Calls to the live model services, real GPU hardware |
-| Not started | TPU and other accelerators, a study with learners |
+| Not started | Windows build, TPU and other accelerators, a study with learners |
 
-The [roadmap](paper/main.pdf) is in Appendix B of the paper, and [`SPECS.md`](SPECS.md) lists the acceptance test for each milestone.
+Whether people learn more with GrandPhysics is an open question. The [roadmap](ROADMAP.md) says what comes next and how each phase is tested.
 
 ## Contribute
 

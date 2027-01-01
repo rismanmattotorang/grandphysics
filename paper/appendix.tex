@@ -19,7 +19,17 @@ Simple pendulum & Energy is conserved & $2.0\times10^{-6}$ & $10^{-4}$ & \leanna
 Double pendulum & Both rods are rigid (two checks) & $2.2\times10^{-16}$ & $10^{-12}$ & \leanname{ClassicalMechanics.CoplanarDoublePendulum} (4) \\
  & Energy is conserved & $4.5\times10^{-9}$ & $10^{-5}$ & \\
 Orbits and vis-viva & Vis-viva holds on the ellipse & $1.1\times10^{-15}$ & $10^{-9}$ & \leanname{ClassicalMechanics.VisViva} (3) \\
+The tennis racket effect & Energy is half of spin times momentum & $7.7\times10^{-16}$ & $10^{-12}$ & \leanname{RigidBody} (3) \\
+ & Energy is conserved & $1.7\times10^{-12}$ & $10^{-8}$ &  \\
+ & Angular momentum is constant & $2.3\times10^{-11}$ & $10^{-6}$ &  \\
+Colliding galaxies & Total momentum is constant & $5.4\times10^{-7}$ & $10^{-4}$ & \leanname{ClassicalMechanics.PointParticle.NewtonianSystem} (3) \\
+ & The virial follows $2K+F\cdot r$ & $2.6\times10^{-3}$ & $2\times10^{-2}$ &  \\
+ & Energy is conserved & $2.2\times10^{-4}$ & $2\times10^{-2}$ &  \\
 Travelling wave & The wave equation holds & $2.6\times10^{-7}$ & $10^{-4}$ & \leanname{ClassicalMechanics.planeWave} (2) \\
+Two charges & Flux equals the charge inside & $4.3\times10^{-5}$ & $2\times10^{-3}$ & \leanname{Electromagnetism\ldots threeDimPointParticle} (3) \\
+ & The field is the slope of the potential & $4.7\times10^{-12}$ & $10^{-7}$ &  \\
+Light wave & Space slope balances time slope & $1.3\times10^{-10}$ & $10^{-8}$ & \leanname{Electromagnetism.ElectromagneticPotential} (3) \\
+ & $E$ and $B$ are perpendicular and equal & $0$ & $10^{-14}$ &  \\
 Quantum oscillator & The Schr\"odinger equation holds & $1.9\times10^{-7}$ & $10^{-4}$ & \leanname{QuantumMechanics.OneDimension.HarmonicOscillator} (5) \\
  & Total probability is one & $8.9\times10^{-16}$ & $10^{-9}$ & \\
  & Levels are orthogonal & $1.8\times10^{-16}$ & $10^{-9}$ & \\
@@ -27,35 +37,21 @@ Quantum tunnelling & Total probability stays one & $6.4\times10^{-14}$ & $10^{-9
 Blackbody radiation & Radiance is positive & $0$ & $0$ & \leanname{BlackBody} (4) \\
  & Wavelength and frequency forms agree & $1.9\times10^{-15}$ & $10^{-12}$ & \\
 Ideal gas & $PV=NT$ & $3.4\times10^{-4}$ & $10^{-1}$ & \leanname{IdealGas} (2) \\
+Two-state system & Boltzmann weights give the tanh formula & $5.6\times10^{-17}$ & $10^{-14}$ & \leanname{CanonicalEnsemble} (4) \\
+ & Heat capacity is the slope of the energy & $1.7\times10^{-10}$ & $10^{-6}$ &  \\
+ & Entropy equals the Shannon entropy & $2.2\times10^{-16}$ & $10^{-13}$ &  \\
+ & Sample agrees, in standard errors & $0.85$ & $4$ &  \\
+Spacetime diagram & The interval is the same for everyone & $1.8\times10^{-15}$ & $10^{-11}$ & \leanname{LorentzGroup}, \leanname{LinearFrameTransformation} (3) \\
+ & Light keeps its speed & $0$ & $10^{-11}$ &  \\
 Twin paradox & The age gap is never negative & $0$ & $10^{-12}$ & \leanname{SpecialRelativity.InstantaneousTwinParadox} (4) \\
  & The worked example gives six years & $0$ & $10^{-12}$ & \\
 Tight-binding chain & Waves are energy eigenstates & $1.3\times10^{-14}$ & $10^{-9}$ & \leanname{CondensedMatter.TightBindingChain} (3) \\
-\bottomrule
-\end{tabularx}
-\end{table*}
-
-\begin{figure*}[t]
-\centering\input{figures/roadmap}
-\caption{Development roadmap for 2027.}\label{fig:road}
-\end{figure*}
-
-\begin{table*}[t]
-\caption{Milestones and Acceptance Tests}\label{tab:road}
-\centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}llLL@{}}
-\toprule
-& \textbf{Milestone} & \textbf{Work} & \textbf{Accepted when} \\
-\midrule
-M1 & macOS build & Bundle, icon, signing and notarization on Intel and Apple silicon & A clean Mac opens the app and plays all twelve scenes \\
-M2 & Elaborated index & Run the Lean exporter on a built PhysLib in continuous integration & Scanner and exporter agree on at least 99.5\% of PhysLib names \\
-M3 & Electromagnetism & Field lines and heat maps as new marks; Maxwell scenes & Gauss's law is checked on a moving charge \\
-M4 & Deeper trim & Cut the 24 crates that the dependency graph marks as separable & 191 workspace crates, all editor tests pass \\
-M5 & Typed bindings & Lean attribute that exports a scene with parameter types and units & A change of a definition's type fails the scene at build time \\
-M6 & Native kernels & CUDA, Metal and ROCm backends, a galaxy scene that uses the planner & The planner's choice is within 10\% of the best device \\
-M7 & Ensembles & Lorentz transformations, Ising model, diffusion & Sampled averages match closed forms within three standard errors \\
-M8 & Packages & Windows installer, Linux packages, reproducible builds & Two machines produce the same hash \\
-M9 & TPU backend & StableHLO through a PJRT plugin & Forces agree with the CPU to $10^{-4}$ relative error \\
-M10 & Learner study & Protocol with pre-test and post-test, comparison with text and simulation alone & Protocol registered in advance, anonymized data published \\
+Ising magnet & Turning every spin keeps the energy & $0$ & $0$ & \leanname{CondensedMatter.IsingModel} (4) \\
+ & Energy stays within its bound & $0$ & $10^{-12}$ &  \\
+ & Costs of all flips add up to the energy & $0$ & $10^{-9}$ &  \\
+Higgs potential & The potential is a completed square & $1.1\times10^{-16}$ & $10^{-12}$ & \leanname{StandardModel.HiggsField.Potential} (4) \\
+ & The field stays above the lowest value & $0$ & $10^{-12}$ &  \\
+ & Energy never increases & $0$ & $10^{-9}$ &  \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -70,14 +66,15 @@ Table~\ref{tab:crates} lists the crates. Each has one responsibility and its own
 \normalfont\textbf{Crate} & \textbf{Responsibility} \\
 \midrule
 gp-scene & Types and JSON of parameters, frames, charts, law checks and Lean references. No input or output. \\
-gp-sim & Solvers, twelve scenes and the scene language. Deterministic. \\
+gp-sim & Solvers, the built-in scenes, their questions and the scene language. Deterministic. \\
 gp-lean & Index of Lean sources, incremental refresh, search, difference of two versions. \\
 gp-repos & Registry, clone, fast-forward update. Refuses a checkout with local changes. \\
 gp-compute & \code{Backend} trait, CPU and wgpu backends, calibrated planner. \\
 gp-ai & Provider clients, screen, kernel gate, repair loop. \\
+gp-mcp & Ten tools and five roles for agents, over the Model Context Protocol. \\
 gp-wasm & Scene interface for the browser: one call, JSON in and out. \\
 gp-cli & The \code{gp} command. \\
-gp\_stage & Stage, goals panel, Lean language. The only crate that links Zed. \\
+gp\_stage & Stage, goals panel, Lean language, agent tools. The only crate that links Zed. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -100,7 +97,7 @@ pub trait Scene: Send {
 \end{itemize}
 
 \subsection{Frame format}
-A frame is \code{\{t, panels, readouts\}}. A panel has a title, a view rectangle in world units, optional axis captions and a list of marks. Each mark has a tag \code{k} with the value \code{line}, \code{area}, \code{disc}, \code{dots}, \code{arrow} or \code{label}. Positions use world units; radii and line widths use logical pixels. Inks are \code{primary}, \code{secondary}, \code{tertiary}, \code{warm}, \code{muted}, \code{faint} and \code{text}.
+A frame is \code{\{t, panels, readouts\}}. A panel has a title, a view rectangle in world units, optional axis captions and a list of marks. Each mark has a tag \code{k} with the value \code{line}, \code{area}, \code{disc}, \code{dots}, \code{arrow}, \code{label} or \code{field}. A field is a grid of whole percents from $-100$ to $100$ with one ink for each sign. Positions use world units; radii and line widths use logical pixels. Inks are \code{primary}, \code{secondary}, \code{tertiary}, \code{warm}, \code{muted}, \code{faint} and \code{text}.
 
 \subsection{Scene file, schema \code{grandphysics.scene/1}}
 \begin{lstlisting}
@@ -149,6 +146,7 @@ frame <scene> {-}{-}t <s> & Print one frame as JSON \\
 index <repo> -o <file> & Write an index; \code{{-}{-}against} compares it \\
 repo list | add | update & Manage Lean repositories \\
 ai scene | lean <request> & Draft, check and save \\
+mcp & Serve the tools to an agent \\
 bench [{-}{-}json] & Measure frames, index and devices \\
 export, serve [scene] & Data for the player, local server \\
 \bottomrule
@@ -161,14 +159,10 @@ Table~\ref{tab:scenes} lists every built-in scene with its laws at default param
 
 \subsection{Security and privacy}
 \begin{itemize}
+  \item The tool server opens no network connection and writes only new files in \code{scenes/}. Drafts that import \code{Lean}, \code{Lake}, \code{Init} or \code{Std} are refused.
   \item API keys come from the environment and are never written to a file.
   \item Telemetry, crash reports, automatic updates and account sign-in are off by default.
   \item Repository addresses must use HTTPS. Git never prompts for a password.
   \item \code{gp serve} listens on the local machine and refuses requests with a foreign host name.
   \item Scene files cannot run code. Lean files can, when Lean elaborates them, as in any Lean editor.
 \end{itemize}
-
-\section{Development Roadmap}\label{app:road}
-Fig.~\ref{fig:road} places ten milestones over 2027. A milestone is complete when its test in Table~\ref{tab:road} passes. The dates are targets and have not been confirmed against staffing.
-
-

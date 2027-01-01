@@ -19,6 +19,7 @@ GrandPhysics is an IDE for relearning physics: Zed with a *Stage* that animates 
 | `ide/grandphysics.patch`, `ide/overlay` | Our changes to Zed and the brand files that replace Zed's |
 | `ide/bundle-macos.sh` | Packs the macOS application. `.github/workflows/ide.yml` runs it for Intel and Apple silicon. |
 | `web`, `desktop` | React player and its Tauri window |
+| `site` | The website: landing page, film (`site/film`), and `docs.mjs`, which renders `docs/guide`, `SPECS.md` and `ROADMAP.md`. `npm run site` in `web` builds it. |
 | `lean` | Design propositions P1 to P8, and the exporter `GPExport.lean` |
 | `verified` | Rust translated to Lean by Charon and Aeneas, with proofs in `lean/Specs.lean` |
 | `zed` | Patched Zed checkout. Ignored by git. Never commit it. |
