@@ -19,6 +19,7 @@ context_server.workspace = true
 editor.workspace = true
 extension.workspace = true
 futures.workspace = true
+gp-agent = { path = "../../crates/gp-agent" }
 gp-ai = { path = "../../crates/gp-ai" }
 gp-local = { path = "../../crates/gp-local" }
 gp-mcp = { path = "../../crates/gp-mcp" }

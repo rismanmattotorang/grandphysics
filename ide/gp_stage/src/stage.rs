@@ -203,8 +203,16 @@ impl StageView {
             _library: library_task,
             _buffer: None,
         };
+        this.tell_assistant();
+        cx.on_release(|_, _| gp_agent::acp::OpenScene::tell(&gp_local::store::home(), None)).detach();
         this.reload(cx);
         this
+    }
+
+    /// The assistant then knows what "this" is in a question.
+    fn tell_assistant(&self) {
+        let open = if let Source::BuiltIn(id) = &self.source { Some(id.as_str()) } else { None };
+        gp_agent::acp::OpenScene::tell(&gp_local::store::home(), open);
     }
 
     fn want(&mut self, wanted: Wanted, cx: &mut Context<Self>) {
@@ -239,6 +247,7 @@ impl StageView {
             self._buffer = None;
         }
         self.source = source;
+        self.tell_assistant();
         self.list_open = false;
         self.params.clear();
         self.release();
