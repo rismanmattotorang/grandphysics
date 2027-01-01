@@ -124,7 +124,7 @@ The research is in [`docs/research/hybrid-ai.md`](docs/research/hybrid-ai.md).
 - [x] One assistant for local and cloud models, in the IDE's agent panel and as `gp ask`
 - [x] A harness for small models: evidence, few tools, repair of tool calls, and a gate that checks the answer
 - [x] Memory of the conversation and the learner, which the learner can read and delete
-- [x] 46 physics questions with known answers, and what the harness changes. The cloud was tested with mocks only, because the project has no keys.
+- [x] 70 physics questions with known answers, and what the harness changes. The cloud was tested with mocks only, because the project has no keys.
 
 **Acceptance.** The report states what was measured with real models and what with mocks.
 

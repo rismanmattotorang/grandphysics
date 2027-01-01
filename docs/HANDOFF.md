@@ -4,21 +4,25 @@ For whoever continues the work, with nothing but this repository. Read `CLAUDE.m
 
 ## State
 
-- `main` is the default branch and holds Phases 0 to 8, done and tested. Each phase is merged when its checks are green, as the owner asked on 1 January 2027.
-- **Hybrid AI** (Phases 7, 8, 9 and 12) is built on branch `claude/project-thread-h8pvju`. The plan and its sources are in `docs/research/hybrid-ai.md`, and the requirements in section 16 of `SPECS.md`.
+- `main` is the default branch and holds Phases 0 to 11, done and tested. Each phase is merged when its checks are green, as the owner asked on 1 January 2027.
+- **Hybrid AI** (Phases 7, 8, 9 and 12) comes from branch `claude/project-thread-h8pvju`. The plan and its sources are in `docs/research/hybrid-ai.md`, and the requirements in section 16 of `SPECS.md`.
   - Phase 7, local AI: `crates/smiley-core` (the engine from Nafs-Aql) and `crates/gp-local` (list of models, machine, downloads, prompts, engine thread), with `gp ask` and `gp ai models|download|verify|remove`.
   - To try it: `gp ai download`, then `gp ask "How long does a ball fall from 20 m?"`.
   - To check a new model: add it to `crates/gp-local/models.json` with its revision and checksum, then run `GP_TEST_MODEL=<file> cargo test --release -p gp-local --test model`.
   - Phase 8, cloud AI and settings: `crates/gp-ai` (`chat.rs` is the interface, `wire_tests.rs` tests every provider against a mock server) and `ide/gp_stage/src/ai_settings.rs`. No provider has been tested with a real key: run `gp ai key set claude`, then `gp ask --provider claude "..."`.
-  - `.github/workflows/local-ai.yml` runs the engine, a real model and the real keychain on macOS and Windows.
-- **Retrieval over a graph of the library** (Phases 10 and 11) is separate work on branch `claude/project-thread-g2zoar`.
+  - Phase 9, the assistant: `crates/gp-agent`, explained in `docs/agents.md`. The IDE starts itself with `--gp-agent` as the Physics Assistant of the agent panel, and Zed's own agent is called Code Agent. `gp agent` offers the assistant to other editors.
+  - To measure it: `gp ai eval --split dev --model minicpm5-2b`, and `--bare` for the model alone. The 24 `test` questions are for reporting only. When someone has read their answers in order to change something, move them to `dev` and write new ones.
+  - To compare with a cloud model: `gp ai key set claude`, then `gp ai eval --provider claude`. This was never run, because the project has no keys.
+  - `.github/workflows/local-ai.yml` runs the engine and a real model on macOS, Windows and ARM Linux, and the real keychain on the first two.
+  - Phase 12, engine: `crates/smiley-core/src/neon.rs` has the vector kernels for Apple silicon and other ARM processors. To test them on an Intel machine, run the library tests for `aarch64-unknown-linux-gnu` under `qemu-aarch64`.
+- **Retrieval over a graph of the library** (Phases 10 and 11) is merged.
 - Pull request 3 updates an old branch only. It is not needed, and the owner can close it.
 
 When a scene is added, the counts change in `README.md`, `ROADMAP.md`, `site/index.html`, `site/check.mjs`, `site/film/film.ts`, `site/public/media/film.vtt`, `paper/main.tex` and the table in `paper/appendix.tex`. Take them from `gp check` and `gp coverage`. The paper has to stay at 10 pages.
 
 ## Knowledge graph (Phases 10 and 11)
 
-Branch `claude/project-thread-g2zoar`. Read [knowledge.md](knowledge.md) first.
+Read [knowledge.md](knowledge.md) first.
 
 - `crates/gp-know` is done: graph, search, `gp know`, two tools in `gp-mcp`, tests, and two steps in CI.
 - The workflow `index.yml` compares links read from text with the compiled ones and prints the result as a notice. Copy the numbers into `docs/knowledge.md` when they change.
@@ -29,7 +33,7 @@ Branch `claude/project-thread-g2zoar`. Read [knowledge.md](knowledge.md) first.
 
 ## In progress
 
-- [ ] Phase 9: the assistant itself (`crates/gp-agent`), which speaks the Agent Client Protocol to the IDE's agent panel. Then the comparison of local and cloud setups.
+- [ ] Phase 12: the looped architecture of Nanbeige4.3 3B, and local models on the graphics processor with the tested processor path as fallback.
 
 ## Next
 
