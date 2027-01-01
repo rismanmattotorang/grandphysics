@@ -47,11 +47,13 @@ pub struct Parts {
     pub evidence: bool,
     pub tools: bool,
     pub checks: bool,
+    /// Most tokens of reasoning for a small model, in place of what the settings give.
+    pub thoughts: Option<usize>,
 }
 
 impl Default for Parts {
     fn default() -> Self {
-        Self { evidence: true, tools: true, checks: true }
+        Self { evidence: true, tools: true, checks: true, thoughts: None }
     }
 }
 
@@ -85,7 +87,7 @@ pub struct Answer {
 const SMALL: &str = "You are the physics tutor in GrandPhysics. Answer the question first, then explain it to a learner in a few short sentences.
 - Work out every number with `calculate`. Use `run_scene` or `sweep` when a simulation fits the question.
 - The notes before a question come from a library of physics that is proved in Lean. Use only what fits the question. Cite a declaration by its full name in backticks, and never invent a name.
-- Say so when you do not know.
+- When the notes do not fit, call `find_knowledge` with the terms of the field. Say so when you do not know.
 - Write formulas in plain characters, such as T = 2π√(L/g). Do not write LaTeX.";
 
 const LARGE: &str = "You are the physics tutor in GrandPhysics, an app where learners run simulations whose laws are proved in Lean.
@@ -273,21 +275,28 @@ impl Agent {
         if !self.parts.evidence || (words < 3 && named.is_empty() && ask.scene.is_none()) {
             return (String::new(), topics);
         }
-        let (limit, max_chars) = if small { (4, 1600) } else { (6, 4000) };
+        // A small model gets more of them in fewer words. The right one is often not the first.
+        let (limit, max_chars, each) = if small { (8, 4800, 220) } else { (8, 6000, 800) };
         let found = k.search(&Query { text: &query, scene: ask.scene, limit, max_chars });
         let mut s = String::new();
-        let mut scene = ask.scene.map(str::to_owned);
+        // The open scene matters when the learner points at it, or when the search finds it too.
+        let low = format!(" {} ", ask.text.to_lowercase().replace(['?', '.', ',', '!', '\''], " "));
+        let points = ["this", "here", "it", "these", "slider", "sliders", "simulation", "scene", "stage"];
+        let open = ask.scene.filter(|s| {
+            points.iter().any(|w| low.contains(&format!(" {w} "))) || found.iter().any(|p| p.id == format!("scene:{s}"))
+        });
+        let mut scene = open.map(str::to_owned);
         for p in &found {
             match p.id.strip_prefix("scene:") {
                 Some(id) => scene = scene.or_else(|| Some(id.to_owned())),
                 None => {
                     let name = p.id.strip_prefix("decl:").map_or_else(|| p.title.clone(), |n| format!("`{n}`"));
-                    let _ = writeln!(s, "- {name}: {}", p.text.split_whitespace().collect::<Vec<_>>().join(" "));
+                    let _ = writeln!(s, "- {name}: {}", tools::clip(&p.text.split_whitespace().collect::<Vec<_>>().join(" "), each));
                 }
             }
         }
         if let Some(card) = scene.as_deref().and_then(tools::card) {
-            let open = if ask.scene.is_some() { "The learner has this open. " } else { "" };
+            let open = if open.is_some() { "The learner has this open. " } else { "" };
             let _ = writeln!(s, "- {open}{card}");
         }
         (s, topics)
@@ -414,13 +423,15 @@ impl Agent {
         talk.messages.push(Message::user(self.compose(ask, &evidence, &topics, &extra)));
 
         let mut seen: Vec<(String, Value, String)> = vec![];
-        let (mut repeats, mut closing, mut repaired, mut nudged) = (0, false, false, false);
+        let (mut repeats, mut closing, mut repaired, mut nudged, mut counted) = (0, false, false, false, false);
         // One budget for the whole question, or each step would think anew.
-        let mut thoughts = match settings.thinking {
-            Thinking::Quick => 0usize,
+        let mut thoughts = self.parts.thoughts.unwrap_or(match settings.thinking {
+            Thinking::Quick => 0,
+            // More did not help in our measurements, and a processor writes slowly.
+            Thinking::Balanced if small => 512,
             Thinking::Balanced => 1024,
             Thinking::Deep => 4096,
-        };
+        });
         loop {
             let chat = line.chat();
             let small = chat.is_small();
@@ -493,6 +504,12 @@ impl Agent {
                     screen.say(&format!("*A check of this answer found a mistake: {list}. Here is a corrected answer.*\n\n"));
                     let order = format!("A check of your answer found: {list}. Write the corrected answer. Do not mention the check.");
                     talk.messages.push(Message::user(order));
+                    continue;
+                }
+                if small && self.parts.checks && self.parts.tools && !counted && out.facts.is_empty() && worked_out(ask.text, &text) {
+                    counted = true;
+                    screen.say("*No tool has worked out this number yet, so I calculate it.*\n\n");
+                    talk.messages.push(Message::user("Work out the number with `calculate`, then write the answer again."));
                     continue;
                 }
                 if !problems.is_empty() {
@@ -668,8 +685,17 @@ impl Agent {
             v.unit,
             c.why
         );
+        let links = screen.host.links();
         if let Some(l) = s.lean.first() {
-            let _ = write!(t, "\n\nThe law behind it is `{}`.", l.name);
+            let found = self.tools.knowledge().library().find(&l.name).filter(|_| links);
+            let law = found.map_or_else(
+                || format!("`{}`", l.name),
+                |(dir, e, d)| format!("[`{}`]({})", l.name, check::link(&dir.join(&e.path), d.line)),
+            );
+            let _ = write!(t, "\n\nThe law behind it is {law}.");
+        }
+        if links {
+            let _ = write!(t, " [See it on the stage]({}{}).", check::SCENE, s.id);
         }
         t += "\n\nAsk me why, or send `/quiz` for the next one.";
         screen.say(&t);
@@ -757,6 +783,17 @@ impl Agent {
         }
         Ok(())
     }
+}
+
+/// Whether an answer gives a number that is not in the question, so that somebody had to work it out.
+fn worked_out(ask: &str, answer: &str) -> bool {
+    let numbers = |s: &str| -> Vec<String> {
+        let parts = s.split(|c: char| !(c.is_ascii_digit() || c == '.'));
+        parts.map(|n| n.trim_matches('.').to_owned()).filter(|n| !n.is_empty()).collect()
+    };
+    let given = numbers(ask);
+    let trivial = ["0", "1", "2", "3", "4", "10"];
+    !given.is_empty() && numbers(answer).iter().any(|n| !given.contains(n) && !trivial.contains(&n.as_str()))
 }
 
 fn letter(k: usize) -> char {

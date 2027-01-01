@@ -253,7 +253,7 @@ fn brief(name: &str, v: &Value) -> String {
             }
         }
         "find_knowledge" => {
-            for p in list("passages").iter().take(5) {
+            for p in list("passages").iter().take(6) {
                 let _ = writeln!(s, "{}: {}", p["title"].as_str().unwrap_or(""), clip(p["text"].as_str().unwrap_or(""), 350));
             }
             if s.is_empty() {

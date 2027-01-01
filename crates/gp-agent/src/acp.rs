@@ -415,7 +415,9 @@ impl<W: Write + Send + 'static> Server<W> {
             Ok(_) => "end_turn",
             // The learner reads what to do next in the conversation itself, not in a technical error.
             Err(e) => {
-                window.on(Event::Text(format!("**{}**\n\n{}", e.message, e.advice())));
+                let advice = e.advice();
+                let link = if advice.contains("AI settings") { "\n\n[Open the AI settings](grandphysics://settings)" } else { "" };
+                window.on(Event::Text(format!("**{}**\n\n{advice}{link}", e.message)));
                 "end_turn"
             }
         };

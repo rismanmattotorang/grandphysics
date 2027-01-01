@@ -98,6 +98,9 @@ pub struct Eval {
     no_tools: bool,
     #[arg(long)]
     no_checks: bool,
+    /// Most tokens of reasoning for a local model.
+    #[arg(long)]
+    thoughts: Option<usize>,
     /// Keep every answer as JSON.
     #[arg(long)]
     out: Option<PathBuf>,
@@ -114,6 +117,7 @@ pub fn measure(root: &Path, a: Eval) -> Result<()> {
         evidence: !a.bare && !a.no_evidence,
         tools: !a.bare && !a.no_tools,
         checks: !a.bare && !a.no_checks,
+        thoughts: a.thoughts,
     };
     if chat.is_cloud() {
         eprintln!("Each question is sent to {} and billed to your key.", chat.name());

@@ -185,6 +185,9 @@ pub fn names(answer: &str, library: &Library) -> Names {
     out
 }
 
+/// The start of a link that opens a scene on the stage.
+pub const SCENE: &str = "grandphysics://scene/";
+
 /// The address of a line in a file, as the editor opens it.
 pub fn link(path: &std::path::Path, line: u32) -> String {
     let p = path.to_string_lossy().replace('\\', "/").replace(' ', "%20").replace('(', "%28").replace(')', "%29");
@@ -225,16 +228,20 @@ pub fn grounds(answer: &str, facts: &[Fact], library: &Library, links: bool) -> 
         "Accepted by the Lean kernel",
         &pick(|f| if let Fact::Checked(t) = f { Some(format!("`{t}`")) } else { None }),
     );
-    line(
-        "Simulated",
-        &pick(|f| match f {
-            Fact::Ran { title, settings, held, .. } => {
+    let mut ran: Vec<String> = facts
+        .iter()
+        .filter_map(|f| match f {
+            Fact::Ran { scene, title, settings, held } => {
                 let note = if *held { "" } else { ", where a law check failed" };
+                let title = if links { format!("[{title}]({SCENE}{scene})") } else { title.clone() };
                 Some(format!("{title} ({settings}){note}"))
             }
             _ => None,
-        }),
-    );
+        })
+        .collect();
+    ran.dedup();
+    ran.truncate(5);
+    line("Simulated", &ran);
     line(
         "Calculated",
         &pick(|f| match f {

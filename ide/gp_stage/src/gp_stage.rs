@@ -15,8 +15,10 @@ pub use goals::GoalsPanel;
 pub use stage::StageView;
 pub use tools::serve_if_invoked;
 
-use gpui::{App, actions};
+use gpui::{Action, App, actions};
 use language::LanguageRegistry;
+use schemars::JsonSchema;
+use serde::Deserialize;
 use std::sync::Arc;
 use workspace::Workspace;
 
@@ -39,6 +41,14 @@ actions!(
         OpenAiSettings
     ]
 );
+
+/// Shows a built-in scene on the stage. Answers of the assistant link to it.
+#[derive(Clone, PartialEq, Deserialize, JsonSchema, Action)]
+#[action(namespace = stage)]
+#[serde(deny_unknown_fields)]
+pub struct OpenScene {
+    pub scene: String,
+}
 
 pub fn init(languages: Arc<LanguageRegistry>, cx: &mut App) {
     lean::register(&languages);

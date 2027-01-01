@@ -1,6 +1,6 @@
 use crate::paint::{self, Palette, number};
 use crate::sources::{Go, Sources};
-use crate::{AskLibrary, Open, OpenToTheSide, Restart, TogglePlay};
+use crate::{AskLibrary, Open, OpenScene, OpenToTheSide, Restart, TogglePlay};
 use editor::Editor;
 use gp_mcp::Library;
 use gp_scene::{Chart, Domain, LawCheck, ParamSpec, Params, Role, SceneSpec, Verdict};
@@ -117,6 +117,10 @@ impl StageView {
         workspace.register_action(|workspace, _: &AskLibrary, window, cx| {
             let pane = workspace.active_pane().clone();
             Self::show(workspace, pane, Wanted::Question, true, window, cx);
+        });
+        workspace.register_action(|workspace, open: &OpenScene, window, cx| {
+            let pane = workspace.active_pane().clone();
+            Self::show(workspace, pane, Wanted::Scene(open.scene.clone()), false, window, cx);
         });
     }
 
@@ -235,6 +239,11 @@ impl StageView {
         self.asking = matches!(wanted, Wanted::Question);
         match wanted {
             Wanted::Anything | Wanted::Question => {}
+            Wanted::Scene(id) => {
+                if self.catalog.iter().any(|s| s.id == id) {
+                    self.select(Source::BuiltIn(id), cx);
+                }
+            }
             Wanted::Buffer(buffer) => {
                 self._buffer = Some(cx.subscribe(&buffer, |this, _, event: &BufferEvent, cx| {
                     if matches!(event, BufferEvent::Edited { .. } | BufferEvent::Reloaded) {
@@ -856,6 +865,8 @@ enum Wanted {
     Question,
     Buffer(Entity<Buffer>),
     SceneFor(PathBuf),
+    /// A built-in scene by its id.
+    Scene(String),
 }
 
 fn snap(p: &ParamSpec, v: f64) -> f64 {

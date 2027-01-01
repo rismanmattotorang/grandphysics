@@ -77,7 +77,8 @@ impl Question {
         let low = text.to_lowercase();
         let tail = low.rfind("answer:").map_or("", |i| text.get(i + 7..).unwrap_or(""));
         // A model that forgets the last line is judged by the end of its answer.
-        let end = if tail.trim().is_empty() { text.trim().lines().last().unwrap_or("") } else { tail };
+        let line = tail.trim_start_matches(['*', ' ', '\n']).lines().next().unwrap_or("");
+        let end = if line.trim().is_empty() { text.trim().lines().last().unwrap_or("") } else { line };
         match self.kind {
             Topic::Library => self.names.iter().any(|n| end.contains(n.as_str())),
             Topic::Choice => {
@@ -102,21 +103,33 @@ pub struct Row {
     pub seconds: f64,
     pub steps: usize,
     pub usage: Usage,
+    /// Each call and its result, in turn.
+    pub tools: Vec<String>,
     pub answer: String,
 }
 
-struct Quiet;
-impl Host for Quiet {
-    fn on(&mut self, _: Event) {}
+/// Writes down what the tools were asked and what they said.
+#[derive(Default)]
+struct Notebook(Vec<String>);
+
+impl Host for Notebook {
+    fn on(&mut self, e: Event) {
+        match e {
+            Event::ToolStarted { name, args, .. } => self.0.push(format!("{name} {args}")),
+            Event::ToolEnded { text, .. } => self.0.push(crate::tools::clip(&text, 400)),
+            _ => {}
+        }
+    }
 }
 
 /// Asks one question in a fresh conversation.
 pub fn ask(agent: &Agent, chat: &dyn Chat, settings: &Settings, q: &Question) -> Result<Row, Problem> {
     let mut talk = Conversation::new("eval".into(), ".".into());
+    let mut notes = Notebook::default();
     let start = Instant::now();
     let prompt = q.prompt();
     let ask = Ask { text: &prompt, scene: None, attached: "" };
-    let a: Answer = agent.respond(chat, &|| None, settings, &mut talk, &ask, &Cancel::default(), &mut Quiet)?;
+    let a: Answer = agent.respond(chat, &|| None, settings, &mut talk, &ask, &Cancel::default(), &mut notes)?;
     Ok(Row {
         id: q.id.clone(),
         kind: q.kind,
@@ -124,6 +137,7 @@ pub fn ask(agent: &Agent, chat: &dyn Chat, settings: &Settings, q: &Question) ->
         seconds: start.elapsed().as_secs_f64(),
         steps: a.steps,
         usage: a.usage,
+        tools: notes.0,
         answer: a.text,
     })
 }
@@ -157,6 +171,7 @@ mod tests {
             ("n1", "**Answer:** 3.75 × 10^5 J", true),
             ("n1", "Answer: 375,000", true),
             ("n1", "Answer: 300 kJ", false),
+            ("n1", "Answer: 375000\n\nThis follows from E = 3.", true),
             ("n2", "Answer: T ≈ 7.8 s", true),
             ("n14", "Answer: −1.51 eV", true),
             ("n14", "Answer: 1.51 eV", false),
