@@ -34,9 +34,16 @@ cd zed && cargo run --release -p zed
 
 If Zed's repository is already on your disk, `./ide/apply.sh ../zed` copies from it and leaves your clone alone.
 
-On a Mac you can skip the build. Every successful [IDE for macOS](https://github.com/rismanmattotorang/grandphysics/actions/workflows/ide.yml) run on GitHub offers an application for Intel (`x86_64`) and for Apple silicon (`arm64`) under *Artifacts*. You need to be signed in to GitHub.
+You can also skip the build. Every successful [IDE](https://github.com/rismanmattotorang/grandphysics/actions/workflows/ide.yml) run on GitHub offers these files under *Artifacts*. You need to be signed in to GitHub.
 
-After your own build, `./ide/bundle-macos.sh` turns the compiled binary into an application. Neither is signed by Apple, so macOS blocks the first start. Allow it under *System Settings > Privacy & Security > Open Anyway*.
+| Computer | File | How to start it |
+|---|---|---|
+| Mac with Apple silicon | `grandphysics-macos-arm64` | Open `GrandPhysics.app`. macOS blocks the first start, because Apple has not signed it. Allow it under *System Settings > Privacy & Security > Open Anyway*. |
+| Mac with an Intel processor | `grandphysics-macos-x86_64` | The same |
+| Linux with an x86-64 processor | `grandphysics-linux-x86_64` | Unpack it and run `bin/grandphysics`. `./install.sh` adds it to the menu, and `./install.sh --remove` takes it away. It needs glibc 2.35 and a Vulkan driver. |
+| Windows with an x86-64 processor | `grandphysics-windows-x86_64` | Unpack it and run `grandphysics.exe`. It is not signed, so Windows warns at the first start. Choose *More info > Run anyway*. |
+
+After your own build, `ide/bundle-macos.sh`, `ide/bundle-linux.sh` or `ide/bundle-windows.sh` packs the binary in the same way.
 
 The first time you open a folder, the IDE asks whether you trust it. Scenes play either way. Lean and the GrandPhysics tools for agents start only after you choose *Trust and Continue*.
 

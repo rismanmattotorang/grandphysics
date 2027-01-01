@@ -11,6 +11,7 @@ Each phase rests on the one before it. A phase is **green** when every item in i
 | [4. Platforms](#phase-4-platforms) | The IDE on macOS, built and tested on hosted machines | Done |
 | [5. Launch](#phase-5-launch) | Website, film, README and paper | Done |
 | [6. Coverage](#phase-6-coverage) | All of PhysLib can be read, and every area of physics in it has a scene | Done, in review |
+| [7. Packages](#phase-7-packages) | The IDE for Linux and Windows, and a smaller Zed | In progress |
 | [Later](#later) | What needs people, hardware or time we do not have yet | Open |
 
 ## Phase 0. Foundation
@@ -92,6 +93,14 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 
 Scenes cite 189 declarations. Most of the others are algebra or steps of a proof, and a picture of them would show nothing.
 
+## Phase 7. Packages
+
+- [ ] IDE for Linux, packed, started and tested on a hosted machine
+- [ ] IDE for Windows, packed, started and tested on a hosted machine
+- [x] The tools for Zed's debugger are cut, since its panel was already gone, and so is the gallery of its interface parts. More cuts would make the patch larger and each upgrade of Zed harder, so none are planned.
+
+**Acceptance.** One workflow leaves an application for macOS, Linux and Windows, and the Stage plays a scene in each.
+
 ## Later
 
 These need something that development in the cloud cannot supply.
@@ -103,8 +112,3 @@ These need something that development in the cloud cannot supply.
 | TPU backend through PJRT | Access to a TPU |
 | Success rates of AI authors | A budget for model calls |
 | Study with learners | Participants and an approved protocol |
-
-These need time, and no one has started them:
-
-- Packages for Windows and Linux. The IDE builds on Linux from source.
-- A deeper trim of Zed.
