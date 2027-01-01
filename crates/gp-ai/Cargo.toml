@@ -1,6 +1,6 @@
 [package]
 name = "gp-ai"
-description = "Claude, OpenAI and OpenRouter clients with a Lean kernel gate"
+description = "Cloud and local models behind one interface, settings, keys, and a Lean kernel gate"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -14,7 +14,7 @@ workspace = true
 [features]
 default = ["providers"]
 # The model clients. The gates work without them.
-providers = ["dep:anthropic", "dep:tokio", "dep:ureq"]
+providers = ["dep:anthropic", "dep:gp-local", "dep:keyring", "dep:tokio", "dep:ureq"]
 
 [dependencies]
 anyhow.workspace = true
@@ -23,6 +23,9 @@ serde_json.workspace = true
 gp-scene.workspace = true
 gp-sim.workspace = true
 gp-lean.workspace = true
+gp-local = { workspace = true, optional = true }
 anthropic = { version = "0.5", optional = true }
 tokio = { version = "1", features = ["rt"], optional = true }
-ureq = { version = "3", features = ["json"], optional = true }
+ureq = { version = "3", features = ["json", "platform-verifier"], optional = true }
+keyring = { version = "3.6", features = ["apple-native", "windows-native", "async-secret-service", "crypto-rust", "tokio"], optional = true }
+

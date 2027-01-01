@@ -8,7 +8,7 @@ mod serve;
 
 use anyhow::{Context, Result, bail, ensure};
 use clap::{Parser, Subcommand, ValueEnum};
-use gp_ai::{LeanGate, Model, Provider};
+use gp_ai::{LeanGate, Mode, Provider, Settings};
 use gp_lean::{Decl, Index, ModuleEntry};
 use gp_repos::Registry;
 use gp_scene::{Params, SceneSpec};
@@ -79,14 +79,11 @@ enum Cmd {
     /// Manage the Lean repositories to learn from.
     #[command(subcommand)]
     Repo(RepoCmd),
-    /// Ask a physics question. The model runs on this machine.
+    /// Ask a physics question. The model is the one that `gp ai use` chose, a local one by default.
     Ask {
         question: Vec<String>,
-        /// A model from `gp ai models`. Without it, the best one for this machine.
-        #[arg(long)]
-        model: Option<String>,
-        #[arg(long, value_enum, default_value = "balanced")]
-        thinking: ThinkingArg,
+        #[command(flatten)]
+        with: With,
     },
     /// Manage the models, or let one write a scene or a Lean file.
     #[command(subcommand)]
@@ -128,8 +125,45 @@ enum RepoCmd {
     },
 }
 
+/// Overrides the settings for one command.
+#[derive(clap::Args)]
+struct With {
+    /// Use this cloud provider, or `local`.
+    #[arg(long, value_enum)]
+    provider: Option<ProviderArg>,
+    /// A model of `gp ai models`.
+    #[arg(long)]
+    model: Option<String>,
+    #[arg(long, value_enum)]
+    thinking: Option<ThinkingArg>,
+}
+
+#[derive(Subcommand)]
+enum KeyCmd {
+    /// Read a key from standard input and keep it in the system keychain, after a test.
+    Set { provider: CloudArg },
+    /// Ask the provider whether it accepts the key. This costs nothing.
+    Test { provider: CloudArg },
+    /// Delete the key from the system keychain.
+    Remove { provider: CloudArg },
+}
+
 #[derive(Subcommand)]
 enum AiCmd {
+    /// Show which AI is in use, what is ready and which keys exist.
+    Status,
+    /// Choose the AI for every question: `gp ai use local`, or `gp ai use claude --model <id>`.
+    Use {
+        provider: ProviderArg,
+        #[arg(long)]
+        model: Option<String>,
+        /// With `local`: a server on this machine, such as http://127.0.0.1:11434/v1 for Ollama.
+        #[arg(long)]
+        server: Option<String>,
+    },
+    /// Manage the keys of cloud providers.
+    #[command(subcommand)]
+    Key(KeyCmd),
     /// List the local models and say which of them fit this machine.
     Models,
     /// Download a local model, or continue a download that stopped.
@@ -149,10 +183,8 @@ struct DraftArgs {
     request: String,
     #[arg(short, long)]
     out: PathBuf,
-    #[arg(long, value_enum, default_value = "claude")]
-    provider: ProviderArg,
-    #[arg(long)]
-    model: Option<String>,
+    #[command(flatten)]
+    with: With,
     /// How many drafts to allow.
     #[arg(long, default_value_t = 4)]
     rounds: usize,
@@ -178,9 +210,65 @@ enum Draft {
 
 #[derive(Clone, Copy, ValueEnum)]
 enum ProviderArg {
+    Local,
     Claude,
     Openai,
     Openrouter,
+    Deepseek,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum CloudArg {
+    Claude,
+    Openai,
+    Openrouter,
+    Deepseek,
+}
+
+impl From<CloudArg> for Provider {
+    fn from(a: CloudArg) -> Self {
+        match a {
+            CloudArg::Claude => Self::Claude,
+            CloudArg::Openai => Self::OpenAi,
+            CloudArg::Openrouter => Self::OpenRouter,
+            CloudArg::Deepseek => Self::DeepSeek,
+        }
+    }
+}
+
+impl ProviderArg {
+    fn cloud(self) -> Option<Provider> {
+        Some(match self {
+            Self::Local => return None,
+            Self::Claude => Provider::Claude,
+            Self::Openai => Provider::OpenAi,
+            Self::Openrouter => Provider::OpenRouter,
+            Self::Deepseek => Provider::DeepSeek,
+        })
+    }
+}
+
+impl With {
+    /// The saved settings with the changes of this command.
+    fn settings(self) -> Result<Settings> {
+        let mut s = models::settings();
+        match self.provider.map(ProviderArg::cloud) {
+            Some(None) => s.mode = Mode::Local,
+            Some(Some(p)) => (s.mode, s.cloud.provider) = (Mode::Cloud, p),
+            None => {}
+        }
+        if let Some(m) = self.model {
+            models::set_model(&mut s, m)?;
+        }
+        if let Some(t) = self.thinking {
+            s.thinking = match t {
+                ThinkingArg::Quick => gp_local::Thinking::Quick,
+                ThinkingArg::Balanced => gp_local::Thinking::Balanced,
+                ThinkingArg::Deep => gp_local::Thinking::Deep,
+            };
+        }
+        Ok(s)
+    }
 }
 
 fn parse_assignment(s: &str) -> Result<(String, f64)> {
@@ -433,14 +521,9 @@ fn context(indexes: &[Index], request: &str) -> String {
 }
 
 fn ai(root: &Path, kind: Draft, a: DraftArgs) -> Result<()> {
-    let DraftArgs { request, out, provider, model, rounds, project, import } = a;
-    let provider = match provider {
-        ProviderArg::Claude => Provider::Claude,
-        ProviderArg::Openai => Provider::OpenAi,
-        ProviderArg::Openrouter => Provider::OpenRouter,
-    };
-    let model = &Model::new(provider, model)?;
+    let DraftArgs { request, out, with, rounds, project, import } = a;
     ensure!(!out.exists(), "{} already exists; choose another name", out.display());
+    let model = &gp_ai::connect(&with.settings()?)?;
     let indexes = indexes(root)?;
     let prompt = format!("{request}\n\nLean declarations that may be relevant:{}", context(&indexes, &request));
     let (text, used) = match kind {
@@ -472,26 +555,23 @@ fn ai(root: &Path, kind: Draft, a: DraftArgs) -> Result<()> {
     Ok(())
 }
 
-fn ask(question: &str, model: Option<&str>, thinking: ThinkingArg) -> Result<()> {
+fn ask(question: &str, with: With) -> Result<()> {
     use gp_local::*;
     use std::io::{IsTerminal, Write};
     ensure!(!question.trim().is_empty(), "ask a question, such as `gp ask why is the sky blue`");
-    let (_, path) = models::ready(model)?;
-    let engine = LocalEngine::open(&path, EngineConfig::default())?;
+    let settings = with.settings()?;
+    let chat = gp_ai::connect(&settings)?;
     let req = ChatRequest {
         messages: vec![
             Message::system("You are a physics tutor. Explain briefly, with units."),
             Message::user(question),
         ],
-        thinking: match thinking {
-            ThinkingArg::Quick => Thinking::Quick,
-            ThinkingArg::Balanced => Thinking::Balanced,
-            ThinkingArg::Deep => Thinking::Deep,
-        },
+        thinking: settings.thinking,
+        max_tokens: settings.limits.answer_tokens,
         ..Default::default()
     };
     let live = std::io::stderr().is_terminal();
-    let r = engine.chat(&req, &Cancel::default(), |d| match d {
+    let r = chat.chat(&req, &Cancel::default(), &mut |d| match d {
         // Reasoning is for watching, not for the answer that a script reads.
         Delta::Reasoning(t) if live => eprint!("\x1b[2m{t}\x1b[0m"),
         Delta::Text(t) => {
@@ -558,8 +638,13 @@ fn main() -> Result<()> {
         }
         Cmd::Export { dir } => export(&root, &root.join(dir)),
         Cmd::Repo(cmd) => repo(&root, cmd),
-        Cmd::Ask { question, model, thinking } => ask(&question.join(" "), model.as_deref(), thinking),
+        Cmd::Ask { question, with } => ask(&question.join(" "), with),
         Cmd::Ai(cmd) => match cmd {
+            AiCmd::Status => models::status(),
+            AiCmd::Use { provider, model, server } => models::choose_ai(provider.cloud(), model, server),
+            AiCmd::Key(KeyCmd::Set { provider }) => models::set_key(provider.into()),
+            AiCmd::Key(KeyCmd::Test { provider }) => models::test_key(provider.into()),
+            AiCmd::Key(KeyCmd::Remove { provider }) => models::remove_key(provider.into()),
             AiCmd::Models => {
                 models::list();
                 Ok(())
