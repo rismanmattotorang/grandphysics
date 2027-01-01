@@ -1,9 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-<<<<<<< HEAD
-index 12f7338..beef059 100644
-=======
-index 12f7338..8174528 100644
->>>>>>> origin/main
+index 12f7338..a42b589 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -7434,6 +7434,124 @@ dependencies = [
@@ -184,28 +180,19 @@ index 12f7338..8174528 100644
   "breadcrumbs",
   "call",
   "call_hierarchy",
-<<<<<<< HEAD
-@@ -23244,19 +23353,13 @@ dependencies = [
-=======
-@@ -23244,7 +23380,6 @@ dependencies = [
->>>>>>> origin/main
+@@ -23244,19 +23380,13 @@ dependencies = [
   "client",
   "clock",
   "codestral",
 - "collab_ui",
   "collections",
   "command_palette",
-<<<<<<< HEAD
 - "component_preview",
   "copilot",
   "copilot_chat",
   "copilot_ui",
   "crashes",
 - "dap_adapters",
-=======
-  "component_preview",
-@@ -23256,7 +23391,6 @@ dependencies = [
->>>>>>> origin/main
   "db",
 - "debug_adapter_extension",
 - "debugger_tools",
@@ -213,11 +200,7 @@ index 12f7338..8174528 100644
   "dev_container",
   "diagnostics",
   "edit_prediction",
-<<<<<<< HEAD
-@@ -23269,7 +23372,6 @@ dependencies = [
-=======
-@@ -23269,7 +23403,6 @@ dependencies = [
->>>>>>> origin/main
+@@ -23269,7 +23399,6 @@ dependencies = [
   "extension_host",
   "extensions_ui",
   "feature_flags",
@@ -225,11 +208,7 @@ index 12f7338..8174528 100644
   "file_finder",
   "fs",
   "futures 0.3.34",
-<<<<<<< HEAD
-@@ -23278,6 +23380,7 @@ dependencies = [
-=======
-@@ -23278,6 +23411,7 @@ dependencies = [
->>>>>>> origin/main
+@@ -23278,6 +23407,7 @@ dependencies = [
   "git_ui",
   "git_ui_core",
   "go_to_line",
@@ -237,11 +216,7 @@ index 12f7338..8174528 100644
   "gpui",
   "gpui_http_client",
   "gpui_platform",
-<<<<<<< HEAD
-@@ -23289,7 +23392,6 @@ dependencies = [
-=======
-@@ -23289,7 +23423,6 @@ dependencies = [
->>>>>>> origin/main
+@@ -23289,7 +23419,6 @@ dependencies = [
   "inspector_ui",
   "install_cli",
   "itertools 0.14.0",
@@ -249,11 +224,7 @@ index 12f7338..8174528 100644
   "json_schema_store",
   "keymap_editor",
   "language",
-<<<<<<< HEAD
-@@ -23313,7 +23415,6 @@ dependencies = [
-=======
-@@ -23313,7 +23446,6 @@ dependencies = [
->>>>>>> origin/main
+@@ -23313,7 +23442,6 @@ dependencies = [
   "miniprofiler_ui",
   "nix 0.30.1",
   "notifications",
