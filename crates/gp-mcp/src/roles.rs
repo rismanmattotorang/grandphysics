@@ -31,7 +31,7 @@ At the end, show me the Lean declaration behind the law with read_declaration, a
         about: "Writes a scene file that has to pass every law check.",
         wants: ("request", "The system to simulate"),
         text: "Build a GrandPhysics scene for this: {}\n\n\
-Call scene_format first. Look for the Lean definitions that fit with search_declarations, and cite only names that it returns. \
+Call scene_format first. Look for the Lean definitions that fit with find_knowledge, and cite only names that it returns. \
 Put every conserved quantity into `conserved`, with a tolerance that follows from the integration step. \
 Add a challenge whose wrong options are common misconceptions. \
 Call check_scene, read its message, and repair the cause. Never widen a tolerance to pass. \
@@ -45,7 +45,7 @@ Then save it with save_scene and tell me what the scene leaves out.",
         wants: ("claim", "The physical claim to prove"),
         text: "State this in Lean 4 and prove it: {}\n\n\
 First write the claim in one sentence with all its assumptions, and ask me if an assumption is mine to choose. \
-Search for existing definitions with search_declarations. Reuse them, and do not define a quantity again. \
+Search for existing definitions with find_knowledge. Reuse them, and do not define a quantity again. \
 Test the claim on numbers with run_scene or sweep when a scene covers it. A claim that fails there needs no proof. \
 Then write the file and call check_lean until the kernel accepts it. \
 Finish with the statement, the axioms it uses, and the gap between what is proved and what I asked.",
@@ -59,7 +59,7 @@ Finish with the statement, the axioms it uses, and the gap between what is prove
 Write down your hypothesis and the result that would prove it wrong before the first run. \
 Use sweep to measure, and change one slider at a time. Check worst_law in every answer: above 1 the numbers are not to be trusted. \
 Fit the simplest formula that explains the points, and then sweep a range that you did not fit, to try to break it. \
-Look for a theorem that says the same with search_declarations. \
+Look for a theorem that says the same with find_knowledge. \
 Report the formula, the range where you tested it, the largest deviation, and whether it is proved, only measured, or refuted.",
     },
     Role {
@@ -68,7 +68,7 @@ Report the formula, the range where you tested it, the largest deviation, and wh
         about: "Separates what is proved, what is measured and what is only said.",
         wants: ("claim", "The claim or text to examine"),
         text: "Referee this: {}\n\n\
-Split it into separate statements. For each one, search for a declaration with search_declarations, read it in full with read_declaration, \
+Split it into separate statements. For each one, search for a declaration with find_knowledge, read it in full with read_declaration, \
 and compare its assumptions with the claim. Then test the numbers with run_scene or sweep where a scene applies. \
 Give each statement one verdict: proved (with the declaration), measured (with the run and its range), refuted (with the counterexample), or open. \
 Name units, limits and special cases that the claim leaves out. Do not fill a gap with your own authority.",

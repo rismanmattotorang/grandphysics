@@ -6,6 +6,7 @@ mod ai_settings;
 mod goals;
 mod lean;
 mod paint;
+mod sources;
 mod stage;
 mod tools;
 
@@ -26,6 +27,8 @@ actions!(
         Open,
         /// Opens the stage beside the editor, on the scene that fits the open file.
         OpenToTheSide,
+        /// Opens the stage with the cursor in its question field, which finds sources in the library.
+        AskLibrary,
         /// Plays or pauses the scene.
         TogglePlay,
         /// Returns the scene to its start.
