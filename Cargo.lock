@@ -874,6 +874,7 @@ dependencies = [
 name = "gp-sim"
 version = "0.1.0"
 dependencies = [
+ "gp-compute",
  "gp-scene",
  "serde",
  "serde_json",

@@ -37,6 +37,8 @@ pub struct SceneFile {
     pub params: Vec<ParamSpec>,
     #[serde(default)]
     pub lean: Vec<LeanRef>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub challenge: Option<gp_scene::Challenge>,
     /// State variables in order, each with an initial value and a rate.
     #[serde(default)]
     pub state: Vec<StateVar>,
@@ -349,6 +351,7 @@ pub fn spec_of(f: &SceneFile) -> SceneSpec {
         duration: f.duration,
         params: f.params.clone(),
         lean: f.lean.clone(),
+        challenge: f.challenge.clone(),
     }
 }
 

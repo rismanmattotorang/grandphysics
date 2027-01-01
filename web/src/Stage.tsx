@@ -5,8 +5,34 @@ import type { Theme } from "./theme";
 
 type Map2 = (p: Point) => Point;
 
-function draw(g: CanvasRenderingContext2D, prim: Prim, at: Map2, theme: Theme) {
-  const ink = theme.inks[prim.ink];
+type Field = Extract<Prim, { k: "field" }>;
+
+/** One pixel per cell, scaled up by the canvas. Opacity carries the size of a value, so zero is the surface itself. */
+function field(g: CanvasRenderingContext2D, f: Field, at: Map2, theme: Theme) {
+  const ny = f.v.length / f.nx;
+  const small = new OffscreenCanvas(f.nx, ny);
+  const s = small.getContext("2d");
+  if (!s) return;
+  const image = s.createImageData(f.nx, ny);
+  const rgb = f.inks.map((i) => [1, 3, 5].map((k) => parseInt(theme.inks[i].slice(k, k + 2), 16)));
+  f.v.forEach((v, i) => {
+    const to = 4 * ((ny - 1 - Math.floor(i / f.nx)) * f.nx + (i % f.nx));
+    image.data.set([...(rgb[v < 0 ? 1 : 0] ?? []), Math.abs(v) * 2.55], to);
+  });
+  s.putImageData(image, 0, 0);
+  const [[x0, y1], [x1, y0]] = [at([f.rect[0], f.rect[1]]), at([f.rect[2], f.rect[3]])];
+  // Smooth fields blend between cells. A field of two values, such as spins, keeps its edges.
+  g.imageSmoothingEnabled = new Set(f.v).size > 2;
+  g.drawImage(small, x0, y0, x1 - x0, y1 - y0);
+}
+
+/** `ghost` draws the run that was kept for comparison, in grey behind the current one. */
+function draw(g: CanvasRenderingContext2D, prim: Prim, at: Map2, theme: Theme, ghost = false) {
+  if (prim.k === "field") return ghost ? undefined : field(g, prim, at, theme);
+  if (ghost && prim.k === "label") return;
+  const ink = theme.inks[ghost ? "muted" : prim.ink];
+  const solid = ghost ? 0.45 : 1;
+  g.globalAlpha = solid;
   const trace = (pts: Point[]) => {
     g.beginPath();
     for (const p of pts) g.lineTo(...at(p));
@@ -26,10 +52,10 @@ function draw(g: CanvasRenderingContext2D, prim: Prim, at: Map2, theme: Theme) {
       g.setLineDash([]);
       break;
     case "area":
-      g.globalAlpha = prim.alpha;
+      g.globalAlpha = prim.alpha * solid;
       trace(prim.pts);
       g.fill();
-      g.globalAlpha = 1;
+      g.globalAlpha = solid;
       break;
     case "disc":
       disc(prim.c, prim.r);
@@ -64,9 +90,10 @@ function draw(g: CanvasRenderingContext2D, prim: Prim, at: Map2, theme: Theme) {
       g.textBaseline = "middle";
       g.fillText(prim.text, ...at(prim.at));
   }
+  g.globalAlpha = 1;
 }
 
-function paint(g: CanvasRenderingContext2D, panel: Panel, w: number, h: number, theme: Theme) {
+function paint(g: CanvasRenderingContext2D, panel: Panel, w: number, h: number, theme: Theme, ghost?: Panel) {
   const [left, bottom, top] = [panel.axes ? 48 : 8, panel.axes ? 36 : 8, panel.title ? 28 : 10];
   const area = { x: left, y: top, w: w - left - 12, h: h - top - bottom };
   if (area.w < 20 || area.h < 20) return;
@@ -115,15 +142,16 @@ function paint(g: CanvasRenderingContext2D, panel: Panel, w: number, h: number, 
   g.rect(area.x, area.y, area.w, area.h);
   g.clip();
   g.lineJoin = g.lineCap = "round";
+  for (const prim of ghost?.prims ?? []) draw(g, prim, at, theme, true);
   for (const prim of panel.prims) draw(g, prim, at, theme);
   g.restore();
 }
 
 /** Draws one panel. Redraws on new props and on resize, at device resolution. */
-export function Stage({ panel, theme, label }: { panel: Panel; theme: Theme; label: string }) {
+export function Stage({ panel, theme, label, ghost }: { panel: Panel; theme: Theme; label: string; ghost?: Panel }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const latest = useRef({ panel, theme });
-  latest.current = { panel, theme };
+  const latest = useRef({ panel, theme, ghost });
+  latest.current = { panel, theme, ghost };
 
   const redraw = () => {
     const canvas = ref.current;
@@ -134,7 +162,7 @@ export function Stage({ panel, theme, label }: { panel: Panel; theme: Theme; lab
     if (canvas.width !== pw || canvas.height !== ph) Object.assign(canvas, { width: pw, height: ph });
     g.setTransform(scale, 0, 0, scale, 0, 0);
     g.clearRect(0, 0, w, h);
-    paint(g, latest.current.panel, w, h, latest.current.theme);
+    paint(g, latest.current.panel, w, h, latest.current.theme, latest.current.ghost);
   };
 
   useEffect(redraw);

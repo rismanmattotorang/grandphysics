@@ -68,9 +68,9 @@ theorem advance_spec (q p : I64) (n : U32) (h : Small q p) :
     simp only [advance_loop.body]
     split
     · have := step_spec a b hs
-      step as ⟨a', b', h1, h2, h3⟩
+      step as ⟨s', h1, h2, h3⟩
       step as ⟨j, hj⟩
-      refine ⟨⟨by scalar_tac, by rw [h3]; exact he⟩, by scalar_tac⟩
+      refine ⟨by scalar_tac, by rw [h3]; exact he, by scalar_tac⟩
     · simpa using he
   · exact ⟨by simp, rfl⟩
 
@@ -99,6 +99,10 @@ theorem shadow_spec (q p : I64) (h : Small q p) :
   step as ⟨i1, hi1⟩
   step as ⟨i2, hi2⟩
   step as ⟨i3, hi3⟩
+  have b5 : 0 ≤ (i2 : Int) - i3 ∧ (i2 : Int) - i3 ≤ 2 ^ 60 := by
+    unfold Small energy at h
+    rw [hi2, hi, hi1, hi3]
+    constructor <;> nlinarith [sq_nonneg ((q : Int) - p)]
   step as ⟨r, hr⟩
   unfold energy; rw [hr, hi2, hi, hi1, hi3]
 

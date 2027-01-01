@@ -34,6 +34,45 @@ pub fn area(mut curve: Vec<Point>, base: f64, ink: Ink, alpha: f64) -> Prim {
     Prim::Area { pts: curve, ink, alpha }
 }
 
+/// A scalar field sampled at the centres of `n × n` cells. Values beyond
+/// `±1` saturate.
+pub fn field(rect: [f64; 4], n: usize, inks: [Ink; 2], f: impl Fn(Point) -> f64) -> Prim {
+    let cell = |i: usize, lo: f64, hi: f64| lo + (hi - lo) * (i as f64 + 0.5) / n as f64;
+    let v = (0..n * n)
+        .map(|k| f([cell(k % n, rect[0], rect[2]), cell(k / n, rect[1], rect[3])]))
+        .map(|x| (x.clamp(-1.0, 1.0) * 100.0).round() as i8)
+        .collect();
+    Prim::Field { rect, nx: n, v, inks }
+}
+
+/// Deterministic random numbers (splitmix64), so that every run is the same.
+pub struct Rng(pub u64);
+
+impl Rng {
+    /// Uniform in `[0, 1)`.
+    pub fn unit(&mut self) -> f64 {
+        self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64
+    }
+
+    /// Normal with mean 0 and variance 1.
+    pub fn normal(&mut self) -> f64 {
+        (-2.0 * (1.0 - self.unit()).ln()).sqrt() * (std::f64::consts::TAU * self.unit()).cos()
+    }
+}
+
+/// An oblique view of three-dimensional points: `z` is up, and the camera looks
+/// down by `tilt` after a turn of `yaw` around the vertical.
+pub fn project(p: [f64; 3], yaw: f64, tilt: f64) -> Point {
+    let (s, c) = yaw.sin_cos();
+    let (x, y) = (c * p[0] - s * p[1], s * p[0] + c * p[1]);
+    let (st, ct) = tilt.sin_cos();
+    [x, ct * p[2] + st * y]
+}
+
 /// A zig-zag spring between two points.
 pub fn spring(from: Point, to: Point, coils: usize, amp: f64, ink: Ink) -> Prim {
     let d = [to[0] - from[0], to[1] - from[1]];
@@ -82,7 +121,9 @@ pub fn graph(title: &str, view: [f64; 4], axes: [&str; 2], prims: Vec<Prim>) -> 
     Panel { title: title.into(), view, equal: false, axes: Some(axes.map(Into::into)), prims }
 }
 
+/// Scenes use units of order one, so anything below `1e-12` is rounding noise.
 pub fn readout(label: &str, value: f64, unit: &str) -> Readout {
+    let value = if value.abs() < 1e-12 { 0.0 } else { value };
     Readout { label: label.into(), value, unit: unit.into() }
 }
 
@@ -157,5 +198,18 @@ pub fn spec(a: About, params: Vec<ParamSpec>, lean: Vec<LeanRef>) -> SceneSpec {
         duration: a.duration,
         params,
         lean,
+        challenge: None,
+    }
+}
+
+/// Gives both axes of a graph the same scale.
+pub trait Square {
+    fn square(self) -> Self;
+}
+
+impl Square for Panel {
+    fn square(mut self) -> Self {
+        self.equal = true;
+        self
     }
 }

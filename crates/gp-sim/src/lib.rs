@@ -4,12 +4,13 @@
 //! precomputes what it needs, and `frame(t)` never mutates state. Scrubbing,
 //! replay and side-by-side renderers therefore always agree.
 
+mod challenges;
 pub mod dsl;
 pub mod integrate;
 mod scenes;
 mod sketch;
 
-use gp_scene::{Chart, Frame, LawCheck, Params, SceneSpec};
+use gp_scene::{Challenge, Chart, Compare, Frame, Guess, LawCheck, Params, Readout, SceneSpec, Verdict};
 
 pub trait Scene: Send {
     fn frame(&self, t: f64) -> Frame;
@@ -22,35 +23,102 @@ struct Entry {
     open: fn(&Params, f64) -> Box<dyn Scene>,
 }
 
+impl Entry {
+    fn spec(&self) -> SceneSpec {
+        let mut spec = (self.spec)();
+        spec.challenge = challenges::of(&spec.id);
+        spec
+    }
+}
+
 const SCENES: &[Entry] = &[
     Entry { spec: scenes::oscillator::spec, open: scenes::oscillator::open },
     Entry { spec: scenes::damped::spec, open: scenes::damped::open },
     Entry { spec: scenes::pendulum::spec, open: scenes::pendulum::open },
     Entry { spec: scenes::double_pendulum::spec, open: scenes::double_pendulum::open },
     Entry { spec: scenes::orbit::spec, open: scenes::orbit::open },
+    Entry { spec: scenes::rigid_body::spec, open: scenes::rigid_body::open },
+    Entry { spec: scenes::galaxy::spec, open: scenes::galaxy::open },
     Entry { spec: scenes::wave::spec, open: scenes::wave::open },
+    Entry { spec: scenes::charges::spec, open: scenes::charges::open },
+    Entry { spec: scenes::em_wave::spec, open: scenes::em_wave::open },
     Entry { spec: scenes::quantum_oscillator::spec, open: scenes::quantum_oscillator::open },
     Entry { spec: scenes::barrier::spec, open: scenes::barrier::open },
     Entry { spec: scenes::blackbody::spec, open: scenes::blackbody::open },
     Entry { spec: scenes::ideal_gas::spec, open: scenes::ideal_gas::open },
+    Entry { spec: scenes::two_state::spec, open: scenes::two_state::open },
+    Entry { spec: scenes::spacetime::spec, open: scenes::spacetime::open },
     Entry { spec: scenes::twins::spec, open: scenes::twins::open },
     Entry { spec: scenes::tight_binding::spec, open: scenes::tight_binding::open },
+    Entry { spec: scenes::ising::spec, open: scenes::ising::open },
+    Entry { spec: scenes::higgs::spec, open: scenes::higgs::open },
 ];
 
 /// The built-in scenes, in teaching order.
 pub fn catalog() -> Vec<SceneSpec> {
-    SCENES.iter().map(|e| (e.spec)()).collect()
+    SCENES.iter().map(Entry::spec).collect()
 }
 
 /// Opens a built-in scene. Parameters are sanitized, so any map is accepted.
 pub fn open(id: &str, params: &Params) -> Option<(SceneSpec, Box<dyn Scene>)> {
     SCENES.iter().find_map(|e| {
-        let spec = (e.spec)();
+        let spec = e.spec();
         (spec.id == id).then(|| {
             let scene = (e.open)(&spec.sanitize(params), spec.duration);
             (spec, scene)
         })
     })
+}
+
+/// Where a scene comes from: a built-in id, or the text of a scene file.
+#[derive(Clone, Copy, Debug)]
+pub enum Source<'a> {
+    Id(&'a str),
+    File(&'a str),
+}
+
+impl Source<'_> {
+    pub fn open(self, params: &Params) -> Result<(SceneSpec, Box<dyn Scene>), String> {
+        match self {
+            Source::Id(id) => open(id, params).ok_or_else(|| format!("no scene named {id:?}")),
+            Source::File(text) => dsl::open(text, params),
+        }
+    }
+}
+
+/// One run reduced to its numbers: the readings at `t`, and the law that is
+/// closest to its tolerance as a fraction of it.
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct Sample {
+    pub readouts: Vec<Readout>,
+    pub worst_law: f64,
+}
+
+pub fn sample(source: Source, params: &Params, t: f64) -> Result<Sample, String> {
+    let (_, scene) = source.open(params)?;
+    let worst = |c: &LawCheck| if c.residual == 0.0 { 0.0 } else { c.residual / c.tolerance };
+    Ok(Sample { readouts: scene.frame(t).readouts, worst_law: scene.checks().iter().map(worst).fold(0.0, f64::max) })
+}
+
+/// Runs both settings of a scene's challenge and finds the option that is right.
+pub fn judge(source: Source, challenge: &Challenge) -> Result<Verdict, String> {
+    let read = |p: &Params| -> Result<(f64, String), String> {
+        let found = sample(source, p, challenge.at)?.readouts.into_iter().find(|r| r.label == challenge.reading);
+        found.map(|r| (r.value, r.unit)).ok_or_else(|| format!("no reading named {:?}", challenge.reading))
+    };
+    let mut changed = challenge.from.clone();
+    changed.extend(challenge.to.clone());
+    let ((before, unit), (after, _)) = (read(&challenge.from)?, read(&changed)?);
+    let result = match challenge.compare {
+        Compare::Ratio => after / before,
+        Compare::Difference => after - before,
+    };
+    let holds = |g: &Guess| (g.range[0]..=g.range[1]).contains(&result);
+    let right: Vec<usize> = (0..challenge.options.len()).filter(|i| holds(&challenge.options[*i])).collect();
+    match right[..] {
+        [right] => Ok(Verdict { before, after, unit, right }),
+        _ => Err(format!("the result {result} fits {} options, and it has to fit exactly one", right.len())),
+    }
 }
 
 #[cfg(test)]
@@ -62,7 +130,7 @@ mod tests {
     fn specs_are_valid_and_unique() {
         let specs = catalog();
         for (i, s) in specs.iter().enumerate() {
-            s.validate().unwrap();
+            s.validate().unwrap_or_else(|e| panic!("{}: {e}", s.id));
             assert!(!s.lean.is_empty(), "{} cites no Lean declaration", s.id);
             assert!(specs[..i].iter().all(|o| o.id != s.id));
         }
@@ -110,6 +178,10 @@ mod tests {
                             Prim::Disc { c, .. } => vec![*c],
                             Prim::Arrow { from, to, .. } => vec![*from, *to],
                             Prim::Label { at, .. } => vec![*at],
+                            Prim::Field { rect, nx, v, .. } => {
+                                assert!(*nx > 0 && v.len() % nx == 0, "{} field", spec.id);
+                                vec![[rect[0], rect[1]], [rect[2], rect[3]]]
+                            }
                         };
                         assert!(pts.iter().flatten().all(|v| v.is_finite()), "{} {params:?} non-finite", spec.id);
                     }
@@ -119,6 +191,19 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn every_challenge_has_one_right_answer() {
+        let mut first = 0;
+        for spec in catalog() {
+            let c = spec.challenge.as_ref().unwrap_or_else(|| panic!("{} has no challenge", spec.id));
+            let v = judge(Source::Id(&spec.id), c).unwrap_or_else(|e| panic!("{}: {e}", spec.id));
+            println!("{}: {} -> {} {} = {}", spec.id, v.before, v.after, v.unit, c.options[v.right].text);
+            first += usize::from(v.right == 0);
+        }
+        // A learner must not be able to win by always taking the first option.
+        assert!(first <= catalog().len() / 2, "{first} right answers come first");
     }
 
     #[test]

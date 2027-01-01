@@ -15,3 +15,4 @@ dist/
 /web/public/gp.wasm
 /web/public/data/
 /verified/.aeneas
+/desktop/gen/

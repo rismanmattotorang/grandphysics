@@ -6,7 +6,7 @@
 //! module has no version coupling with the JavaScript side.
 
 use gp_scene::{Params, SceneSpec};
-use gp_sim::Scene;
+use gp_sim::{Scene, Source};
 use serde::{Deserialize, Serialize};
 use std::cell::RefCell;
 
@@ -30,6 +30,31 @@ enum Request {
     Close {
         scene: usize,
     },
+    /// One point of a sweep: the readings of a run at `t`.
+    Sample {
+        #[serde(default)]
+        id: Option<String>,
+        #[serde(default)]
+        file: Option<String>,
+        #[serde(default)]
+        params: Params,
+        t: f64,
+    },
+    /// The simulator's answer to the challenge of a scene.
+    Judge {
+        #[serde(default)]
+        id: Option<String>,
+        #[serde(default)]
+        file: Option<String>,
+    },
+}
+
+fn source<'a>(id: &'a Option<String>, file: &'a Option<String>) -> Result<Source<'a>, String> {
+    match (id, file) {
+        (_, Some(text)) => Ok(Source::File(text)),
+        (Some(id), None) => Ok(Source::Id(id)),
+        (None, None) => Err("the request needs an id or a file".into()),
+    }
 }
 
 #[derive(Serialize)]
@@ -52,11 +77,7 @@ fn handle(request: &str) -> Result<String, String> {
     match serde_json::from_str(request).map_err(|e| e.to_string())? {
         Request::Catalog => to_json(&gp_sim::catalog()),
         Request::Open { id, file, params } => {
-            let (spec, scene) = match (id, file) {
-                (_, Some(text)) => gp_sim::dsl::open(&text, &params)?,
-                (Some(id), None) => gp_sim::open(&id, &params).ok_or(format!("no scene named {id:?}"))?,
-                (None, None) => return Err("open needs an id or a file".into()),
-            };
+            let (spec, scene) = source(&id, &file)?.open(&params)?;
             let (charts, checks) = (scene.charts(), scene.checks());
             let slot = OPEN.with_borrow_mut(|open| {
                 let slot = open.iter().position(Option::is_none).unwrap_or(open.len());
@@ -72,6 +93,14 @@ fn handle(request: &str) -> Result<String, String> {
             let s = open.get(scene).and_then(Option::as_ref).ok_or("scene is closed")?;
             to_json(&s.frame(if t.is_finite() { t } else { 0.0 }))
         }),
+        Request::Sample { id, file, params, t } => {
+            to_json(&gp_sim::sample(source(&id, &file)?, &params, if t.is_finite() { t } else { 0.0 })?)
+        }
+        Request::Judge { id, file } => {
+            let source = source(&id, &file)?;
+            let spec = source.open(&Params::new())?.0;
+            to_json(&gp_sim::judge(source, &spec.challenge.ok_or("this scene has no challenge")?)?)
+        }
         Request::Close { scene } => OPEN.with_borrow_mut(|open| {
             if let Some(s) = open.get_mut(scene) {
                 *s = None;
@@ -148,6 +177,15 @@ mod tests {
         assert_eq!(through_abi(&frame)["ok"]["t"], 1.5);
         through_abi(&format!(r#"{{"op":"close","scene":{slot}}}"#));
         assert!(through_abi(&frame)["error"].is_string());
+    }
+
+    #[test]
+    fn sweeps_and_challenges_answer() {
+        let s = through_abi(r#"{"op":"sample","id":"harmonic-oscillator","params":{"m":4,"k":1},"t":0}"#);
+        let period = s["ok"]["readouts"].as_array().unwrap().iter().find(|r| r["label"] == "Period").unwrap();
+        assert!((period["value"].as_f64().unwrap() - 4.0 * std::f64::consts::PI).abs() < 1e-9);
+        assert!(s["ok"]["worst_law"].as_f64().unwrap() <= 1.0);
+        assert_eq!(through_abi(r#"{"op":"judge","id":"harmonic-oscillator"}"#)["ok"]["right"], 1);
     }
 
     #[test]

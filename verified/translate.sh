@@ -16,6 +16,8 @@ esac
 if [ ! -x .aeneas/aeneas ]; then
   mkdir -p .aeneas
   curl -fL "https://github.com/AeneasVerif/aeneas/releases/download/$tag/$asset" | tar -xz -C .aeneas
+  # Aeneas' own tests are not needed, and three of them fail outside its repository.
+  sed -i.bak '/import Aeneas\.Command\.Decompose\.Tests/d' .aeneas/backends/lean/Aeneas/Command.lean
 fi
 
 case "${1:-all}" in

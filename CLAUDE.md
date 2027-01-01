@@ -32,6 +32,7 @@ cargo run --release -p gp-cli -- check      # laws hold, cited Lean names exist
 (cd web && npm run core && npm run data && npm run build)
 (cd verified && cargo test && ./translate.sh)
 
+scripts/sweep.sh                            # all of the above, with one summary
 ./ide/apply.sh                              # once, creates zed/
 (cd zed && cargo build -p zed)              # always pass -p zed, or features change and everything rebuilds
 (cd zed && cargo test -p gp_stage)

@@ -1,4 +1,4 @@
-import { ResponsiveLine } from "@nivo/line";
+import { type LineCustomSvgLayerProps, type LineSeries, ResponsiveLine } from "@nivo/line";
 import { memo, useMemo } from "react";
 import type { Chart } from "./core";
 import { number, ticks } from "./format";
@@ -6,9 +6,20 @@ import type { Theme } from "./theme";
 
 const MARGIN = { top: 10, right: 16, bottom: 42, left: 56 };
 
-const Lines = memo(function Lines({ chart, theme }: { chart: Chart; theme: Theme }) {
+const KEPT = " (kept)";
+
+/** Kept runs are dashed, so that no reading depends on colour alone. */
+function Curves<S extends LineSeries>({ series, lineGenerator }: LineCustomSvgLayerProps<S>) {
+  return series.map((s) => {
+    const kept = String(s.id).endsWith(KEPT);
+    return <path key={s.id} d={lineGenerator(s.data.map((d) => d.position)) ?? undefined} fill="none" stroke={s.color} strokeWidth={kept ? 1.5 : 2} strokeDasharray={kept ? "4 4" : undefined} opacity={kept ? 0.7 : 1} />;
+  });
+}
+
+const Lines = memo(function Lines({ chart, kept, theme }: { chart: Chart; kept?: Chart; theme: Theme }) {
   const { data, x, y } = useMemo(() => {
-    const all = chart.series.flatMap((s) => s.pts);
+    const series = [...(kept?.series.map((s) => ({ ...s, label: s.label + KEPT })) ?? []), ...chart.series];
+    const all = series.flatMap((s) => s.pts);
     const range = (k: 0 | 1) => {
       const v = all.map((p) => p[k]);
       return [Math.min(...v), Math.max(...v)] as const;
@@ -16,11 +27,11 @@ const Lines = memo(function Lines({ chart, theme }: { chart: Chart; theme: Theme
     const [[x0, x1], [y0, y1]] = [range(0), range(1)];
     const pad = y1 - y0 > 1e-9 * Math.abs(y1) ? 0.08 * (y1 - y0) : 0.1 * Math.max(1, Math.abs(y1));
     return {
-      data: chart.series.map((s) => ({ id: s.label, color: theme.inks[s.ink], data: s.pts.map(([x, y]) => ({ x, y })) })),
+      data: series.map((s) => ({ id: s.label, color: theme.inks[s.ink], data: s.pts.map(([x, y]) => ({ x, y })) })),
       x: [x0, x1] as const,
       y: [y0 - pad, y1 + pad] as const,
     };
-  }, [chart, theme]);
+  }, [chart, kept, theme]);
 
   return (
     <ResponsiveLine
@@ -31,6 +42,7 @@ const Lines = memo(function Lines({ chart, theme }: { chart: Chart; theme: Theme
       enablePoints={false}
       enableSlices="x"
       animate={false}
+      layers={["grid", "axes", Curves, "crosshair", "slices"]}
       xScale={{ type: "linear", min: x[0], max: x[1] }}
       yScale={{ type: "linear", min: y[0], max: y[1] }}
       gridXValues={ticks(...x, 6)}
@@ -67,7 +79,7 @@ function rows(chart: Chart) {
 }
 
 /** A Nivo line chart. Only the time cursor moves while a scene plays. */
-export function Plot({ chart, cursor, theme }: { chart: Chart; cursor: number; theme: Theme }) {
+export function Plot({ chart, kept, cursor, theme }: { chart: Chart; kept?: Chart; cursor: number; theme: Theme }) {
   const xs = chart.series[0]?.pts ?? [];
   const [lo, hi] = [xs[0]?.[0] ?? 0, xs.at(-1)?.[0] ?? 1];
   const at = Math.min(1, Math.max(0, (cursor - lo) / (hi - lo)));
@@ -86,7 +98,7 @@ export function Plot({ chart, cursor, theme }: { chart: Chart; cursor: number; t
         )}
       </figcaption>
       <div className="plot-area">
-        <Lines chart={chart} theme={theme} />
+        <Lines chart={chart} kept={kept} theme={theme} />
         {chart.timeline && (
           <div className="cursor-track" style={{ inset: `${MARGIN.top}px ${MARGIN.right}px ${MARGIN.bottom}px ${MARGIN.left}px` }}>
             <div className="cursor" style={{ left: `${at * 100}%` }} />

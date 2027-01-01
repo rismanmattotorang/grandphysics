@@ -1,6 +1,6 @@
 export function number(v: number): string {
   const a = Math.abs(v);
-  if (a < 1e-12) return "0";
+  if (a === 0) return "0";
   if (a < 1e-3 || a >= 1e5) return v.toExponential(2).replace("e+", "e");
   const digits = Math.min(4, Math.max(0, 3 - Math.floor(Math.log10(a))));
   return String(Number(v.toFixed(digits)));

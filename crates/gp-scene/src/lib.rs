@@ -22,6 +22,8 @@ pub enum Domain {
     Thermal,
     Relativity,
     CondensedMatter,
+    Electromagnetism,
+    Particles,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -75,6 +77,59 @@ pub struct SceneSpec {
     pub duration: f64,
     pub params: Vec<ParamSpec>,
     pub lean: Vec<LeanRef>,
+    /// A question to answer before the run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub challenge: Option<Challenge>,
+}
+
+/// How a challenge compares the two runs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Compare {
+    /// The reading after the change, divided by the one before.
+    Ratio,
+    /// The reading after the change, minus the one before.
+    Difference,
+}
+
+/// A prediction to make before the simulator answers.
+///
+/// Nobody writes down which option is right. The simulator runs both settings,
+/// and the right option is the one whose range holds the result.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Challenge {
+    pub ask: String,
+    /// Settings of the first run. Missing ones take their default.
+    #[serde(default)]
+    pub from: Params,
+    /// What the second run changes.
+    pub to: Params,
+    /// The label of the reading to compare, and the time to read it.
+    pub reading: String,
+    pub at: f64,
+    pub compare: Compare,
+    pub options: Vec<Guess>,
+    /// The reason, shown after the answer.
+    pub why: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Guess {
+    pub text: String,
+    /// The results that make this option right, both ends included.
+    pub range: [f64; 2],
+}
+
+/// What the simulator says about a challenge.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Verdict {
+    pub before: f64,
+    pub after: f64,
+    pub unit: String,
+    /// The index of the right option.
+    pub right: usize,
 }
 
 impl SceneSpec {
@@ -113,6 +168,14 @@ impl SceneSpec {
             }
             if self.params[..i].iter().any(|q| q.id == p.id) {
                 return fail(format!("parameter {:?} is declared twice", p.id));
+            }
+        }
+        if let Some(c) = &self.challenge {
+            if let Some(id) = c.from.keys().chain(c.to.keys()).find(|k| self.params.iter().all(|p| &p.id != *k)) {
+                return fail(format!("the challenge sets {id:?}, which is not a parameter"));
+            }
+            if !(2..=5).contains(&c.options.len()) || !(0.0..=self.duration).contains(&c.at) {
+                return fail("a challenge has 2 to 5 options and a time inside the run".into());
             }
         }
         Ok(())
@@ -180,6 +243,18 @@ pub enum Prim {
         at: Point,
         text: String,
         ink: Ink,
+    },
+    /// A scalar field on a grid, drawn behind everything else. Whole percents
+    /// keep the JSON short and exact.
+    Field {
+        /// `[x_min, y_min, x_max, y_max]` in world units.
+        rect: [f64; 4],
+        /// Cells per row.
+        nx: usize,
+        /// Row by row from the bottom left. `-100` to `100` of full ink.
+        v: Vec<i8>,
+        /// Ink of positive values and of negative ones.
+        inks: [Ink; 2],
     },
 }
 
@@ -272,6 +347,16 @@ mod tests {
                 options: vec![],
             }],
             lean: vec![],
+            challenge: Some(Challenge {
+                ask: "Which way?".into(),
+                from: Params::new(),
+                to: [("a".to_string(), 2.0)].into(),
+                reading: "A".into(),
+                at: 0.0,
+                compare: Compare::Ratio,
+                options: ["up", "down"].map(|t| Guess { text: t.into(), range: [0.0, 1.0] }).into(),
+                why: String::new(),
+            }),
         }
     }
 
@@ -295,6 +380,9 @@ mod tests {
             |s: &mut SceneSpec| s.params[0].default = 3.0,
             |s: &mut SceneSpec| s.params.push(s.params[0].clone()),
             |s: &mut SceneSpec| s.id = "../x".into(),
+            |s: &mut SceneSpec| s.challenge.as_mut().unwrap().at = 2.0,
+            |s: &mut SceneSpec| s.challenge.as_mut().unwrap().options.clear(),
+            |s: &mut SceneSpec| s.challenge.as_mut().unwrap().to = [("b".to_string(), 1.0)].into(),
         ] {
             let mut s = spec();
             f(&mut s);

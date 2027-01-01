@@ -1,0 +1,78 @@
+// Drives the built player in a real browser: every scene, both themes, the keyboard and a phone.
+// Needs `npm run build` first, and Playwright with a Chromium.
+import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import assert from "node:assert/strict";
+
+const { chromium } = createRequire(import.meta.url)("playwright");
+const port = 4799;
+const url = `http://127.0.0.1:${port}/`;
+const server = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort"], { stdio: "ignore", detached: true });
+const browser = await chromium.launch();
+const problems = [];
+try {
+  for (let i = 0; i < 50 && !(await fetch(url).catch(() => null)); i++) await new Promise((r) => setTimeout(r, 200));
+  const page = await browser.newPage({ viewport: { width: 1360, height: 860 } });
+  page.on("pageerror", (e) => problems.push(e.message));
+  page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
+  const hash = () => page.evaluate(() => location.hash);
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+
+  // The gallery finds scenes by topic and by theorem.
+  await page.goto(url);
+  await page.locator(".card").first().waitFor();
+  const ids = await page.$$eval(".card", (a) => a.map((c) => c.getAttribute("href")));
+  assert(ids.length >= 20, `${ids.length} scenes`);
+  await page.keyboard.press("/");
+  await page.keyboard.type("virial");
+  assert.equal(await page.locator(".card").count(), 1);
+
+  // Every question gets an answer, and every law holds before and after it.
+  for (const id of ids) {
+    await page.goto(url + id);
+    await page.locator(".guess").first().click();
+    await page.locator(".guess.right").waitFor();
+    assert.equal(await page.locator(".switch .bad").count(), 0, `${id} breaks a law`);
+    assert((await page.locator(".two").count()) === 1, `${id} does not show the kept run`);
+  }
+
+  // The keyboard does everything.
+  await page.goto(`${url}#orbit?e=0.3`);
+  await page.locator(".stage").first().waitFor();
+  const time = () => page.locator(".transport input").inputValue().then(Number);
+  await page.keyboard.press(" ");
+  const before = await time();
+  await page.keyboard.press("ArrowRight");
+  assert((await time()) > before, "the arrow key steps forward");
+  await page.keyboard.press("k");
+  await page.locator("button.on").waitFor();
+  await page.keyboard.press("]");
+  await page.locator("h1", { hasText: "racket" }).waitFor();
+  await page.keyboard.press("?");
+  await page.locator("dialog[open]").waitFor();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("g");
+  await page.locator(".gallery").waitFor();
+
+  // Links carry the sliders, and a sweep runs to the end.
+  await page.goto(`${url}#orbit?e=0.3`);
+  await page.locator(".slider input").nth(2).press("ArrowRight");
+  await page.waitForFunction(() => /e=0\.3[1-9]/.test(location.hash));
+  await page.getByText("Every setting of a slider").click();
+  await page.getByText(/Every law held in all 31 runs/).waitFor();
+  console.log(await hash());
+
+  // A phone in the dark, without sideways scrolling.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  for (const id of ["", ...ids]) {
+    await page.goto(url + id);
+    await page.waitForTimeout(60);
+    assert((await overflow()) <= 0, `${id || "the gallery"} scrolls sideways`);
+  }
+  assert.deepEqual(problems, []);
+  console.log(`${ids.length} scenes pass.`);
+} finally {
+  await browser.close();
+  process.kill(-server.pid);
+}

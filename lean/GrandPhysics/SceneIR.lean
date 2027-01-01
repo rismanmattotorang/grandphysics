@@ -24,6 +24,7 @@ inductive Prim where
   | disc (c : Point) (r : Int) (ink : Ink)
   | arrow (a b : Point) (ink : Ink)
   | label (at_ : Point) (text : String) (ink : Ink)
+  | field (lo hi : Point) (nx : Int) (v : List Int) (pos neg : Ink)
 
 /-- Decodes a list, and fails when any entry fails. -/
 def all {α β : Type} (f : α → Option β) : List α → Option (List β)
@@ -54,6 +55,10 @@ def Point.decode : Json → Option Point
   | .arr [.num x, .num y] => some ⟨x, y⟩
   | _ => none
 
+def value : Json → Option Int
+  | .num n => some n
+  | _ => none
+
 theorem Point.round_trip (p : Point) : Point.decode p.encode = some p := rfl
 
 def Prim.encode : Prim → Json
@@ -61,6 +66,8 @@ def Prim.encode : Prim → Json
   | disc c r ink => .arr [.str "disc", c.encode, .num r, ink.encode]
   | arrow a b ink => .arr [.str "arrow", a.encode, b.encode, ink.encode]
   | label p t ink => .arr [.str "label", p.encode, .str t, ink.encode]
+  | field lo hi nx v pos neg =>
+    .arr [.str "field", lo.encode, hi.encode, .num nx, .arr (v.map .num), pos.encode, neg.encode]
 
 def Prim.decode : Json → Option Prim
   | .arr [.str "line", .arr pts, ink, .num w] =>
@@ -71,11 +78,15 @@ def Prim.decode : Json → Option Prim
     (Point.decode a).bind fun a => (Point.decode b).bind fun b => (Ink.decode ink).map fun ink => arrow a b ink
   | .arr [.str "label", p, .str t, ink] =>
     (Point.decode p).bind fun p => (Ink.decode ink).map fun ink => label p t ink
+  | .arr [.str "field", lo, hi, .num nx, .arr v, pos, neg] =>
+    (Point.decode lo).bind fun lo => (Point.decode hi).bind fun hi => (all value v).bind fun v =>
+      (Ink.decode pos).bind fun pos => (Ink.decode neg).map fun neg => field lo hi nx v pos neg
   | _ => none
 
 theorem Prim.round_trip (p : Prim) : Prim.decode p.encode = some p := by
   cases p <;>
-    simp [Prim.encode, Prim.decode, Ink.round_trip, Point.round_trip, all_map _ _ Point.round_trip]
+    simp [Prim.encode, Prim.decode, Ink.round_trip, Point.round_trip, all_map _ _ Point.round_trip,
+      all_map Json.num value (fun _ => rfl)]
 
 abbrev Frame := List Prim
 

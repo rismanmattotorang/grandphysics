@@ -13,6 +13,8 @@ pub struct Palette {
     pub text: Hsla,
     muted: Hsla,
     faint: Hsla,
+    /// Draws the kept run: everything in one quiet grey.
+    ghost: bool,
 }
 
 impl Palette {
@@ -23,12 +25,20 @@ impl Palette {
             text: colors.text,
             muted: colors.text_muted,
             faint: colors.border,
+            ghost: false,
         }
+    }
+
+    fn ghost(&self) -> Self {
+        Self { ghost: true, ..*self }
     }
 
     /// The four data inks are separable under the common colour-vision
     /// deficiencies and keep 3:1 contrast on both surfaces.
     pub fn ink(&self, ink: Ink) -> Hsla {
+        if self.ghost {
+            return self.muted.opacity(0.45);
+        }
         let pick = |light, dark| rgb(if self.light { light } else { dark }).into();
         match ink {
             Ink::Primary => pick(0x2456e6, 0x5b8cff),
@@ -110,7 +120,7 @@ pub fn ticks(lo: f64, hi: f64, n: f64) -> Vec<f64> {
 
 pub fn number(v: f64) -> String {
     let a = v.abs();
-    if v == 0.0 || a < 1e-12 {
+    if v == 0.0 {
         "0".into()
     } else if !(1e-3..1e5).contains(&a) {
         format!("{v:.2e}")
@@ -153,7 +163,15 @@ impl Map {
     }
 }
 
-pub fn panel(p: &Panel, bounds: Bounds<Pixels>, palette: &Palette, window: &mut Window, cx: &mut App) {
+/// Draws a panel, with the same panel of a kept run behind it.
+pub fn panel(
+    p: &Panel,
+    kept: Option<&Panel>,
+    bounds: Bounds<Pixels>,
+    palette: &Palette,
+    window: &mut Window,
+    cx: &mut App,
+) {
     let (left, bottom) = if p.axes.is_some() { (46., 34.) } else { (6., 6.) };
     let top = if p.title.is_empty() { 8. } else { 26. };
     let area = Bounds::from_corners(
@@ -169,6 +187,10 @@ pub fn panel(p: &Panel, bounds: Bounds<Pixels>, palette: &Palette, window: &mut 
         axes(&map, x, y, palette, window, cx);
     }
     window.with_content_mask(Some(ContentMask { bounds: area, ..Default::default() }), |window| {
+        let behind = kept.iter().flat_map(|k| &k.prims);
+        for prim in behind.filter(|p| !matches!(p, Prim::Field { .. } | Prim::Label { .. })) {
+            draw(prim, &map, &palette.ghost(), window, cx);
+        }
         for prim in &p.prims {
             draw(prim, &map, palette, window, cx);
         }
@@ -224,6 +246,27 @@ fn draw(prim: &Prim, map: &Map, palette: &Palette, window: &mut Window, cx: &mut
             let (ox, oy) = (px(-uy * side), px(ux * side));
             polygon(window, &[b, point(base.x + ox, base.y + oy), point(base.x - ox, base.y - oy)], color);
         }
+        Prim::Field { rect, nx, v, inks } => {
+            let ny = v.len() / (*nx).max(1);
+            let (lo, hi) = (map.at([rect[0], rect[1]]), map.at([rect[2], rect[3]]));
+            // Whole-pixel edges, shared by neighbours, leave no seams.
+            let x = |i: usize| (lo.x + (hi.x - lo.x) * (i as f32 / *nx as f32)).round();
+            let y = |j: usize| (lo.y + (hi.y - lo.y) * (j as f32 / ny as f32)).round();
+            let inks = inks.map(|i| palette.ink(i));
+            for (j, row) in v.chunks_exact((*nx).max(1)).enumerate() {
+                let mut i = 0;
+                // Equal neighbours become one rectangle.
+                for run in row.chunk_by(|a, b| a == b) {
+                    let (from, value) = (i, run[0]);
+                    i += run.len();
+                    if value != 0 {
+                        let color = inks[usize::from(value < 0)].opacity(f32::from(value).abs() / 100.0);
+                        window
+                            .paint_quad(fill(Bounds::from_corners(point(x(from), y(j + 1)), point(x(i), y(j))), color));
+                    }
+                }
+            }
+        }
         Prim::Label { at, text: s, ink } => text(window, cx, s, LABEL, palette.ink(*ink), map.at(*at), (0.5, 0.5)),
     }
 }
@@ -256,15 +299,17 @@ pub fn cloud(pts: &[[f32; 3]], turn: f32, bounds: Bounds<Pixels>, palette: &Pale
 }
 
 /// A chart becomes a panel, so scenes and charts share one renderer.
-pub fn chart_panel(chart: &Chart, cursor: Option<f64>) -> Option<Panel> {
-    let pts = || chart.series.iter().flat_map(|s| &s.pts);
+pub fn chart_panel(chart: &Chart, kept: Option<&Chart>, cursor: Option<f64>) -> Option<Panel> {
+    let old = || kept.iter().flat_map(|c| &c.series);
+    let pts = || chart.series.iter().chain(old()).flat_map(|s| &s.pts);
     pts().next()?;
     let fold = |k: usize| pts().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), p| (lo.min(p[k]), hi.max(p[k])));
     let ((x0, x1), (y0, y1)) = (fold(0), fold(1));
     let pad = if y1 - y0 > 1e-9 * y1.abs().max(1e-300) { 0.08 * (y1 - y0) } else { 0.1 * y1.abs().max(1.0) };
     let view = [x0, y0 - pad, x1, y1 + pad];
+    let line = |s: &gp_scene::Series, w, dash| Prim::Line { pts: s.pts.clone(), ink: s.ink, w, dash };
     let mut prims: Vec<Prim> =
-        chart.series.iter().map(|s| Prim::Line { pts: s.pts.clone(), ink: s.ink, w: 2.0, dash: false }).collect();
+        old().map(|s| line(s, 1.3, true)).chain(chart.series.iter().map(|s| line(s, 2.0, false))).collect();
     if let Some(t) = cursor.filter(|_| chart.timeline) {
         prims.push(Prim::Line { pts: vec![[t, view[1]], [t, view[3]]], ink: Ink::Muted, w: 1.0, dash: false });
         for s in &chart.series {

@@ -31,6 +31,31 @@ export interface Spec {
   duration: number;
   params: Param[];
   lean: LeanRef[];
+  challenge?: Challenge;
+}
+
+/** A question to answer before the run. The simulator decides which option is right. */
+export interface Challenge {
+  ask: string;
+  from: Params;
+  to: Params;
+  reading: string;
+  at: number;
+  options: { text: string }[];
+  why: string;
+}
+
+export interface Verdict {
+  before: number;
+  after: number;
+  unit: string;
+  right: number;
+}
+
+export interface Readout {
+  label: string;
+  value: number;
+  unit: string;
 }
 
 export type Prim =
@@ -39,7 +64,8 @@ export type Prim =
   | { k: "disc"; c: Point; r: number; ink: Ink }
   | { k: "dots"; pts: Point[]; r: number; ink: Ink }
   | { k: "arrow"; from: Point; to: Point; ink: Ink; w: number }
-  | { k: "label"; at: Point; text: string; ink: Ink };
+  | { k: "label"; at: Point; text: string; ink: Ink }
+  | { k: "field"; rect: [number, number, number, number]; nx: number; v: number[]; inks: [Ink, Ink] };
 
 export interface Panel {
   title: string;
@@ -52,7 +78,7 @@ export interface Panel {
 export interface Frame {
   t: number;
   panels: Panel[];
-  readouts: { label: string; value: number; unit: string }[];
+  readouts: Readout[];
   cloud?: [number, number, number][];
 }
 
@@ -115,5 +141,8 @@ export class Core {
   catalog = () => this.call<Spec[]>({ op: "catalog" });
   open = (source: Source, params: Params) => this.call<Opened>({ op: "open", ...source, params });
   frame = (scene: number, t: number) => this.call<Frame>({ op: "frame", scene, t });
+  sample = (source: Source, params: Params, t: number) =>
+    this.call<{ readouts: Readout[]; worst_law: number }>({ op: "sample", ...source, params, t });
+  judge = (source: Source) => this.call<Verdict>({ op: "judge", ...source });
   close = (scene: number) => this.call<null>({ op: "close", scene });
 }

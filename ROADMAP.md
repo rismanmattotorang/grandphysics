@@ -1,0 +1,90 @@
+# Roadmap
+
+Each phase rests on the one before it. A phase is **green** when every item in its acceptance test passes on a clean checkout. `scripts/sweep.sh` runs the tests.
+
+| Phase | Goal | Status |
+|---|---|---|
+| [0. Foundation](#phase-0-foundation) | One simulator, proved design, a build that anyone can repeat | In progress |
+| [1. Visualization](#phase-1-visualization) | Fields, three dimensions and new physics | Planned |
+| [2. Experience](#phase-2-experience) | A learner predicts, tests and understands without a manual | Planned |
+| [3. Agents](#phase-3-agents) | AI that works with checked tools | Planned |
+| [4. Platforms](#phase-4-platforms) | The IDE on macOS, and real hardware | Planned |
+| [5. Launch](#phase-5-launch) | Website, film, README and paper | Planned |
+| [Later](#later) | What needs people, hardware or time we do not have yet | Open |
+
+## Phase 0. Foundation
+
+Everything else reads from here: the scene contract, the law checks, the index, the proofs and the patch to Zed.
+
+- [x] Scene contract, simulator, twelve scenes, law checks
+- [x] Index of Lean sources, repository manager
+- [x] Propositions P1 to P8 in Lean
+- [x] Stage, goals panel and Lean language in the IDE
+- [x] Web player and Tauri window
+- [ ] Specifications of the translated Rust, accepted by the kernel
+- [ ] Sweep script and continuous integration
+- [ ] `main` on GitHub and the local folder at the same commit
+
+**Acceptance.** `scripts/sweep.sh` passes. CI is green on `main`.
+
+## Phase 1. Visualization
+
+- [x] A field mark, so that scenes can draw scalar fields, with its encoding proved in P2
+- [x] Electrostatics: field and potential of point charges, with Gauss's law measured
+- [x] Spacetime diagram: Lorentz boosts, with the interval measured
+- [x] Two-state system: occupation, energy and entropy against the PhysLib theorems
+- [x] Ising model: magnetization through the phase transition
+- [x] Higgs potential: rolling to the minimum
+- [x] Rigid body: the tennis racket effect
+- [x] Galaxy: many bodies, on the compute backends
+
+**Acceptance.** Every new scene cites PhysLib declarations that exist, and its laws hold at both ends of every slider.
+
+## Phase 2. Experience
+
+- [x] Challenges: predict first, then let the simulator answer. Every answer is tested against the simulator.
+- [x] Ghost: keep the last run on screen while you change a slider
+- [x] Sweep: chart any reading against any slider, in Nivo
+- [x] Gallery with live previews, search, and keyboard control of everything
+- [x] Links that carry the slider positions, and export of data and pictures
+- [x] Playback speed, and a layout that works on a phone
+
+**Acceptance.** Lighthouse accessibility and best-practice scores of 100. No horizontal scroll at 390 pixels. Every control works from the keyboard.
+
+## Phase 3. Agents
+
+- [ ] `gp mcp`: a tool server for any agent, with search, run, sweep, scene check and proof check
+- [ ] The IDE's own agent panel has these tools from the first start
+- [ ] Five roles as prompts: tutor, scene author, prover, experimenter, referee
+- [ ] Use cases and limits in `SPECS.md`
+
+**Acceptance.** A protocol test drives every tool. A wrong scene and a false proof are refused.
+
+## Phase 4. Platforms
+
+- [ ] IDE build for macOS, on Intel and Apple silicon, in CI
+- [ ] The IDE starts on macOS and its tests pass there
+
+**Acceptance.** The CI run leaves a downloadable application.
+
+## Phase 5. Launch
+
+- [ ] Final sweep across all phases
+- [ ] New screenshots and an introduction film
+- [ ] Website on GitHub Pages with the live player
+- [ ] README and paper revised to the released version
+
+**Acceptance.** Every number and picture in the public texts comes from the released commit.
+
+## Later
+
+These need something that development in the cloud cannot supply.
+
+| Item | Needs |
+|---|---|
+| Signed and notarized macOS application | An Apple developer account |
+| GPU timings, CUDA and ROCm kernels | A machine with the hardware |
+| TPU backend through PJRT | Access to a TPU |
+| Success rates of AI authors | A budget for model calls |
+| Study with learners | Participants and an approved protocol |
+| Elaborated index of all of PhysLib | Mathlib's build cache in CI |

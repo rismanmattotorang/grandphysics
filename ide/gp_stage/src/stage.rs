@@ -2,7 +2,7 @@ use crate::library::Library;
 use crate::paint::{self, Palette, number};
 use crate::{Open, OpenToTheSide, Restart, TogglePlay};
 use editor::Editor;
-use gp_scene::{Chart, Domain, LawCheck, ParamSpec, Params, Role, SceneSpec};
+use gp_scene::{Chart, Domain, LawCheck, ParamSpec, Params, Role, SceneSpec, Verdict};
 use gp_sim::Scene;
 use gpui::{
     AnyElement, App, Bounds, Context, CursorStyle, Entity, EventEmitter, FocusHandle, Focusable, MouseButton,
@@ -45,6 +45,17 @@ fn load(id: Option<String>, text: Option<String>, params: &Params) -> Result<Loa
     Ok(Loaded { spec, scene, charts, checks })
 }
 
+/// Asks the simulator for the answer to the scene's question.
+fn judge(id: Option<String>, text: Option<String>) -> Option<Verdict> {
+    let source = match (&id, &text) {
+        (_, Some(text)) => gp_sim::Source::File(text),
+        (Some(id), None) => gp_sim::Source::Id(id),
+        (None, None) => return None,
+    };
+    let challenge = source.open(&Params::new()).ok()?.0.challenge?;
+    gp_sim::judge(source, &challenge).ok()
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Drag {
     Param(usize),
@@ -63,6 +74,10 @@ pub struct StageView {
     source: Source,
     params: Params,
     loaded: Option<Loaded>,
+    /// The run that stays on screen while the sliders move.
+    kept: Option<Loaded>,
+    /// The option the learner picked, and what the simulator says.
+    answer: Option<(usize, Verdict)>,
     error: Option<SharedString>,
     library: Arc<Library>,
     playing: bool,
@@ -76,6 +91,7 @@ pub struct StageView {
     list_open: bool,
     /// Replaced on every change, which cancels the request it supersedes.
     _load: Task<()>,
+    _kept: Task<()>,
     _library: Task<()>,
     _buffer: Option<Subscription>,
 }
@@ -170,6 +186,8 @@ impl StageView {
             source: Source::BuiltIn(first),
             params: Params::new(),
             loaded: None,
+            kept: None,
+            answer: None,
             error: None,
             library: Default::default(),
             playing: true,
@@ -181,6 +199,7 @@ impl StageView {
             extent: Default::default(),
             list_open: false,
             _load: Task::ready(()),
+            _kept: Task::ready(()),
             _library: library_task,
             _buffer: None,
         };
@@ -222,16 +241,63 @@ impl StageView {
         self.source = source;
         self.list_open = false;
         self.params.clear();
+        self.release();
         self.t = 0.0;
+        self.reload(cx);
+    }
+
+    fn source(&self, cx: &App) -> (Option<String>, Option<String>) {
+        match &self.source {
+            Source::BuiltIn(id) => (Some(id.clone()), None),
+            Source::File(buffer) => (None, Some(buffer.read(cx).text())),
+        }
+    }
+
+    fn release(&mut self) {
+        self._kept = Task::ready(());
+        self.kept = None;
+        self.answer = None;
+    }
+
+    /// Keeps a run with these settings on screen for comparison.
+    fn keep(&mut self, params: Params, cx: &mut Context<Self>) {
+        let (id, text) = self.source(cx);
+        let work = cx.background_spawn(async move { load(id, text, &params) });
+        self._kept = cx.spawn(async move |this, cx| {
+            let kept = work.await.ok();
+            this.update(cx, |this, cx| {
+                this.kept = kept;
+                cx.notify();
+            })
+            .ok();
+        });
+    }
+
+    /// Runs both settings of the question and shows them over each other.
+    fn predict(&mut self, pick: usize, cx: &mut Context<Self>) {
+        let Some(c) = self.loaded.as_ref().and_then(|l| l.spec.challenge.clone()) else { return };
+        let (id, text) = self.source(cx);
+        let work = cx.background_spawn(async move { judge(id, text) });
+        self.keep(c.from.clone(), cx);
+        self.params = c.from.into_iter().chain(c.to).collect();
+        self.t = 0.0;
+        self.playing = true;
+        let shown = std::mem::replace(&mut self._kept, Task::ready(()));
+        self._kept = cx.spawn(async move |this, cx| {
+            let verdict = work.await;
+            shown.await;
+            this.update(cx, |this, cx| {
+                this.answer = verdict.map(|v| (pick, v));
+                cx.notify();
+            })
+            .ok();
+        });
         self.reload(cx);
     }
 
     /// Opens the scene off the main thread. Only the newest request can land.
     fn reload(&mut self, cx: &mut Context<Self>) {
-        let (id, text) = match &self.source {
-            Source::BuiltIn(id) => (Some(id.clone()), None),
-            Source::File(buffer) => (None, Some(buffer.read(cx).text())),
-        };
+        let (id, text) = self.source(cx);
         let params = self.params.clone();
         let work = cx.background_spawn(async move { load(id, text, &params) });
         self._load = cx.spawn(async move |this, cx| {
@@ -369,8 +435,18 @@ impl StageView {
             return div().flex_1().p_4().child(Label::new(message).color(Color::Muted)).into_any_element();
         };
         let frame = loaded.scene.frame(self.t);
+        let kept = self.kept.as_ref().map(|k| k.scene.frame(self.t).panels).unwrap_or_default();
         let (panels, cloud, turn) = (frame.panels, frame.cloud, (self.t * 0.25) as f32);
-        let charts: Vec<_> = loaded.charts.iter().take(3).map(|c| (c.clone(), self.t)).collect();
+        let charts: Vec<_> = loaded
+            .charts
+            .iter()
+            .take(3)
+            .enumerate()
+            .map(|(i, c)| {
+                let kept = self.kept.as_ref().and_then(|k| k.charts.get(i));
+                (c.clone(), kept.cloned(), self.t)
+            })
+            .collect();
         let has_charts = !charts.is_empty();
 
         let stage = div().id("stage").flex_grow(3.).flex_basis(relative(0.)).min_h_0().w_full().child(
@@ -381,7 +457,7 @@ impl StageView {
                     let count = panels.len() + usize::from(!cloud.is_empty());
                     for (i, cell) in cells(bounds, count).enumerate() {
                         match panels.get(i) {
-                            Some(p) => paint::panel(p, cell, &palette, window, cx),
+                            Some(p) => paint::panel(p, kept.get(i), cell, &palette, window, cx),
                             None => paint::cloud(&cloud, turn, cell, &palette, window),
                         }
                     }
@@ -425,9 +501,9 @@ impl StageView {
                             |_, _, _| (),
                             move |bounds, (), window, cx| {
                                 let palette = Palette::new(cx);
-                                for ((chart, t), cell) in charts.iter().zip(cells(bounds, charts.len())) {
-                                    if let Some(p) = paint::chart_panel(chart, Some(*t)) {
-                                        paint::panel(&p, cell, &palette, window, cx);
+                                for ((chart, kept, t), cell) in charts.iter().zip(cells(bounds, charts.len())) {
+                                    if let Some(p) = paint::chart_panel(chart, kept.as_ref(), Some(*t)) {
+                                        paint::panel(&p, None, cell, &palette, window, cx);
                                     }
                                 }
                             },
@@ -486,6 +562,20 @@ impl StageView {
                 self.t / self.duration(),
                 cx,
             )))
+            .child(
+                Button::new("keep", if self.kept.is_some() { "Let the old run go" } else { "Keep this run" })
+                    .label_size(LabelSize::Small)
+                    .toggle_state(self.kept.is_some())
+                    .tooltip(Tooltip::text("Keeps this run in grey while you move a slider"))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        if this.kept.is_some() {
+                            this.release();
+                        } else {
+                            this.keep(this.params.clone(), cx);
+                        }
+                        cx.notify();
+                    })),
+            )
             .child(
                 div().w(px(92.)).child(
                     Label::new(format!("{:.1} / {} s", self.t, number(self.duration())))
@@ -566,6 +656,45 @@ impl StageView {
             .into_any_element()
     }
 
+    /// Predict first. The simulator decides which option is right.
+    fn render_question(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let c = self.loaded.as_ref()?.spec.challenge.as_ref()?;
+        let small = |s: String| Label::new(s).size(LabelSize::Small);
+        let options = c.options.iter().enumerate().map(|(i, o)| {
+            let (mark, color) = match &self.answer {
+                Some((_, v)) if v.right == i => ("✓ ", Color::Success),
+                Some((pick, _)) if *pick == i => ("Your guess: ", Color::Muted),
+                _ => ("", Color::Default),
+            };
+            Button::new(("guess", i), format!("{mark}{}", o.text))
+                .full_width()
+                .style(ButtonStyle::Filled)
+                .label_size(LabelSize::Small)
+                .color(color)
+                .disabled(self.answer.is_some())
+                .on_click(cx.listener(move |this, _, _, cx| this.predict(i, cx)))
+        });
+        let card = v_flex()
+            .p_2()
+            .gap_1()
+            .rounded_md()
+            .bg(cx.theme().colors().element_background)
+            .child(Label::new("Predict first").size(LabelSize::XSmall).color(Color::Accent))
+            .child(small(c.ask.clone()))
+            .children(options)
+            .when_some(self.answer.as_ref(), |d, (_, v)| {
+                d.child(small(format!(
+                    "{} went from {} to {} {}.",
+                    c.reading,
+                    number(v.before),
+                    number(v.after),
+                    v.unit
+                )))
+                .child(small(c.why.clone()).color(Color::Muted))
+            });
+        Some(card.into_any_element())
+    }
+
     fn render_side(&self, wide: bool, cx: &mut Context<Self>) -> AnyElement {
         let Some(loaded) = &self.loaded else { return div().into_any_element() };
         let sliders: Vec<_> = loaded.spec.params.iter().enumerate().map(|(i, p)| self.render_param(i, p, cx)).collect();
@@ -641,6 +770,7 @@ impl StageView {
             .children(sliders)
             .child(heading("Now"))
             .children(readouts)
+            .children(self.render_question(cx))
             .child(Divider::horizontal())
             .child(heading("Laws checked on this run"))
             .children(checks)
@@ -706,6 +836,8 @@ fn domain_name(d: Domain) -> &'static str {
         Domain::Thermal => "Thermal",
         Domain::Relativity => "Relativity",
         Domain::CondensedMatter => "Condensed matter",
+        Domain::Electromagnetism => "Electromagnetism",
+        Domain::Particles => "Particles and fields",
     }
 }
 
