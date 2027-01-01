@@ -57,7 +57,7 @@ impl Backend for Gpu {
         }
         let size = std::mem::size_of_val(pos) as u64;
         let limits = self.device.limits();
-        ensure!(size <= limits.max_storage_buffer_binding_size as u64, "{} bodies do not fit this GPU", pos.len());
+        ensure!(size <= limits.max_storage_buffer_binding_size, "{} bodies do not fit this GPU", pos.len());
         let buffer = |label, contents: &[u8], usage| {
             self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor { label: Some(label), contents, usage })
         };

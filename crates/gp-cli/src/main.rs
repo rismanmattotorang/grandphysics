@@ -11,7 +11,7 @@ use gp_repos::Registry;
 use gp_scene::{Params, SceneSpec};
 use gp_sim::Scene;
 use serde::Serialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -56,6 +56,9 @@ enum Cmd {
         repo: String,
         #[arg(short, long)]
         out: PathBuf,
+        /// Compare with an index that `lean/GPExport.lean` wrote.
+        #[arg(long)]
+        against: Option<PathBuf>,
     },
     /// Write the scene catalog and its Lean bindings for the web player.
     Export {
@@ -112,7 +115,8 @@ enum RepoCmd {
         #[arg(long)]
         branch: Option<String>,
     },
-    /// Clone or fast-forward, then report which statements changed.
+    /// Clone at the recorded commit, or fast-forward an existing clone and
+    /// report what changed.
     Update {
         name: Option<String>,
     },
@@ -153,6 +157,25 @@ fn indexes(root: &Path) -> Result<Vec<Index>> {
         }
     }
     Ok(all)
+}
+
+/// How well the source scan agrees with the elaborated index.
+fn compare(scanned: &Index, exact: &Index) {
+    let names = |ix: &Index| -> BTreeSet<(String, String)> {
+        ix.modules
+            .iter()
+            .filter(|(m, _)| scanned.modules.contains_key(*m) && exact.modules.contains_key(*m))
+            .flat_map(|(m, e)| e.decls.iter().map(move |d| (m.clone(), d.name.clone())))
+            .collect()
+    };
+    let (a, b) = (names(scanned), names(exact));
+    let both = a.intersection(&b).count();
+    println!("scan {} names, elaborated {}, common {both}", a.len(), b.len());
+    for (label, list) in [("only in the scan", a.difference(&b)), ("only elaborated", b.difference(&a))] {
+        for (m, n) in list.take(40) {
+            println!("  {label}: {n} ({m})");
+        }
+    }
 }
 
 fn find<'a>(indexes: &'a [Index], name: &str) -> Option<(&'a Index, &'a ModuleEntry, &'a Decl)> {
@@ -255,10 +278,10 @@ fn repo(root: &Path, cmd: RepoCmd) -> Result<()> {
         let (dir, update) = gp_repos::sync(root, &r)?;
         registry.set_commit(&name, &update.after);
         registry.save(root)?;
-        let (new, fresh) = gp_lean::index_tree(&dir, &name, &update.after, old.as_ref())?;
+        let (new, reused) = gp_lean::index_tree(&dir, &name, &update.after, old.as_ref())?;
         let s = new.stats();
         println!(
-            "{name} at {}: {} declarations in {} modules, {fresh} files read",
+            "{name} at {}: {} declarations in {} modules, {reused} files unchanged",
             &update.after[..10],
             s.declarations,
             s.modules
@@ -375,13 +398,20 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
-        Cmd::Index { repo, out } => {
+        Cmd::Index { repo, out, against } => {
+            // A registered name, or the path of any Lean project.
             let dir = gp_repos::locate(&root, &repo)
+                .or_else(|| Some(PathBuf::from(&repo)).filter(|p| p.is_dir()))
                 .with_context(|| format!("{repo} is not cloned; run `gp repo update {repo}`"))?;
             let previous = std::fs::read(&out).ok().and_then(|b| serde_json::from_slice::<Index>(&b).ok());
-            let (ix, fresh) = gp_lean::index_tree(&dir, &repo, &gp_repos::head(&dir)?, previous.as_ref())?;
+            let (ix, reused) =
+                gp_lean::index_tree(&dir, &repo, &gp_repos::head(&dir).unwrap_or_default(), previous.as_ref())?;
             std::fs::write(&out, serde_json::to_string(&ix)?)?;
-            println!("{} declarations, {fresh} files read", ix.stats().declarations);
+            println!("{} declarations, {reused} files unchanged", ix.stats().declarations);
+            if let Some(file) = against {
+                let exact: Index = serde_json::from_slice(&std::fs::read(&file)?)?;
+                compare(&ix, &exact);
+            }
             Ok(())
         }
         Cmd::Export { dir } => export(&root, &root.join(dir)),

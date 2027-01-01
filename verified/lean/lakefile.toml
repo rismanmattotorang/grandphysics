@@ -1,0 +1,13 @@
+name = "gp_verified"
+defaultTargets = ["GpVerified", "Specs"]
+
+# The Lean library that Aeneas output imports. `translate.sh` puts it here.
+[[require]]
+name = "aeneas"
+path = "../.aeneas/backends/lean"
+
+[[lean_lib]]
+name = "GpVerified"
+
+[[lean_lib]]
+name = "Specs"

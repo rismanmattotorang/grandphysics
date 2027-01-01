@@ -1,0 +1,9 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \y/\s/\t/\d in {
+    24/blue box/Proved/{PhysLib theorem, or a proposition of this paper},
+    12/leaf box/Checked/{law residual of this run, against a tolerance},
+    0/amber box/Drawn/{the picture: pixels, colors, line widths}}
+   {\node[\s, text width=14mm, minimum height=8.5mm] at (0,\y) {\textbf{\t}};
+    \node[anchor=west, text width=61mm] at (11,\y) {\d};}
+  \draw[->, rule, line width=.8pt] (-12,-4)--(-12,28) node[note, above, xshift=3mm] {stronger};
+\end{tikzpicture}

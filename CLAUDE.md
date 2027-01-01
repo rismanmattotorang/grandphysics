@@ -1,0 +1,82 @@
+# Working on GrandPhysics
+
+GrandPhysics is an IDE for relearning physics: Zed with a *Stage* that animates Lean definitions. `SPECS.md` is the contract. `paper/main.pdf` has the reasoning. `docs/PROMPT.md` has the requirements.
+
+## Map
+
+| Path | What it is |
+|---|---|
+| `crates/gp-scene` | Types shared by everything: parameters, frames, charts, law checks. No I/O. |
+| `crates/gp-sim` | Solvers, the built-in scenes (`src/scenes/`), the scene language (`src/dsl.rs`) |
+| `crates/gp-lean` | Index of Lean source text |
+| `crates/gp-repos` | Clone and update Lean repositories |
+| `crates/gp-compute` | `Backend` trait, CPU and GPU kernels, planner |
+| `crates/gp-ai` | Model providers, screen, kernel gate, repair loop |
+| `crates/gp-wasm` | The simulator for the browser |
+| `crates/gp-cli` | The `gp` command |
+| `ide/gp_stage` | The only crate that knows Zed. Stage, Lean goals, Lean language. |
+| `ide/grandphysics.patch`, `ide/overlay` | Our changes to Zed and the brand files that replace Zed's |
+| `web`, `desktop` | React player and its Tauri window |
+| `lean` | Design propositions P1 to P8, and the exporter `GPExport.lean` |
+| `verified` | Rust translated to Lean by Charon and Aeneas, with proofs in `lean/Specs.lean` |
+| `zed` | Patched Zed checkout. Ignored by git. Never commit it. |
+
+## Commands
+
+```sh
+cargo test                                  # core crates
+cargo clippy --all-targets -- -D warnings
+cargo fmt
+cargo run --release -p gp-cli -- check      # laws hold, cited Lean names exist
+(cd lean && lake build && lake env lean Audit.lean)
+(cd web && npm run core && npm run data && npm run build)
+(cd verified && cargo test && ./translate.sh)
+
+./ide/apply.sh                              # once, creates zed/
+(cd zed && cargo build -p zed)              # always pass -p zed, or features change and everything rebuilds
+(cd zed && cargo test -p gp_stage)
+./ide/export.sh                             # after any edit inside zed/, writes the patch
+```
+
+The agreement test covers the GPU only when a Vulkan, Metal or Direct3D 12 driver is present. Set `GP_LEAN` to the path of a `lean` binary to include the kernel gate test.
+
+## Rules
+
+1. **Cite real theorems.** Every `LeanRef` names a declaration that exists at the pinned PhysLib commit. Run `gp check` after you add one.
+2. **Say what is proved.** Use `checks` only for a theorem and `defines` only for a definition. If PhysLib leaves a statement open, the law says so in its text, as in the simple pendulum.
+3. **Never widen a tolerance to make a check pass.** Find the numerical reason first.
+4. **Scenes are pure.** `frame(t)` depends on parameters and `t` only. Do the heavy work in `open`.
+5. **No `sorry`, no new axioms** in `lean/` or `verified/`. `Audit.lean` may show only `propext`, `Classical.choice` and `Quot.sound`.
+6. **Keep the patch small.** New behavior goes in `ide/gp_stage`. Edit a Zed file only to register something or to cut something.
+7. **Colors are roles.** Use `Ink`, never a color value, in scenes. Check a new color for contrast and color-vision safety in light and dark before you add it to a theme.
+8. **No keys in files.** Model credentials come from the environment.
+9. **Model output goes through the gate.** Do not add a path that saves an unchecked draft.
+10. **Report honestly.** Do not write a benchmark number, a platform or a feature into the README that you did not run.
+
+## Add a built-in scene
+
+1. Find the definition: `cargo run -p gp-cli -- search <words>`.
+2. Copy `crates/gp-sim/src/scenes/wave.rs`, the shortest one. Fill in the idea in one sentence, two or three things to try, the parameters with units, and the Lean references.
+3. Return at least one `LawCheck` whose tolerance you can explain from the method's order and step.
+4. Register it in `crates/gp-sim/src/lib.rs`. The tests then run it over its whole parameter range.
+5. Run `cargo test -p gp-sim`, `gp check`, and look at it in the player in light and dark themes.
+
+For an experiment, write a `.gpscene.json` file instead. `examples/` has one.
+
+## Upgrade Zed
+
+1. Put the new commit in `ide/zed.commit`. Move `zed/` away and run `./ide/apply.sh`.
+2. Files that fail to apply are exactly those that both sides changed (proposition P3). Fix them by hand.
+3. Match `rust-toolchain.toml` to Zed's. Build, run `cargo test -p gp_stage`, open a scene, then run `./ide/export.sh`.
+
+## Upgrade PhysLib
+
+`gp repo update physlib` moves the clone, names each scene whose cited theorem was restated or removed, and updates the commit in `grandphysics.repos.json`. Run `gp check`, and reread the scenes it named.
+
+## Known traps
+
+- `lake serve` must start in a Lean project's root. Open the Lean project as its own folder in the IDE.
+- The name in `release_channel` has to match the binary name `grandphysics`. Change both together.
+- Aeneas and PhysLib use different Lean versions. Keep `lean/` and `verified/lean/` as separate projects.
+- Aeneas has no build for Intel Macs. Use the `verified` CI job there.
+- `npm run data` needs PhysLib cloned, or the player shows scenes without Lean source.

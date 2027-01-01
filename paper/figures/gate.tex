@@ -1,0 +1,11 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[box, text width=15mm] (q) at (0,0) {Request};
+  \node[amber box, text width=15mm] (m) at (24,0) {Model\\draft};
+  \node[box, text width=15mm] (s) at (48,0) {Screen\\[-1pt]\scriptsize no \texttt{sorry}};
+  \node[leaf box, text width=15mm] (k) at (48,-17) {Check\\[-1pt]\scriptsize Lean kernel};
+  \node[blue box, text width=15mm] (o) at (24,-17) {Accepted\\file};
+  \draw[flow] (q)--(m); \draw[flow] (m)--(s); \draw[flow] (s)--(k);
+  \draw[flow] (k)--node[note, above]{pass}(o);
+  \draw[back] (k.east) -- ++(5,0) |- node[note, pos=.25, right]{message\\of the\\checker} (24,11) -- (m.north);
+  \draw[back] (s.north) -- (48,11);
+\end{tikzpicture}

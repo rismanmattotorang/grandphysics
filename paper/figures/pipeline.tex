@@ -1,0 +1,23 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{s/.style={text width=#1, minimum height=11mm}}
+  \node[tag, text=field, anchor=west] at (0,27.5) {A. Lean first};
+  \node[tag, text=amber, anchor=west] at (0,8.5) {B. Rust first};
+  \node[blue box, s=22mm] (a1) at (12.5,19) {Lean\\definition};
+  \node[box, s=22mm] (a2) at (45,19) {Index entry\\[-1pt]\scriptsize JSON};
+  \node[box, s=22mm] (a3) at (77.5,19) {Scene\\[-1pt]\scriptsize bound by name};
+  \node[leaf box, s=22mm] (a4) at (110,9.5) {Simulator\\[-1pt]\scriptsize Rust};
+  \node[box, s=17mm] (a5) at (138,9.5) {Frame\\[-1pt]\scriptsize JSON shape};
+  \node[blue box, s=17mm] (a6) at (166,19) {Stage\\[-1pt]\scriptsize GPUI};
+  \node[amber box, s=17mm] (a7) at (166,0) {Player\\[-1pt]\scriptsize React};
+  \node[amber box, s=14mm] (b1) at (8.5,0) {Safe\\Rust};
+  \node[box, s=14mm] (b2) at (32,0) {Charon\\[-1pt]\scriptsize LLBC};
+  \node[box, s=14mm] (b3) at (55.5,0) {Aeneas\\[-1pt]\scriptsize Lean code};
+  \node[blue box, s=17mm] (b4) at (80.5,0) {Specification\\and proof};
+  \draw[flow] (a1)--(a2); \draw[flow] (a2)--(a3);
+  \draw[flow] (a3.east) -| (a4.north);
+  \draw[flow] (b1)--(b2); \draw[flow] (b2)--(b3); \draw[flow] (b3)--(b4);
+  \draw[flow] (b4.east) -| node[note, pos=.25, below] {same rules} (a4.south);
+  \draw[flow] (a4)--(a5);
+  \draw[flow] (a5.east) -- ++(4,0) |- (a6.west);
+  \draw[flow] (a5.east) -- ++(4,0) |- (a7.west);
+\end{tikzpicture}

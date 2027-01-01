@@ -1,0 +1,33 @@
+\definecolor{ink}{HTML}{0D1426}
+\definecolor{field}{HTML}{2456E6}
+\definecolor{particle}{HTML}{FFB02E}
+\definecolor{amber}{HTML}{CF7B00}
+\definecolor{leaf}{HTML}{00A389}
+\definecolor{plum}{HTML}{B23A8E}
+\definecolor{rule}{HTML}{C9D1E0}
+\definecolor{wash}{HTML}{F3F6FC}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds,decorations.pathreplacing}
+\pgfplotsset{compat=1.18}
+\tikzset{
+  every picture/.append style={font=\sffamily\footnotesize, text=ink, >={Stealth[length=4.5pt,width=3.8pt]}},
+  box/.style={draw=rule, fill=white, rounded corners=2pt, line width=.6pt, align=center, inner sep=4pt, minimum height=8mm},
+  blue box/.style={box, draw=field, fill=field!6},
+  amber box/.style={box, draw=amber, fill=particle!14},
+  leaf box/.style={box, draw=leaf, fill=leaf!8},
+  plum box/.style={box, draw=plum, fill=plum!7},
+  flow/.style={->, draw=ink!75, line width=.7pt},
+  back/.style={->, draw=ink!60, line width=.7pt, dashed},
+  note/.style={font=\sffamily\scriptsize, text=ink!75, align=center},
+  band/.style={draw=rule, fill=wash, rounded corners=3pt, line width=.5pt},
+  tag/.style={font=\sffamily\scriptsize\bfseries, text=ink!80},
+}
+\pgfplotsset{gp axis/.style={
+  axis line style={ink!45}, tick style={ink!45}, grid=major, grid style={rule!70, line width=.3pt},
+  label style={font=\sffamily\scriptsize}, tick label style={font=\sffamily\scriptsize},
+  legend style={draw=none, fill=none, font=\sffamily\scriptsize, legend cell align=left}}}
+% The mark: a turnstile whose bar is a wave that carries a particle.
+\newcommand{\gpmark}[1]{\tikz[baseline=-.6ex,x=#1,y=#1,line cap=round]{
+  \fill[ink, rounded corners=.14*#1] (-.5,-.5) rectangle (.5,.5);
+  \draw[white, line width=.1*#1] (-.28,-.33)--(-.28,.33);
+  \draw[white, line width=.1*#1] plot[domain=0:360,samples=40,smooth] ({-.28+.515*\x/360},{.17*sin(\x)});
+  \fill[particle] (.28,0) circle[radius=.1];}}

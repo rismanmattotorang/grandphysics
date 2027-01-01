@@ -1,0 +1,11 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[blue box, text width=17mm] (t) at (0,20) {Zed at the\\pinned commit};
+  \node[blue box, text width=17mm] (ut) at (52,20) {New Zed\\release};
+  \node[amber box, text width=17mm] (ot) at (0,0) {GrandPhysics\\today};
+  \node[amber box, text width=17mm] (out) at (52,0) {GrandPhysics\\upgraded};
+  \draw[flow] (t)--node[note, above]{upstream edit $u$}(ut);
+  \draw[flow] (ot)--node[note, below]{$u$}(out);
+  \draw[flow] (t)--node[note, left]{overlay $o$}(ot);
+  \draw[flow] (ut)--node[note, right]{$o$}(out);
+  \node[note] at (26,10) {both paths agree when\\$u$ and $o$ share no file};
+\end{tikzpicture}

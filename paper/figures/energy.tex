@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+  \begin{axis}[gp axis, width=\columnwidth, height=46mm, xlabel={step $n$}, ylabel={energy $E_n/E_0$},
+    xmin=0, xmax=150, ymin=0, ymax=5, ytick={0,1,2,3,4,5}, legend pos=north west]
+    \addplot[amber, line width=1.1pt, domain=0:150, samples=120] {1.01^x};
+    \addlegendentry{explicit Euler, $(1+h^2)^n$}
+    \addplot[field, line width=1.1pt] table {figures/symplectic.dat};
+    \addlegendentry{symplectic Euler}
+  \end{axis}
+\end{tikzpicture}

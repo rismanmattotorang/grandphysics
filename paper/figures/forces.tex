@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+  \begin{loglogaxis}[gp axis, width=\columnwidth, height=48mm, xlabel={bodies}, ylabel={time per step (ms)},
+    xtick={256,1024,4096,8192}, xticklabels={256,1024,4096,8192}, ymin=.08, ymax=300, xmin=200, xmax=10500, legend pos=north west]
+    \addplot[field, line width=1.1pt, mark=*, mark size=1.5pt] coordinates {(256,.15)(1024,2.47)(4096,38.22)(8192,152.96)};
+    \addlegendentry{one core}
+    \addplot[amber, line width=1.1pt, mark=square*, mark size=1.5pt] coordinates {(256,.13)(1024,.90)(4096,13.92)(8192,49.85)};
+    \addlegendentry{four threads}
+    \addplot[plum, line width=1.1pt, mark=triangle*, mark size=2pt, dashed, mark options=solid] coordinates {(256,.32)(1024,1.41)(4096,15.84)(8192,61.66)};
+    \addlegendentry{Vulkan, software driver}
+  \end{loglogaxis}
+\end{tikzpicture}

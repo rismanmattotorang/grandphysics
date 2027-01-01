@@ -1,0 +1,48 @@
+{
+  "schema": "grandphysics.scene/1",
+  "id": "spring-pendulum",
+  "title": "Spring pendulum",
+  "domain": "mechanics",
+  "idea": "A bob on a stretchy rod trades energy between bouncing and swinging.",
+  "explore": [
+    "Set k near 3mg/l. Bouncing and swinging then exchange almost all their energy.",
+    "Stiffen the spring. The motion approaches a rigid pendulum."
+  ],
+  "equation": "m\\ddot{\\mathbf r} = m\\mathbf g - k(|\\mathbf r| - \\ell)\\hat{\\mathbf r}",
+  "duration": 20,
+  "params": [
+    { "id": "m", "symbol": "m", "label": "Mass", "unit": "kg", "min": 0.2, "max": 3, "step": 0.1, "default": 1 },
+    { "id": "k", "symbol": "k", "label": "Spring constant", "unit": "N/m", "min": 10, "max": 200, "step": 1, "default": 40 },
+    { "id": "l", "symbol": "ℓ", "label": "Rest length", "unit": "m", "min": 0.5, "max": 1.5, "step": 0.05, "default": 1 },
+    { "id": "x0", "symbol": "x₀", "label": "Start to the right", "unit": "m", "min": 0.05, "max": 1, "step": 0.05, "default": 0.3 }
+  ],
+  "lean": [
+    { "name": "ClassicalMechanics.HarmonicOscillator.force_eq_linear", "role": "defines", "note": "Hooke's law for the spring." }
+  ],
+  "state": [
+    { "id": "px", "init": "x0", "rate": "vx" },
+    { "id": "py", "init": "0 - l - 1.4*m*9.8/k", "rate": "vy" },
+    { "id": "vx", "init": "0", "rate": "0 - pull*px/r" },
+    { "id": "vy", "init": "0", "rate": "0 - pull*py/r - 9.8" }
+  ],
+  "define": [
+    { "id": "r", "value": "max(hypot(px, py), 0.000001)" },
+    { "id": "pull", "value": "k*(r - l)/m" },
+    { "id": "energy", "value": "0.5*m*(vx^2 + vy^2) + 0.5*k*(r - l)^2 + m*9.8*(py + 4)" }
+  ],
+  "view": [-2, -2.8, 2, 0.4],
+  "shapes": [
+    { "shape": "line", "from": ["-0.4", "0"], "to": ["0.4", "0"], "ink": "muted" },
+    { "shape": "trail", "at": ["px", "py"], "ink": "secondary" },
+    { "shape": "spring", "from": ["0", "0"], "to": ["px", "py"], "ink": "muted" },
+    { "shape": "arrow", "from": ["px", "py"], "to": ["px + 0.15*vx", "py + 0.15*vy"], "ink": "warm" },
+    { "shape": "disc", "at": ["px", "py"], "r": 15, "ink": "primary" }
+  ],
+  "readouts": [
+    { "id": "stretch", "value": "r - l", "unit": "m" },
+    { "id": "total_energy", "value": "energy", "unit": "J" }
+  ],
+  "conserved": [
+    { "law": "Energy is conserved", "value": "energy", "tolerance": 0.000001 }
+  ]
+}

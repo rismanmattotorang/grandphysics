@@ -122,6 +122,10 @@ pub fn head(dir: &Path) -> Result<String> {
     git(Some(dir), &["rev-parse", "HEAD"])
 }
 
+fn is_commit(s: &str) -> bool {
+    s.len() == 40 && s.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
 /// Clones a repository, or fast-forwards an existing checkout.
 pub fn sync(root: &Path, repo: &Repo) -> Result<(PathBuf, Update)> {
     check_url(&repo.url)?;
@@ -147,6 +151,11 @@ pub fn sync(root: &Path, repo: &Repo) -> Result<(PathBuf, Update)> {
     }
     args.extend(["--", &repo.url, &target]);
     git(None, &args)?;
+    // A first clone starts at the commit the scenes were checked against.
+    if let Some(commit) = &repo.commit {
+        ensure!(is_commit(commit), "invalid commit {commit:?} for {}", repo.name);
+        git(Some(&dir), &["reset", "--quiet", "--hard", commit])?;
+    }
     let after = head(&dir)?;
     Ok((dir, Update { before: None, after }))
 }

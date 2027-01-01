@@ -1,0 +1,78 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      ide:
+        description: Build the IDE for macOS too (about an hour)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: rustup show
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - name: Laws hold and cited theorems exist
+        run: |
+          cargo run --release -p gp-cli -- repo update
+          cargo run --release -p gp-cli -- check examples/*.gpscene.json
+      - name: Web player
+        working-directory: web
+        run: npm ci && npm run core && npm run data && npm run build
+      - uses: actions/upload-artifact@v4
+        with: { name: web-player, path: web/dist }
+
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - working-directory: lean
+        run: |
+          lake build
+          lake env lean Audit.lean | tee audit.txt
+          ! grep -oE "\[[^]]*\]" audit.txt | tr -d '[] ' | tr ',' '\n' | grep -vxE "propext|Classical.choice|Quot.sound"
+
+  verified:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - working-directory: verified
+        run: |
+          cargo test
+          ./translate.sh rust
+          git diff --exit-code lean/GpVerified.lean
+          ./translate.sh lean
+
+  ide-macos:
+    if: github.event_name == 'workflow_dispatch' && inputs.ide
+    runs-on: macos-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./ide/apply.sh
+      - working-directory: zed
+        run: cargo test -p gp_stage && cargo build --release -p zed
+      - uses: actions/upload-artifact@v4
+        with: { name: grandphysics-macos, path: zed/target/release/grandphysics }

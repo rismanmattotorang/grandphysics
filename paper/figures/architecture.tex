@@ -1,0 +1,32 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \y/\h/\t in {60/18/Interface, 36/18/Shared core, 12/18/Outside}
+    {\path[band] (0,\y) rectangle (176,\y+\h); \node[tag, rotate=90] at (4,\y+\h/2) {\t};}
+  \tikzset{b/.style={text width=#1, minimum height=13mm}}
+  % interface
+  \node[blue box, b=38mm] (zed) at (30,69) {\textbf{Zed editor core}\\[-1pt]\scriptsize editor, LSP client, git, terminal};
+  \node[blue box, b=26mm] (goals) at (69,69) {\textbf{Lean goals}\\[-1pt]\scriptsize proof state panel};
+  \node[blue box, b=32mm] (stage) at (104,69) {\textbf{Stage}\\[-1pt]\scriptsize native drawing in GPUI};
+  \node[amber box, b=40mm] (web) at (149,69) {\textbf{Web player}\\[-1pt]\scriptsize React, Nivo, Three.js, Tauri};
+  % core
+  \node[box, b=17mm] (repos) at (18.5,45) {\textbf{gp-repos}\\[-1pt]\scriptsize clone, update};
+  \node[box, b=17mm] (lean) at (42,45) {\textbf{gp-lean}\\[-1pt]\scriptsize index, delta};
+  \node[leaf box, b=17mm] (sim) at (84,45) {\textbf{gp-sim}\\[-1pt]\scriptsize solvers, laws};
+  \node[box, b=17mm] (scene) at (107.5,45) {\textbf{gp-scene}\\[-1pt]\scriptsize frame, JSON};
+  \node[box, b=14mm] (ai) at (143,45) {\textbf{gp-ai}\\[-1pt]\scriptsize draft, check};
+  \node[box, b=18mm] (comp) at (163.5,45) {\textbf{gp-compute}\\[-1pt]\scriptsize planner};
+  % outside
+  \node[box, b=38mm] (phys) at (30,21) {\textbf{Lean repositories}\\[-1pt]\scriptsize PhysLib and your own};
+  \node[box, b=32mm] (server) at (74,21) {\textbf{Lean 4 toolchain}\\[-1pt]\scriptsize server and kernel};
+  \node[box, b=34mm] (models) at (117,21) {\textbf{Model APIs}\\[-1pt]\scriptsize Claude, OpenAI, OpenRouter};
+  \node[box, b=23mm] (dev) at (159,21) {\textbf{CPU and GPU}\\[-1pt]\scriptsize wgpu, threads};
+  % flows
+  \draw[flow] (repos.south) -- (repos.south |- phys.north);
+  \draw[flow] (lean.south) -- (lean.south |- phys.north);
+  \draw[flow] (goals.south -| 63,0) -- (63,0 |- server.north);
+  \draw[flow] (stage.south) -- ++(0,-4.5) -| ([xshift=-4mm]sim.north);
+  \draw[flow] (web.south -| 133,0) -- ++(0,-7.5) node[note, right, yshift=1.2mm] {gp-wasm} -| ([xshift=4mm]sim.north);
+  \draw[flow] (sim) -- (scene);
+  \draw[flow] ([xshift=3mm]ai.south) -- ++(0,-7.5) -| ([xshift=8mm]models.north);
+  \draw[flow] ([xshift=-4mm]ai.south) -- ++(0,-4) -| ([xshift=8mm]server.north);
+  \draw[flow] (comp.south) -- (comp.south |- dev.north);
+\end{tikzpicture}
