@@ -112,10 +112,11 @@ Schema `grandphysics.index/1`:
 ```json
 { "schema": "grandphysics.index/1", "repo": "physlib", "commit": "538ceb7...",
   "modules": { "Physlib.X": { "hash": "<sha256>", "path": "Physlib/X.lean",
-    "decls": [{ "name": "X.a", "kind": "theorem", "signature": "...", "line": 12, "doc": "..." }] } } }
+    "decls": [{ "name": "X.a", "kind": "theorem", "signature": "...", "line": 12, "end": 15, "doc": "..." }] } } }
 ```
 
 - `kind` is one of `def`, `abbrev`, `structure`, `class`, `inductive`, `lemma`, `theorem`, `instance`, `axiom` or `opaque`.
+- `line` and `end` are the first and the last line of the declaration, with its proof. `end` is absent in the exporter's index.
 - `sorry` and `private` appear only when true.
 - A refresh must reuse an entry when its hash is equal, and the result must equal a fresh index. (P8)
 - `lean/GPExport.lean` writes the same schema from compiled modules, with elaborated types and a `uses` list. `gp index --against` compares the two.
@@ -223,6 +224,8 @@ Actions: `stage::Open`, `stage::OpenToTheSide`, `stage::TogglePlay`, `stage::Res
 - It is a static site. `web/dist` must work from any folder of a web server and without network access.
 - `gp.wasm` exports `gp_alloc`, `gp_call` and `gp_free_result`. A request is JSON with `catalog`, `open`, `frame`, `sample`, `judge` or `close`, and the answer is `{"ok": ...}` or `{"error": "..."}`.
 - The gallery shows every scene with a live preview and finds it by topic or by theorem.
+- The Library page (`#library`) must list every declaration in the index, sorted by area of physics. Each must open with its statement, an explanation and its source with the proof. The explanation is the comment of its author. Without one, the page shows the notes of the section and the file, and says that the declaration has no comment.
+- `gp coverage` counts, for each area, the declarations that can be read and those that a scene cites.
 - A run can be kept. It then stays on the stage in grey and in the charts as dashed lines while the sliders move.
 - A sweep charts any reading against any slider with Nivo, and says whether every law held in every run.
 - The address carries the scene and the sliders, so a link reproduces what is on screen. Pictures export as PNG and charts as CSV.

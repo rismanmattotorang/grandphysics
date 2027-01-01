@@ -187,6 +187,8 @@ export default function Library({ bindings, catalog, place, logo }: { bindings: 
     return words.length ? hits.sort((a, b) => a.name.length - b.name.length) : hits;
   }, [all, area, kind, named, query]);
 
+  // One repository can hold several libraries, as PhysLib does.
+  const parts = [...new Set(areas?.flatMap((a) => a.modules.map((m) => m.module.split(".")[0])))].filter((p) => /^[A-Z]/.test(p));
   const areaScenes = (a: Area) => new Set(rows(a).flatMap((r) => scenes.get(r.name) ?? []));
   return (
     <main className="gallery library">
@@ -196,7 +198,7 @@ export default function Library({ bindings, catalog, place, logo }: { bindings: 
         </a>
         <h1>Read the whole library</h1>
         <p>
-          {areas ? `${english(all.length)} declarations of ${bindings.libraries.map((l) => l.repo).join(", ")}, as they stand in the source.` : "The declarations behind the scenes, and all the others."}{" "}
+          {areas ? `${english(all.length)} declarations of ${parts.join(", ").replace(/, ([^,]*)$/, " and $1")}, as they stand in the source.` : "The declarations behind the scenes, and all the others."}{" "}
           Most of them are steps of proofs, with nothing to draw. {english(scenes.size)} have a scene.
         </p>
         <div className="find">

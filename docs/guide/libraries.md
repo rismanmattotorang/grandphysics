@@ -7,9 +7,10 @@ gp repo add https://github.com/owner/lean-project.git
 gp repo list
 gp repo update            # all of them, or name one
 gp search vis viva
+gp coverage               # how much of each area a scene draws
 ```
 
-The index reads source text, so a fresh clone is searchable at once, without building Mathlib.
+The index reads source text, so a fresh clone is searchable at once, without building Mathlib. The [player](player.md#read-the-library) shows every declaration of every cloned library after `gp export`.
 
 ## When a library changes
 

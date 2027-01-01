@@ -14,7 +14,7 @@ GrandPhysics is an IDE for relearning physics: Zed with a *Stage* that animates 
 | `crates/gp-ai` | Model providers, screen, kernel gate, repair loop |
 | `crates/gp-mcp` | The tool server for agents (`gp mcp`), its five roles, and the store of Lean files and scenes |
 | `crates/gp-wasm` | The simulator for the browser |
-| `crates/gp-cli` | The `gp` command |
+| `crates/gp-cli` | The `gp` command, and the data of the Library page (`src/library.rs`) |
 | `ide/gp_stage` | The only crate that knows Zed. Stage, Lean goals, Lean language. |
 | `ide/grandphysics.patch`, `ide/overlay` | Our changes to Zed and the brand files that replace Zed's |
 | `ide/bundle-macos.sh` | Packs the macOS application. `.github/workflows/ide.yml` runs it for Intel and Apple silicon. |

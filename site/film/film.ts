@@ -47,7 +47,7 @@ export const SHOTS: Record<string, Shot> = {
       [9.8, "Prover", "theorem shadow: symplectic Euler keeps q² + p² − h·q·p", "Accepted by the Lean kernel", true],
     ],
   },
-  scenes: { length: 8.5, grid: true, words: [[0.2, 8.3, "Twenty scenes.\nA pendulum to the Higgs field.", "top"]] },
+  scenes: { length: 8.5, grid: true, words: [[0.2, 8.3, "Forty-six scenes.\nA pendulum to string theory.", "top"]] },
   end: {
     length: 8,
     end: 2,
