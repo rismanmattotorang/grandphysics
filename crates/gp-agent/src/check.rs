@@ -21,7 +21,8 @@ fn sides(line: &str) -> Vec<(&str, Option<char>)> {
     let mut out = vec![];
     let (mut start, mut sign) = (0, None);
     for (i, c) in line.char_indices() {
-        let compound = line[..i].ends_with(['<', '>', '!', ':', '=']) || line[i + c.len_utf8()..].starts_with(['=', '>']);
+        let compound =
+            line[..i].ends_with(['<', '>', '!', ':', '=']) || line[i + c.len_utf8()..].starts_with(['=', '>']);
         if matches!(c, '=' | '≈') && !compound {
             out.push((&line[start..i], sign));
             (start, sign) = (i + c.len_utf8(), Some(c));
@@ -52,7 +53,8 @@ fn work(side: &str) -> Option<f64> {
 }
 
 fn pure(s: &str) -> Option<f64> {
-    let words = s.split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| w.starts_with(|c: char| c.is_ascii_alphabetic()));
+    let words =
+        s.split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| w.starts_with(|c: char| c.is_ascii_alphabetic()));
     for w in words {
         // The e of 3e8 is not a word, since a digit starts that one.
         if !MATH.contains(&w) {
@@ -108,13 +110,22 @@ fn exponent(s: &str) -> Option<i32> {
     let digits = "⁰¹²³⁴⁵⁶⁷⁸⁹";
     let text: String = s
         .chars()
-        .map_while(|c| if c == '⁻' { Some('-') } else { digits.chars().position(|d| d == c).and_then(|d| char::from_digit(d as u32, 10)) })
+        .map_while(|c| {
+            if c == '⁻' {
+                Some('-')
+            } else {
+                digits.chars().position(|d| d == c).and_then(|d| char::from_digit(d as u32, 10))
+            }
+        })
         .collect();
     text.parse().ok()
 }
 
 fn exponent_ascii(s: &str) -> Option<i32> {
-    let end = s.char_indices().find(|(i, c)| !(c.is_ascii_digit() || (*i == 0 && matches!(c, '-' | '+')))).map_or(s.len(), |(i, _)| i);
+    let end = s
+        .char_indices()
+        .find(|(i, c)| !(c.is_ascii_digit() || (*i == 0 && matches!(c, '-' | '+'))))
+        .map_or(s.len(), |(i, _)| i);
     s[..end].parse().ok()
 }
 
@@ -290,7 +301,13 @@ mod tests {
 
     #[test]
     fn numbers_in_the_ways_that_people_write_them() {
-        for (s, v) in [("3.00 × 10^8 m/s", 3e8), ("−4.5e-3", -4.5e-3), ("1,234.5 kg", 1234.5), ("6.6×10⁻³⁴", 6.6e-34), ("12.", 12.0)] {
+        for (s, v) in [
+            ("3.00 × 10^8 m/s", 3e8),
+            ("−4.5e-3", -4.5e-3),
+            ("1,234.5 kg", 1234.5),
+            ("6.6×10⁻³⁴", 6.6e-34),
+            ("12.", 12.0),
+        ] {
             let (n, _) = number(s).unwrap();
             assert!(close(n, v, 1e-12), "{s}: {n}");
         }

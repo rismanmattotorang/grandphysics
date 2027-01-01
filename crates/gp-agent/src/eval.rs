@@ -89,7 +89,9 @@ impl Question {
                 let (Some(want), Some(t)) = (self.number(), self.tolerance) else { return false };
                 let end = end.rsplit(['=', '≈']).next().unwrap_or(end);
                 let from = end.find(|c: char| c.is_ascii_digit() || matches!(c, '-' | '−')).unwrap_or(0);
-                check::number(&end[from..]).is_some_and(|(v, last)| (v - want).abs() <= (t * want.abs()).max(0.5 * last.min(0.05 * want.abs())))
+                check::number(&end[from..]).is_some_and(|(v, last)| {
+                    (v - want).abs() <= (t * want.abs()).max(0.5 * last.min(0.05 * want.abs()))
+                })
             }
         }
     }
@@ -115,6 +117,7 @@ struct Notebook(Vec<String>);
 impl Host for Notebook {
     fn on(&mut self, e: Event) {
         match e {
+            Event::ToolStarted { id, .. } | Event::ToolEnded { id, .. } if id == crate::agent::LOOK => {}
             Event::ToolStarted { name, args, .. } => self.0.push(format!("{name} {args}")),
             Event::ToolEnded { text, .. } => self.0.push(crate::tools::clip(&text, 400)),
             _ => {}
@@ -159,7 +162,10 @@ mod tests {
         }
         // Simulations and formulas must agree where both can answer.
         let get = |id: &str| all.iter().find(|q| q.id == id).unwrap().number().unwrap();
-        assert!((get("s2") - 9.0).abs() < 1e-6 && (get("s4") - 1.5f64.powf(1.5) * std::f64::consts::TAU / 39.5f64.sqrt()).abs() < 0.01);
+        assert!(
+            (get("s2") - 9.0).abs() < 1e-6
+                && (get("s4") - 1.5f64.powf(1.5) * std::f64::consts::TAU / 39.5f64.sqrt()).abs() < 0.01
+        );
     }
 
     #[test]

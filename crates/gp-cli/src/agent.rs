@@ -128,7 +128,13 @@ pub fn measure(root: &Path, a: Eval) -> Result<()> {
             continue;
         }
         let row = eval::ask(&agent, &*chat, &settings, &q)?;
-        eprintln!("{:<4} {} {:>5.0} s  {} tool calls", row.id, if row.right { "right" } else { "WRONG" }, row.seconds, row.steps);
+        eprintln!(
+            "{:<4} {} {:>5.0} s  {} tool calls",
+            row.id,
+            if row.right { "right" } else { "WRONG" },
+            row.seconds,
+            row.steps
+        );
         rows.push(row);
         if let Some(out) = &a.out {
             std::fs::write(out, serde_json::to_string_pretty(&rows)?)?;
@@ -153,5 +159,10 @@ fn report(chat: &dyn Chat, rows: &[Row]) {
         println!("  {:<12} {right} of {all}", format!("{k:?}").to_lowercase());
     }
     let right = rows.iter().filter(|r| r.right).count();
-    println!("  all          {right} of {} ({:.0} %), half of the answers within {:.0} s", rows.len(), 100.0 * right as f64 / rows.len() as f64, times[times.len() / 2]);
+    println!(
+        "  all          {right} of {} ({:.0} %), half of the answers within {:.0} s",
+        rows.len(),
+        100.0 * right as f64 / rows.len() as f64,
+        times[times.len() / 2]
+    );
 }

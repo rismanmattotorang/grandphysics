@@ -3,7 +3,7 @@
 //! The IDE starts a second copy of itself for this. A model that fails or needs much memory
 //! then cannot take the editor with it.
 
-use crate::agent::{Agent, Ask, COMMANDS, Event, Host};
+use crate::agent::{Agent, Ask, COMMANDS, Event, Host, LOOK};
 use crate::memory::{Archive, Conversation, Learner, date};
 use crate::tools::clip;
 use gp_ai::{Chat, Mode, Problem, Settings};
@@ -39,8 +39,9 @@ impl OpenScene {
     pub fn tell(home: &Path, scene: Option<&str>) {
         let path = Self::path(home);
         let _ = match scene {
-            Some(s) => std::fs::create_dir_all(home)
-                .and_then(|()| std::fs::write(path, json!({"scene": s}).to_string())),
+            Some(s) => {
+                std::fs::create_dir_all(home).and_then(|()| std::fs::write(path, json!({"scene": s}).to_string()))
+            }
             None => std::fs::remove_file(path),
         };
     }
@@ -76,12 +77,28 @@ pub struct Server<W> {
 struct Window<'a, W: Write> {
     server: &'a Server<W>,
     session: &'a str,
-    reading: u64,
+    /// The end of the look in the library. It waits until the model has read what was found,
+    /// so that the learner sees something move during the longest silence.
+    found: Option<Value>,
+    share: usize,
+    looks: String,
+}
+
+impl<W: Write> Window<'_, W> {
+    fn settle(&mut self) {
+        if let Some(u) = self.found.take() {
+            self.server.update(self.session, &u);
+        }
+    }
 }
 
 impl<W: Write> Host for Window<'_, W> {
     fn on(&mut self, event: Event) {
         let text = |t: String| json!({"type": "text", "text": t});
+        if !matches!(event, Event::Reading(..)) {
+            self.settle();
+        }
+        let named = |id: String, looks: &str| if id == LOOK { looks.to_owned() } else { id };
         let update = match event {
             Event::Text(t) => json!({"sessionUpdate": "agent_message_chunk", "content": text(t)}),
             Event::Thinking(t) => json!({"sessionUpdate": "agent_thought_chunk", "content": text(t)}),
@@ -92,22 +109,33 @@ impl<W: Write> Host for Window<'_, W> {
                     "save_scene" | "write" => "edit",
                     _ => "execute",
                 };
-                json!({"sessionUpdate": "tool_call", "toolCallId": id, "title": title, "kind": kind,
+                json!({"sessionUpdate": "tool_call", "toolCallId": named(id, &self.looks), "title": title, "kind": kind,
                        "status": "in_progress", "rawInput": args})
             }
             Event::ToolEnded { id, ok, text: t, place } => {
                 let status = if ok { "completed" } else { "failed" };
+                let look = id == LOOK;
+                let id = named(id, &self.looks);
                 let mut u = json!({"sessionUpdate": "tool_call_update", "toolCallId": id, "status": status,
                                    "content": [{"type": "content", "content": text(clip(&t, 6000))}]});
                 if let Some((path, line)) = place {
                     u["locations"] = json!([{"path": path, "line": line}]);
                 }
+                if look {
+                    u["title"] = json!("Looked in the library");
+                    self.found = Some(u);
+                    return;
+                }
                 u
             }
-            // The editor shows that it works. A bar for the reading would flicker.
-            Event::Reading(..) => {
-                self.reading += 1;
-                return;
+            Event::Reading(done, all) => {
+                let share = done * 10 / all.max(1) * 10;
+                if self.found.is_none() || share == self.share {
+                    return;
+                }
+                self.share = share;
+                json!({"sessionUpdate": "tool_call_update", "toolCallId": self.looks,
+                       "title": format!("Read what the library says, {share} %")})
             }
         };
         self.server.update(self.session, &update);
@@ -236,10 +264,9 @@ impl<W: Write + Send + 'static> Server<W> {
             }
             "session/list" => {
                 let cwd = p["cwd"].as_str().map(Path::new);
-                let all: Vec<_> = self.archive().list().into_iter().filter(|c| cwd.is_none_or(|d| d == c.cwd)).collect();
-                let one = |c: &Conversation| {
-                    json!({"sessionId": c.id, "cwd": c.cwd, "title": c.title(), "updatedAt": date(c.updated)})
-                };
+                let all: Vec<_> =
+                    self.archive().list().into_iter().filter(|c| cwd.is_none_or(|d| d == c.cwd)).collect();
+                let one = |c: &Conversation| json!({"sessionId": c.id, "cwd": c.cwd, "title": c.title(), "updatedAt": date(c.updated)});
                 Ok(json!({"sessions": all.iter().map(one).collect::<Vec<_>>()}))
             }
             "session/delete" => {
@@ -327,7 +354,12 @@ impl<W: Write + Send + 'static> Server<W> {
     /// The model of the settings. It stays open until the settings name another one.
     fn chat(&self, s: &Settings) -> Result<Arc<dyn Chat>, Problem> {
         let mut model = lock(&self.model);
-        let same = |m: &Model| m.settings.mode == s.mode && m.settings.local == s.local && m.settings.cloud == s.cloud && m.settings.limits == s.limits;
+        let same = |m: &Model| {
+            m.settings.mode == s.mode
+                && m.settings.local == s.local
+                && m.settings.cloud == s.cloud
+                && m.settings.limits == s.limits
+        };
         if let Some(m) = model.as_ref().filter(|m| same(m)) {
             return Ok(m.chat.clone());
         }
@@ -341,7 +373,11 @@ impl<W: Write + Send + 'static> Server<W> {
     fn options(&self) -> Value {
         let (s, _) = self.settings();
         let store = Store::default();
-        let mut models: Vec<Value> = vec![json!({"value": "local", "name": "Local, best that fits", "description": "Runs on this computer"})];
+        let mut models: Vec<Value> = vec![{
+            let best =
+                gp_ai::chat::local_choice(&Settings::default(), &store).map_or("Local model", |m| m.name.as_str());
+            json!({"value": "local", "name": format!("{best} (best fit)"), "description": "The best model on this computer that fits it"})
+        }];
         for m in catalog::all().iter().filter(|m| store.state(m) == State::Ready) {
             models.push(json!({"value": format!("local:{}", m.id), "name": format!("{} (local)", m.name), "description": m.about}));
         }
@@ -393,7 +429,13 @@ impl<W: Write + Send + 'static> Server<W> {
         lock(&self.cancels).insert(id.to_owned(), cancel.clone());
 
         let (settings, note) = self.settings();
-        let mut window = Window { server: self, session: id, reading: 0 };
+        let mut window = Window {
+            server: self,
+            session: id,
+            found: None,
+            share: 0,
+            looks: format!("{LOOK}-{}", self.next.fetch_add(1, Ordering::Relaxed)),
+        };
         if let Some(n) = note {
             window.on(Event::Text(format!("*{n}*\n\n")));
         }
@@ -416,11 +458,16 @@ impl<W: Write + Send + 'static> Server<W> {
             // The learner reads what to do next in the conversation itself, not in a technical error.
             Err(e) => {
                 let advice = e.advice();
-                let link = if advice.contains("AI settings") { "\n\n[Open the AI settings](grandphysics://settings)" } else { "" };
+                let link = if advice.contains("AI settings") {
+                    "\n\n[Open the AI settings](grandphysics://settings)"
+                } else {
+                    ""
+                };
                 window.on(Event::Text(format!("**{}**\n\n{advice}{link}", e.message)));
                 "end_turn"
             }
         };
+        window.settle();
         if first && !session.talk.turns.is_empty() {
             self.update(id, &json!({"sessionUpdate": "session_info_update", "title": session.talk.title()}));
         }
@@ -449,7 +496,9 @@ impl<W: Write> Server<W> {
     }
 
     fn update(&self, session: &str, update: &Value) {
-        self.send(&json!({"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": session, "update": update}}));
+        self.send(
+            &json!({"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": session, "update": update}}),
+        );
     }
 
     /// Asks the editor and waits for the learner.
@@ -475,14 +524,18 @@ fn content(blocks: &Value, max: usize) -> (String, String) {
             Some("text") => text += b["text"].as_str().unwrap_or(""),
             Some("resource") => {
                 let r = &b["resource"];
-                attach(r["uri"].as_str().unwrap_or("").rsplit('/').next().unwrap_or(""), r["text"].as_str().unwrap_or(""));
+                attach(
+                    r["uri"].as_str().unwrap_or("").rsplit('/').next().unwrap_or(""),
+                    r["text"].as_str().unwrap_or(""),
+                );
             }
             Some("resource_link") => {
                 let uri = b["uri"].as_str().unwrap_or("");
                 let name = b["name"].as_str().unwrap_or(uri);
                 let path = uri.strip_prefix("file://").map(|p| p.split('#').next().unwrap_or(p));
                 // `file:///C:/x` on Windows.
-                let path = path.map(|p| if p.as_bytes().get(2) == Some(&b':') { &p[1..] } else { p }.replace("%20", " "));
+                let path =
+                    path.map(|p| if p.as_bytes().get(2) == Some(&b':') { &p[1..] } else { p }.replace("%20", " "));
                 if let Some(body) = path.and_then(|p| std::fs::read_to_string(p).ok()) {
                     attach(name, &body);
                 }
@@ -503,6 +556,7 @@ pub fn run() -> std::io::Result<()> {
 /// Deletes what the assistant keeps: all conversations, and what it knows about the learner.
 pub fn forget_everything(home: &Path) -> usize {
     let n = Archive(home.join("chats")).clear();
-    let _ = std::fs::remove_file(if home == gp_local::store::home() { Learner::path() } else { home.join("learner.md") });
+    let _ =
+        std::fs::remove_file(if home == gp_local::store::home() { Learner::path() } else { home.join("learner.md") });
     n
 }

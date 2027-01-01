@@ -121,10 +121,10 @@ The research is in [`docs/research/hybrid-ai.md`](docs/research/hybrid-ai.md).
 
 ## Phase 9. Agents
 
-- [ ] One assistant for local and cloud models, in the IDE's agent panel and as `gp ask`
-- [ ] A harness for small models: routing, evidence, repair of tool calls, and a gate that checks the answer
-- [ ] Memory of the conversation and the learner, which the learner can read and delete
-- [ ] A set of physics questions with known answers, and the measured gap between setups
+- [x] One assistant for local and cloud models, in the IDE's agent panel and as `gp ask`
+- [x] A harness for small models: evidence, few tools, repair of tool calls, and a gate that checks the answer
+- [x] Memory of the conversation and the learner, which the learner can read and delete
+- [x] 46 physics questions with known answers, and what the harness changes. The cloud was tested with mocks only, because the project has no keys.
 
 **Acceptance.** The report states what was measured with real models and what with mocks.
 

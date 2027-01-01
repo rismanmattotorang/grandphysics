@@ -130,7 +130,11 @@ fn small(s: &str, raised: bool) -> Option<String> {
 }
 
 fn joined(s: &str) -> String {
-    if s.chars().all(|c| c.is_alphanumeric() || "²³₀₁₂√.".contains(c)) { s.to_owned() } else { format!("({s})") }
+    if s.chars().all(|c| c.is_alphanumeric() || "²³₀₁₂√.".contains(c)) {
+        s.to_owned()
+    } else {
+        format!("({s})")
+    }
 }
 
 fn convert(text: &str) -> String {
@@ -236,16 +240,17 @@ pub fn plain(text: &str) -> String {
 /// LaTeX words outside of any mark, such as `3 \times 4`.
 fn bare(s: &str) -> String {
     let known = |w: &str| WORDS.iter().any(|(k, _)| *k == w) || matches!(w, "frac" | "sqrt" | "text" | "boxed");
-    let word = s.split('\\').skip(1).any(|p| {
-        known(&p[..p.find(|c: char| !c.is_ascii_alphabetic()).unwrap_or(p.len())])
-    });
+    let word =
+        s.split('\\').skip(1).any(|p| known(&p[..p.find(|c: char| !c.is_ascii_alphabetic()).unwrap_or(p.len())]));
     if word { convert(s) } else { s.to_owned() }
 }
 
 fn opening(s: &str) -> Option<(usize, &'static str, usize)> {
     let marks: [(&str, &'static str); 4] = [("$$", "$$"), ("\\[", "\\]"), ("\\(", "\\)"), ("$", "$")];
-    let (at, close, len) =
-        marks.iter().filter_map(|(o, c)| s.find(o).map(|at| (at, *c, o.len()))).min_by_key(|(at, _, n)| (*at, 9 - n))?;
+    let (at, close, len) = marks
+        .iter()
+        .filter_map(|(o, c)| s.find(o).map(|at| (at, *c, o.len())))
+        .min_by_key(|(at, _, n)| (*at, 9 - n))?;
     Some((at, close, len))
 }
 

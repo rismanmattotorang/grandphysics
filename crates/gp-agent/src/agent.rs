@@ -23,10 +23,23 @@ pub enum Event {
     Reading(usize, usize),
     Thinking(String),
     Text(String),
-    ToolStarted { id: String, name: String, title: String, args: Value },
+    ToolStarted {
+        id: String,
+        name: String,
+        title: String,
+        args: Value,
+    },
     /// `place` is a file and a line that the learner can open.
-    ToolEnded { id: String, ok: bool, text: String, place: Option<(PathBuf, u32)> },
+    ToolEnded {
+        id: String,
+        ok: bool,
+        text: String,
+        place: Option<(PathBuf, u32)>,
+    },
 }
+
+/// The call that stands for the search that the program makes before it asks the model.
+pub const LOOK: &str = "look";
 
 /// The side of the learner: a window or a terminal.
 pub trait Host {
@@ -100,7 +113,8 @@ The notes before a question come from a search of the library. They may miss the
 
 Write Markdown with formulas in plain characters, such as T = 2π√(L/g). The app cannot show LaTeX.";
 
-const PLAIN: &str = "You are a physics tutor. Answer the question first, then explain it to a learner in a few short sentences.";
+const PLAIN: &str =
+    "You are a physics tutor. Answer the question first, then explain it to a learner in a few short sentences.";
 
 /// How often the same words may come back before the loop ends.
 const MAX_REPEATS: usize = 2;
@@ -291,7 +305,11 @@ impl Agent {
                 Some(id) => scene = scene.or_else(|| Some(id.to_owned())),
                 None => {
                     let name = p.id.strip_prefix("decl:").map_or_else(|| p.title.clone(), |n| format!("`{n}`"));
-                    let _ = writeln!(s, "- {name}: {}", tools::clip(&p.text.split_whitespace().collect::<Vec<_>>().join(" "), each));
+                    let _ = writeln!(
+                        s,
+                        "- {name}: {}",
+                        tools::clip(&p.text.split_whitespace().collect::<Vec<_>>().join(" "), each)
+                    );
                 }
             }
         }
@@ -414,10 +432,23 @@ impl Agent {
     ) -> Result<(), Problem> {
         let small = line.chat().is_small();
         let before = talk.turns.last().map(|t| t.ask.as_str());
+        let query = json!({"question": ask.text});
+        let name = "find_knowledge".to_owned();
+        let look = |screen: &mut Screen, e| {
+            if self.parts.evidence {
+                screen.host.on(e)
+            }
+        };
+        look(screen, Event::ToolStarted { id: LOOK.into(), name, title: "Look in the library".into(), args: query });
         let (evidence, topics) = self.evidence(ask, before, small);
+        let text = if evidence.is_empty() { "Nothing fits this question.".into() } else { evidence.clone() };
+        look(screen, Event::ToolEnded { id: LOOK.into(), ok: true, text, place: None });
         let waiting = talk.quiz.as_ref().and_then(|q| gp_sim::catalog().into_iter().find(|s| s.id == q.scene));
         let extra = waiting.and_then(|s| s.challenge).map_or_else(String::new, |c| {
-            format!("The learner still has to answer this: {} Give a hint at most, and do not give the answer away.", c.ask)
+            format!(
+                "The learner still has to answer this: {} Give a hint at most, and do not give the answer away.",
+                c.ask
+            )
         });
         let start = talk.messages.len();
         talk.messages.push(Message::user(self.compose(ask, &evidence, &topics, &extra)));
@@ -473,8 +504,18 @@ impl Agent {
                 // After a tool, a small model needs a moment to think and no more.
                 thoughts = thoughts.min(256);
             }
-            let (text, calls) = (math::plain(message.text.trim()), message.calls.clone());
+            let (text, mut calls) = (math::plain(message.text.trim()), message.calls.clone());
             talk.messages.push(message);
+            // A small model may write its whole answer and then ask for a result that it already has.
+            let again =
+                !calls.is_empty() && calls.iter().all(|c| seen.iter().any(|(n, a, _)| *n == c.name && *a == c.args));
+            if small && again && text.len() >= if repeats == 0 { 200 } else { 1 } {
+                calls.clear();
+                if let Some(m) = talk.messages.last_mut() {
+                    m.calls.clear();
+                    m.raw = None;
+                }
+            }
             if reply.stop == Stop::Cancelled {
                 out.cancelled = true;
                 // Half a tool call would confuse the next question.
@@ -501,15 +542,26 @@ impl Agent {
                 if !problems.is_empty() && !repaired && reply.stop != Stop::Length {
                     repaired = true;
                     let list = problems.join(". ");
-                    screen.say(&format!("*A check of this answer found a mistake: {list}. Here is a corrected answer.*\n\n"));
-                    let order = format!("A check of your answer found: {list}. Write the corrected answer. Do not mention the check.");
+                    screen.say(&format!(
+                        "*A check of this answer found a mistake: {list}. Here is a corrected answer.*\n\n"
+                    ));
+                    let order = format!(
+                        "A check of your answer found: {list}. Write the corrected answer. Do not mention the check."
+                    );
                     talk.messages.push(Message::user(order));
                     continue;
                 }
-                if small && self.parts.checks && self.parts.tools && !counted && out.facts.is_empty() && worked_out(ask.text, &text) {
+                if small
+                    && self.parts.checks
+                    && self.parts.tools
+                    && !counted
+                    && out.facts.is_empty()
+                    && worked_out(ask.text, &text)
+                {
                     counted = true;
                     screen.say("*No tool has worked out this number yet, so I calculate it.*\n\n");
-                    talk.messages.push(Message::user("Work out the number with `calculate`, then write the answer again."));
+                    talk.messages
+                        .push(Message::user("Work out the number with `calculate`, then write the answer again."));
                     continue;
                 }
                 if !problems.is_empty() {
@@ -592,7 +644,9 @@ impl Agent {
             } else {
                 Err(anyhow::anyhow!("the learner has switched memory off"))
             }
-        } else if c.name == "save_scene" && !screen.host.allow("Save this simulation in the folder `scenes` of the project") {
+        } else if c.name == "save_scene"
+            && !screen.host.allow("Save this simulation in the folder `scenes` of the project")
+        {
             Err(anyhow::anyhow!("the learner does not want this file to be saved"))
         } else {
             tools::call(&self.tools, &c.name, &c.args, small)
@@ -627,11 +681,14 @@ impl Agent {
         let all = gp_sim::catalog();
         let learner = self.learner();
         let open = |id: &str| all.iter().find(|s| s.id == id && s.challenge.is_some());
-        let fresh = |s: &&SceneSpec| learner.quizzes.get(&s.id) != Some(&true) && talk.quiz.as_ref().is_none_or(|q| q.scene != s.id);
+        let fresh = |s: &&SceneSpec| {
+            learner.quizzes.get(&s.id) != Some(&true) && talk.quiz.as_ref().is_none_or(|q| q.scene != s.id)
+        };
         let on_topic: Vec<&SceneSpec> = if topic.is_empty() {
             all.iter().filter(|s| s.challenge.is_some()).collect()
         } else {
-            let found = self.tools.knowledge().search(&Query { text: topic, scene: None, limit: 20, max_chars: 40_000 });
+            let found =
+                self.tools.knowledge().search(&Query { text: topic, scene: None, limit: 20, max_chars: 40_000 });
             let mut ids: Vec<&SceneSpec> = found.iter().filter_map(|p| open(p.id.strip_prefix("scene:")?)).collect();
             // A theorem about the topic leads to the scenes that draw it.
             for p in &found {
@@ -641,7 +698,9 @@ impl Agent {
             ids
         };
         let Some(s) = on_topic.iter().find(|s| fresh(s)).or(on_topic.first()) else {
-            screen.say(&format!("No simulation here has a question about \"{topic}\". Try `/quiz` alone, or ask me about it."));
+            screen.say(&format!(
+                "No simulation here has a question about \"{topic}\". Try `/quiz` alone, or ask me about it."
+            ));
             return;
         };
         let Some(c) = &s.challenge else { return };
@@ -806,7 +865,8 @@ fn choice<'a>(text: &str, options: impl Iterator<Item = &'a str>) -> Option<usiz
     if let Some(k) = options.iter().position(|o| o.trim_end_matches('.').eq_ignore_ascii_case(&t)) {
         return Some(k);
     }
-    let t = ["option ", "answer ", "it is ", "i think ", "i say "].iter().fold(t.as_str(), |t, p| t.trim_start_matches(p));
+    let t =
+        ["option ", "answer ", "it is ", "i think ", "i say "].iter().fold(t.as_str(), |t, p| t.trim_start_matches(p));
     let mut c = t.chars();
     let k = (c.next()? as usize).checked_sub('a' as usize)?;
     (c.next().is_none() && k < options.len()).then_some(k)
@@ -889,7 +949,12 @@ impl Author for Writer<'_, '_> {
                 Ok(r.message.text)
             }
             Err(p) => {
-                s.screen.host.on(Event::ToolEnded { id: format!("draft-{n}"), ok: false, text: p.message.clone(), place: None });
+                s.screen.host.on(Event::ToolEnded {
+                    id: format!("draft-{n}"),
+                    ok: false,
+                    text: p.message.clone(),
+                    place: None,
+                });
                 let e = anyhow::anyhow!("{}", p.message);
                 s.problem = Some(p);
                 Err(e)

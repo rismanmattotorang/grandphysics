@@ -4,7 +4,7 @@ use gp_agent::acp::{OpenScene, Server};
 use gp_ai::{Chat, Kind, Problem};
 use gp_local::{Cancel, ChatRequest, Delta, Message, Reply, Stop, ToolCall};
 use serde_json::{Value, json};
-use std::io::{BufReader, PipeReader, PipeWriter, BufRead, Write};
+use std::io::{BufRead, BufReader, PipeReader, PipeWriter, Write};
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -120,8 +120,20 @@ fn a_conversation_is_answered_kept_loaded_and_deleted() {
     let s = e.open();
     OpenScene::tell(&e.home, Some("plane-wave"));
     let r = e.ask(&s, "What is a wave?");
+    // The look in the library is on screen from the first moment, and ends before the answer starts.
+    let look: Vec<_> =
+        e.updates.iter().filter(|u| u["toolCallId"].as_str().is_some_and(|i| i.starts_with("look-"))).collect();
+    assert_eq!(
+        (&look[0]["status"], &look.last().unwrap()["status"]),
+        (&json!("in_progress"), &json!("completed")),
+        "{look:?}"
+    );
     assert_eq!(r["result"]["stopReason"], "end_turn");
-    assert!(e.said().contains("Question: What is a wave?") && e.said().contains("The learner has this open"), "{}", e.said());
+    assert!(
+        e.said().contains("Question: What is a wave?") && e.said().contains("The learner has this open"),
+        "{}",
+        e.said()
+    );
     assert!(e.updates.iter().any(|u| u["sessionUpdate"] == "available_commands_update"));
     assert!(e.updates.iter().any(|u| u["title"] == "What is a wave?"));
     OpenScene::tell(&e.home, None);
@@ -133,10 +145,19 @@ fn a_conversation_is_answered_kept_loaded_and_deleted() {
     assert_eq!(list["result"]["sessions"][0]["sessionId"], s.as_str());
     assert!(e.call("session/list", json!({"cwd": "/elsewhere"}))["result"]["sessions"].as_array().unwrap().is_empty());
     e.call("session/load", json!({"sessionId": s, "cwd": cwd, "mcpServers": []}));
-    assert!(e.updates.iter().any(|u| u["sessionUpdate"] == "user_message_chunk" && u["content"]["text"] == "What is a wave?"));
+    assert!(
+        e.updates
+            .iter()
+            .any(|u| u["sessionUpdate"] == "user_message_chunk" && u["content"]["text"] == "What is a wave?")
+    );
     assert!(e.said().contains("You said"));
     e.call("session/delete", json!({"sessionId": s}));
-    assert!(e.call("session/load", json!({"sessionId": s, "cwd": cwd}))["error"]["message"].as_str().unwrap().contains("gone"));
+    assert!(
+        e.call("session/load", json!({"sessionId": s, "cwd": cwd}))["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("gone")
+    );
 }
 
 #[test]
@@ -187,7 +208,8 @@ fn choices_in_the_panel_are_the_settings() {
     assert_eq!(saved.cloud.model(gp_ai::Provider::Claude), "claude-opus-5-6");
     assert!(e.call("session/set_config_option", set("model", "x:y"))["error"].is_object());
     // With memory and history off, nothing is written.
-    std::fs::write(e.home.join("ai.json"), r#"{"mode":"cloud","privacy":{"keep_history":false,"remember":false}}"#).unwrap();
+    std::fs::write(e.home.join("ai.json"), r#"{"mode":"cloud","privacy":{"keep_history":false,"remember":false}}"#)
+        .unwrap();
     e.ask(&s, "What is a pendulum?");
     assert!(!e.home.join("chats").exists() && !e.home.join("learner.md").exists());
 }

@@ -90,7 +90,12 @@ impl Room {
         let root = root(name);
         let mut agent = Agent::new(root.clone());
         agent.learner = Some(root.join("learner.md"));
-        Self { agent, talk: Conversation::new("t".into(), root), window: Window::default(), settings: Settings::default() }
+        Self {
+            agent,
+            talk: Conversation::new("t".into(), root),
+            window: Window::default(),
+            settings: Settings::default(),
+        }
     }
     fn ask(&mut self, chat: &Script, text: &str) -> Result<gp_agent::Answer, Problem> {
         self.ask_with(chat, text, None, &|| None)
@@ -157,6 +162,18 @@ fn a_model_that_goes_in_circles_is_stopped() {
 }
 
 #[test]
+fn an_answer_counts_when_the_model_asks_again_for_what_it_has() {
+    let mut r = Room::new("again");
+    let args = json!({"formula": "1+1"});
+    let mut done = call("calculate", args.clone()).unwrap();
+    done.text = format!("The answer is 2. {}", "One and one make two, and this is how we count them. ".repeat(4));
+    let chat = Script::new(true, vec![call("calculate", args), Ok(done)]);
+    let a = r.ask(&chat, "What is the energy of a photon?").unwrap();
+    assert!(a.last.starts_with("The answer is 2.") && !a.text.contains("without reaching"), "{}", a.text);
+    assert!(r.talk.messages.last().unwrap().calls.is_empty());
+}
+
+#[test]
 fn the_step_limit_of_the_settings_holds() {
     let mut r = Room::new("limit");
     r.settings.limits.steps = 2;
@@ -172,9 +189,7 @@ fn a_local_model_steps_in_when_the_cloud_is_away() {
     let cloud = Script::new(false, vec![Err(Problem::new(Kind::Offline, "Claude cannot be reached."))]);
     let local = Script { name: "MiniCPM", ..Script::new(true, vec![say("Gravity.")]) };
     let other = local.clone();
-    let a = r
-        .ask_with(&cloud, "What pulls the apple down?", None, &move || Some(Box::new(other.clone())))
-        .unwrap();
+    let a = r.ask_with(&cloud, "What pulls the apple down?", None, &move || Some(Box::new(other.clone()))).unwrap();
     assert!(a.text.contains("Claude cannot be reached. MiniCPM answers in its place."), "{}", a.text);
     assert_eq!((cloud.asked(0).tools.len() > 10, local.asked(0).tools.len()), (true, 5));
     // Without a stand-in the learner sees the problem, and the conversation stays as it was.

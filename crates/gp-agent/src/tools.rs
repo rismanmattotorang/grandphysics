@@ -43,8 +43,11 @@ fn calculator() -> ToolSpec {
 }
 
 pub fn specs(small: bool) -> Vec<ToolSpec> {
-    let tool =
-        |name: &str, description: &str, parameters| ToolSpec { name: name.into(), description: description.into(), parameters };
+    let tool = |name: &str, description: &str, parameters| ToolSpec {
+        name: name.into(),
+        description: description.into(),
+        parameters,
+    };
     if small {
         return vec![
             calculator(),
@@ -226,7 +229,10 @@ pub fn clip(s: &str, max: usize) -> String {
 
 fn settings(v: &Value) -> String {
     let params = v["params"].as_object().into_iter().flatten().map(|(k, v)| format!("{k} = {}", number(v)));
-    params.chain(v["t"].as_f64().filter(|t| *t > 0.0).map(|t| format!("t = {}", calc::show(t)))).collect::<Vec<_>>().join(", ")
+    params
+        .chain(v["t"].as_f64().filter(|t| *t > 0.0).map(|t| format!("t = {}", calc::show(t))))
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 /// A result in a few lines, because a small model reads slowly and loses its way in JSON.
@@ -236,8 +242,14 @@ fn brief(name: &str, v: &Value) -> String {
     match name {
         "run_scene" => {
             let _ = writeln!(s, "With {}:", settings(v));
-            for r in list("readings") {
-                let _ = writeln!(s, "{} = {} {}", r["label"].as_str().unwrap_or(""), number(&r["value"]), r["unit"].as_str().unwrap_or(""));
+            for (i, r) in list("readings").iter().enumerate() {
+                let unit = r["unit"].as_str().unwrap_or("");
+                let _ = write!(s, "{} = {} {unit}", r["label"].as_str().unwrap_or(""), number(&r["value"]));
+                let end = &v["end"]["readings"][i]["value"];
+                if !end.is_null() && *end != r["value"] {
+                    let _ = write!(s, " at the start, {} {unit} at the end", number(end));
+                }
+                s.push('\n');
             }
             for l in list("laws") {
                 let holds = if l["holds"] == true { "holds" } else { "FAILED" };
@@ -247,21 +259,32 @@ fn brief(name: &str, v: &Value) -> String {
         "sweep" => {
             let points = list("points");
             let step = points.len().div_ceil(7).max(1);
-            let _ = writeln!(s, "{} -> {}", v["x"]["slider"].as_str().unwrap_or(""), v["y"]["reading"].as_str().unwrap_or(""));
+            let _ = writeln!(
+                s,
+                "{} -> {}",
+                v["x"]["slider"].as_str().unwrap_or(""),
+                v["y"]["reading"].as_str().unwrap_or("")
+            );
             for p in points.iter().step_by(step) {
                 let _ = writeln!(s, "{} -> {}", number(&p[0]), number(&p[1]));
             }
         }
         "find_knowledge" => {
             for p in list("passages").iter().take(6) {
-                let _ = writeln!(s, "{}: {}", p["title"].as_str().unwrap_or(""), clip(p["text"].as_str().unwrap_or(""), 350));
+                let _ = writeln!(
+                    s,
+                    "{}: {}",
+                    p["title"].as_str().unwrap_or(""),
+                    clip(p["text"].as_str().unwrap_or(""), 350)
+                );
             }
             if s.is_empty() {
                 s = "Nothing was found.".into();
             }
         }
         "read_declaration" => {
-            let _ = write!(s, "{}\n{}", v["doc"].as_str().unwrap_or(""), clip(v["source"].as_str().unwrap_or(""), 1200));
+            let _ =
+                write!(s, "{}\n{}", v["doc"].as_str().unwrap_or(""), clip(v["source"].as_str().unwrap_or(""), 1200));
         }
         _ => s = v.to_string(),
     }
@@ -277,7 +300,9 @@ pub fn call(tools: &gp_mcp::Tools, name: &str, args: &Value, small: bool) -> Res
     }
     let args = mend(name, args.clone())?;
     let known = || specs(small).into_iter().map(|t| t.name).collect::<Vec<_>>().join(", ");
-    let v = tools.call(name, args.clone()).ok_or_else(|| anyhow!("no tool is called {name:?}. Use one of: {}", known()))??;
+    let v = tools
+        .call(name, args.clone())
+        .ok_or_else(|| anyhow!("no tool is called {name:?}. Use one of: {}", known()))??;
     let title = |id: &str| gp_sim::catalog().into_iter().find(|s| s.id == id).map_or_else(|| id.into(), |s| s.title);
     let id = v["scene"].as_str().unwrap_or("").to_owned();
     let fact = match name {
@@ -329,6 +354,12 @@ mod tests {
         assert!(e.contains("Some that exist"), "{e}");
         let e = call(&t, "fly", &json!({}), true).err().unwrap().to_string();
         assert!(e.contains("calculate, run_scene"), "{e}");
+    }
+
+    #[test]
+    fn a_reading_that_changes_shows_its_end_too() {
+        let done = call(&tools(), "run_scene", &json!({"scene": "blackbody"}), true).unwrap();
+        assert!(done.text.contains("Temperature = 1000 K at the start, 5800 K at the end"), "{}", done.text);
     }
 
     #[test]

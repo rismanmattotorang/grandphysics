@@ -15,6 +15,7 @@ GrandPhysics is an IDE for relearning physics: Zed with a *Stage* that animates 
 | `crates/smiley-core` | The engine that runs local models, copied from Nafs-Aql. Mark each change with `// grandphysics:`. |
 | `crates/gp-local` | Local models: the list (`models.json`), the machine, downloads, prompts, and the engine's thread |
 | `crates/gp-ai` | One interface to local and cloud models, settings (`ai.json`), keys in the keychain, the list of cloud models (`cloud.json`), screen, kernel gate, repair loop |
+| `crates/gp-agent` | The assistant: one harness for local and cloud models, answer checks, memory, the Agent Client Protocol server. `docs/agents.md` explains it, `eval/questions.json` measures it (`gp ai eval`). |
 | `crates/gp-mcp` | The tool server for agents (`gp mcp`), its five roles, and the store of Lean files and scenes |
 | `crates/gp-wasm` | The simulator for the browser |
 | `crates/gp-cli` | The `gp` command, and the data of the Library page (`src/library.rs`) |

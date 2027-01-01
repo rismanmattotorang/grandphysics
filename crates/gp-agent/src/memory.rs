@@ -199,9 +199,7 @@ pub fn tokens(text: &str) -> usize {
 }
 
 fn size(m: &[Message]) -> usize {
-    m.iter()
-        .map(|m| tokens(&m.text) + m.calls.iter().map(|c| tokens(&c.args.to_string()) + 12).sum::<usize>())
-        .sum()
+    m.iter().map(|m| tokens(&m.text) + m.calls.iter().map(|c| tokens(&c.args.to_string()) + 12).sum::<usize>()).sum()
 }
 
 /// Makes a conversation fit: old tool results go first, then old turns shrink to one line each,
@@ -229,7 +227,8 @@ pub fn fit(messages: &mut Vec<Message>, budget: usize) -> bool {
                 Role::User => {
                     let ask = m.text.rsplit("Question: ").next().unwrap_or(&m.text);
                     // A digest of a digest keeps its lines.
-                    let old = m.text.strip_prefix("Earlier in this conversation:\n").and_then(|t| t.split("\n\n").next());
+                    let old =
+                        m.text.strip_prefix("Earlier in this conversation:\n").and_then(|t| t.split("\n\n").next());
                     if let Some(old) = old {
                         let _ = writeln!(digest, "{old}");
                     }
@@ -245,7 +244,8 @@ pub fn fit(messages: &mut Vec<Message>, budget: usize) -> bool {
         let most = budget / 4 * 3;
         if digest.len() > most {
             let from = (digest.len() - most..).find(|i| digest.is_char_boundary(*i)).unwrap_or(0);
-            digest = format!("Earlier in this conversation:\n{}", digest[from..].split_once('\n').map_or("", |(_, r)| r));
+            digest =
+                format!("Earlier in this conversation:\n{}", digest[from..].split_once('\n').map_or("", |(_, r)| r));
         }
         kept[0].text = format!("{}\n\n{}", digest.trim_end(), kept[0].text);
         *messages = kept;

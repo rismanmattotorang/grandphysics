@@ -93,6 +93,8 @@ enum Cmd {
     /// Manage the models, or let one write a scene or a Lean file.
     #[command(subcommand)]
     Ai(AiCmd),
+    /// Serve the assistant to an editor that speaks the Agent Client Protocol (over stdio).
+    Agent,
     /// Serve the simulator, the Lean library and the checks to an AI agent (MCP over stdio).
     Mcp,
     /// Measure the indexer, the renderer and the compute devices.
@@ -605,6 +607,7 @@ fn main() -> Result<()> {
         }
         Cmd::Export { dir } => export(&root, &root.join(dir)),
         Cmd::Repo(cmd) => repo(&root, cmd),
+        Cmd::Agent => Ok(gp_agent::acp::run()?),
         Cmd::Ask { question, with } => agent::ask(&root, &question.join(" "), with),
         Cmd::Ai(cmd) => match cmd {
             AiCmd::Status => models::status(),
