@@ -16,7 +16,7 @@ The assistant answers questions about physics, asks the learner to predict, buil
 | It reads slowly: about 50 tokens a second | The system text and the tools are short and never change, so the engine reads them once. They are read when the panel opens. The question comes last. |
 | It gets lost in JSON | Tool results are a few plain lines |
 | It makes slips in tool calls: a title instead of an id, a label instead of a slider, `Real.pi` instead of `pi` | The program corrects what has only one meaning. For everything else it lists the valid names. |
-| It goes in circles | The same call gets the old result. An answer that ends with such a call counts as the answer. After a few repeats or at the step limit it is told to answer, and then stopped. |
+| It goes in circles | The same call gets the old result. An answer that ends with such a call counts as the answer. After a few repeats or at the step limit it is told to answer, and then its tools are taken away. The engine stops a text when four fifths of its last 256 tokens stood in it before. |
 | It thinks without end | One budget of 512 tokens for the whole question, and at most 256 after a tool |
 | It loses the thread of long work | `/scene` and `/prove` are led by the program: draft, check, show the errors, draft again, up to four times |
 | It tells the learner that a wrong prediction is right | `/quiz` needs no model. The simulator runs both settings and decides. |
