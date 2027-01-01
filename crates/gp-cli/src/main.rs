@@ -33,6 +33,9 @@ enum Cmd {
     Check {
         /// Also check these .gpscene.json files.
         files: Vec<PathBuf>,
+        /// Also look up every cited name in an index that `lean/GPExport.lean` wrote.
+        #[arg(long)]
+        exact: Option<PathBuf>,
     },
     /// Print one frame as JSON.
     Frame {
@@ -173,6 +176,11 @@ fn compare(scanned: &Index, exact: &Index) {
     let (a, b) = (names(scanned), names(exact));
     let both = a.intersection(&b).count();
     println!("scan {} names, elaborated {}, common {both}", a.len(), b.len());
+    let open = |ix: &Index| -> BTreeSet<String> {
+        ix.modules.values().flat_map(|e| &e.decls).filter(|d| d.sorry).map(|d| d.name.clone()).collect()
+    };
+    let (text, term) = (open(scanned), open(exact));
+    println!("sorry in the text of {}, under the proof of {}", text.len(), term.len());
     for (label, list) in [("only in the scan", a.difference(&b)), ("only elaborated", b.difference(&a))] {
         for (m, n) in list.take(40) {
             println!("  {label}: {n} ({m})");
@@ -184,8 +192,14 @@ fn find<'a>(indexes: &'a [Index], name: &str) -> Option<(&'a Index, &'a ModuleEn
     indexes.iter().find_map(|ix| ix.find(name).map(|(_, e, d)| (ix, e, d)))
 }
 
-fn check(root: &Path, files: &[PathBuf]) -> Result<()> {
+fn read_index(file: &Path) -> Result<Index> {
+    let text = std::fs::read(file).with_context(|| format!("reading {}", file.display()))?;
+    serde_json::from_slice(&text).with_context(|| format!("{} is not an index", file.display()))
+}
+
+fn check(root: &Path, files: &[PathBuf], exact: Option<&Path>) -> Result<()> {
     let indexes = indexes(root)?;
+    let exact = exact.map(read_index).transpose()?;
     if indexes.is_empty() {
         println!("No repository is cloned yet, so Lean names are not checked. Run `gp repo update`.");
     }
@@ -210,6 +224,17 @@ fn check(root: &Path, files: &[PathBuf]) -> Result<()> {
                 None => {
                     problems += 1;
                     println!("  FAIL {} does not exist", l.name);
+                }
+            }
+        }
+        // The compiler's word: the name is in the built library and nothing under it is `sorry`.
+        for (l, ix) in spec.lean.iter().zip(exact.iter().cycle()) {
+            match ix.find(&l.name) {
+                Some((_, _, d)) if !d.sorry => {}
+                found => {
+                    problems += 1;
+                    let why = if found.is_some() { "rests on sorry" } else { "is not in the compiled library" };
+                    println!("  FAIL {} {why}", l.name);
                 }
             }
         }
@@ -379,7 +404,7 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
-        Cmd::Check { files } => check(&root, &files),
+        Cmd::Check { files, exact } => check(&root, &files, exact.as_deref()),
         Cmd::Frame { scene, t, set } => {
             ensure!(t.is_finite(), "t must be a finite number");
             let (_, s) = open_scene(&scene, &set.into_iter().collect())?;
@@ -411,7 +436,7 @@ fn main() -> Result<()> {
             std::fs::write(&out, serde_json::to_string(&ix)?)?;
             println!("{} declarations, {reused} files unchanged", ix.stats().declarations);
             if let Some(file) = against {
-                let exact: Index = serde_json::from_slice(&std::fs::read(&file)?)?;
+                let exact: Index = read_index(&file)?;
                 compare(&ix, &exact);
             }
             Ok(())
