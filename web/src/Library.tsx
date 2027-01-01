@@ -26,7 +26,24 @@ interface Decl extends Omit<Binding, "path" | "source"> {
   section?: number;
   /** Declarations that the statement mentions. */
   uses?: string[];
+  /** The first of the declarations that use it, and how many there are. */
+  used_by?: string[];
+  users?: number;
+  topics?: string[];
 }
+
+/** A physics concept, with everything that names it. */
+interface Topic {
+  id: string;
+  title: string;
+  also: string;
+  address: string;
+  wider: string[];
+  names: string[];
+  scenes: string[];
+}
+
+const TOPIC = "topic:";
 
 interface File {
   path: string;
@@ -87,11 +104,27 @@ const rows = (area: Area): Row[] => area.modules.flatMap((m) => m.names.map((nam
 const count = (area: Area) => area.modules.reduce((n, m) => n + m.names.length, 0);
 const english = (n: number) => n.toLocaleString("en");
 
+function Names({ names }: { names: string[] }) {
+  return names.map((name) => (
+    <a key={name} href={`#library/${encodeURIComponent(name)}`}>
+      <code>{name}</code>
+    </a>
+  ));
+}
+
+function Topics({ ids, topics }: { ids: string[]; topics: Topic[] }) {
+  return ids.flatMap((id) => {
+    const t = topics.find((t) => t.id === id);
+    return t ? [<a key={id} href={`#library/${TOPIC}${id}`}>{t.title}</a>] : [];
+  });
+}
+
 function Statement({ row, bindings, scenes }: { row: Row; bindings: Bindings; scenes: Spec[] }) {
   const { data, failed } = useFile<Full>(`./data/library/${row.area.id}.json`);
   const file = data?.[row.module];
   const d = file?.decls[row.at];
   const library = bindings.libraries.find((l) => l.repo === row.area.repo);
+  const topics = useFile<Topic[]>("./data/topics.json").data;
   if (failed) return <p className="error">This part of the library could not be read. Close the line and open it again.</p>;
   if (!d || !file) return <p className="muted">Reading the statement.</p>;
   const section = d.section === undefined ? "" : file.notes[d.section];
@@ -112,12 +145,18 @@ function Statement({ row, bindings, scenes }: { row: Row; bindings: Bindings; sc
       )}
       {d.uses && (
         <p className="small uses">
-          The statement uses{" "}
-          {d.uses.map((name) => (
-            <a key={name} href={`#library/${encodeURIComponent(name)}`}>
-              <code>{name}</code>
-            </a>
-          ))}
+          The statement uses <Names names={d.uses} />
+        </p>
+      )}
+      {d.used_by && (
+        <p className="small uses">
+          Used by <Names names={d.used_by} />
+          {(d.users ?? 0) > d.used_by.length && ` and ${english((d.users ?? 0) - d.used_by.length)} more`}
+        </p>
+      )}
+      {d.topics && topics && (
+        <p className="small uses">
+          Topics <Topics ids={d.topics} topics={topics} />
         </p>
       )}
       <h4>Source</h4>
@@ -160,9 +199,11 @@ function Line({ row, bindings, scenes, start }: { row: Row; bindings: Bindings; 
 /** Everything in the libraries, whether a scene draws it or not. `place` is an area or the name of a declaration. */
 export default function Library({ bindings, catalog, place, logo }: { bindings: Bindings; catalog: Spec[]; place: string; logo: string }) {
   const { data: areas, failed } = useFile<Area[]>("./data/library.json");
+  const topics = useFile<Topic[]>("./data/topics.json").data;
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<"all" | "theorem" | "definition">("all");
   const [limit, setLimit] = useState(PAGE);
+  const [allTopics, setAllTopics] = useState(false);
   useEffect(() => setLimit(PAGE), [query, kind, place]);
   useEffect(() => setQuery(""), [place]);
 
@@ -173,11 +214,17 @@ export default function Library({ bindings, catalog, place, logo }: { bindings: 
   }, [catalog]);
   const all = useMemo(() => areas?.flatMap(rows) ?? [], [areas]);
   const area = areas?.find((a) => a.id === place);
-  const named = useMemo(() => (area || !place ? [] : all.filter((r) => r.name === place)), [all, area, place]);
+  const topic = topics?.find((t) => place === TOPIC + t.id);
+  const named = useMemo(() => {
+    if (area || !place) return [];
+    const wanted = new Set(topic?.names ?? [place]);
+    return all.filter((r) => wanted.has(r.name));
+  }, [all, area, place, topic]);
+  const found = area ?? topic;
 
   const shown = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const base = area ? rows(area) : named.length && !words.length ? named : all;
+    const base = area ? rows(area) : named.length && (topic || !words.length) ? named : all;
     const hits = base.filter((r) => {
       if (kind !== "all" && r.theorem !== (kind === "theorem")) return false;
       const text = `${r.name} ${r.module}`.toLowerCase();
@@ -185,7 +232,7 @@ export default function Library({ bindings, catalog, place, logo }: { bindings: 
     });
     // Short names are the central ones: `Hamiltonian` before `Hamiltonian.foo_bar_baz`.
     return words.length ? hits.sort((a, b) => a.name.length - b.name.length) : hits;
-  }, [all, area, kind, named, query]);
+  }, [all, area, kind, named, query, topic]);
 
   // One repository can hold several libraries, as PhysLib does.
   const parts = [...new Set(all.map((r) => r.module.split(".")[0] ?? ""))].filter((p) => /^[A-Z]/.test(p));
@@ -202,7 +249,7 @@ export default function Library({ bindings, catalog, place, logo }: { bindings: 
           Most of them are steps of proofs, with nothing to draw. {english(scenes.size)} have a scene.
         </p>
         <div className="find">
-          <input type="search" id="search" placeholder={area ? `Search in ${area.title}` : "Search every declaration"} aria-label="Search declarations" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" id="search" placeholder={found ? `Search in ${found.title}` : "Search every declaration"} aria-label="Search declarations" value={query} onChange={(e) => setQuery(e.target.value)} />
           <select aria-label="Kind" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
             <option value="all">Everything</option>
             <option value="theorem">Theorems</option>
@@ -216,10 +263,10 @@ export default function Library({ bindings, catalog, place, logo }: { bindings: 
         </p>
       )}
       {!areas && !failed && <p className="muted">Reading the list of declarations.</p>}
-      {areas && !area && !query && !named.length && (
+      {areas && !found && !query && !named.length && (
         <section aria-labelledby="areas">
           <h2 id="areas">Areas</h2>
-          {place && <p className="muted">No area or declaration is called {place}.</p>}
+          {place && !place.startsWith(TOPIC) && <p className="muted">No area or declaration is called {place}.</p>}
           <ul className="areas">
             {areas.map((a) => {
               const n = areaScenes(a).size;
@@ -233,11 +280,38 @@ export default function Library({ bindings, catalog, place, logo }: { bindings: 
               );
             })}
           </ul>
+          {topics && (
+            <>
+              <h2 id="topics">Topics</h2>
+              <p className="muted small">
+                Concepts of physics that the library names. The list and its order come from the <a href="https://physh.org">Physics Subject Headings</a> of the American Physical Society.
+              </p>
+              <ul className="areas topics" aria-labelledby="topics">
+                {[...topics]
+                  .sort((a, b) => b.names.length - a.names.length)
+                  .slice(0, allTopics ? undefined : 24)
+                  .map((t) => (
+                    <li key={t.id}>
+                      <a href={`#library/${TOPIC}${t.id}`}>{t.title}</a>
+                      <small>
+                        {english(t.names.length)} {t.names.length === 1 ? "declaration" : "declarations"}
+                        {t.scenes.length > 0 && `, ${t.scenes.length} ${t.scenes.length === 1 ? "scene" : "scenes"}`}
+                      </small>
+                    </li>
+                  ))}
+              </ul>
+              {!allTopics && (
+                <button type="button" className="plain more" onClick={() => setAllTopics(true)}>
+                  Show all {topics.length} topics
+                </button>
+              )}
+            </>
+          )}
         </section>
       )}
-      {areas && (area || query || named.length > 0) && (
+      {areas && (found || query || named.length > 0) && (
         <section aria-labelledby="found">
-          <h2 id="found">{area?.title ?? (query ? "Found" : place)}</h2>
+          <h2 id="found">{found?.title ?? (query ? "Found" : place)}</h2>
           <p className="muted small" role="status">
             {english(shown.length)} {shown.length === 1 ? "declaration" : "declarations"}
             {(area || place) && (
@@ -246,11 +320,31 @@ export default function Library({ bindings, catalog, place, logo }: { bindings: 
               </>
             )}
           </p>
+          {topic && topics && (
+            <p className="small uses">
+              {topic.also && `Also called ${topic.also}. `}
+              {topic.wider.length > 0 && (
+                <>
+                  Part of <Topics ids={topic.wider} topics={topics} />{" "}
+                </>
+              )}
+              {catalog
+                .filter((s) => topic.scenes.includes(s.id))
+                .map((s) => (
+                  <a key={s.id} href={`#${s.id}`}>
+                    See it move: {s.title}
+                  </a>
+                ))}
+              <a href={topic.address} target="_blank" rel="noreferrer">
+                The concept at PhySH
+              </a>
+            </p>
+          )}
           <div>
             {shown.slice(0, limit).map((r, i) => (
               <div key={`${r.module}:${r.at}`}>
                 {!query && shown[i - 1]?.module !== r.module && <h3>{r.module}</h3>}
-                <Line row={r} bindings={bindings} scenes={scenes.get(r.name) ?? []} start={named.length > 0 && !query} />
+                <Line row={r} bindings={bindings} scenes={scenes.get(r.name) ?? []} start={named.length > 0 && !topic && !query} />
               </div>
             ))}
           </div>

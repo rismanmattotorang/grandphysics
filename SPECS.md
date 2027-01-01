@@ -31,6 +31,7 @@ An entry may use only what its row lists.
 | `gp-sim` | `gp-scene` | do I/O, read a clock, use unseeded randomness |
 | `gp-lean` | nothing in this repository | need a Lean toolchain |
 | `gp-repos` | nothing in this repository | change a checkout that has local edits |
+| `gp-know` | `gp-scene`, `gp-sim`, `gp-lean`, `gp-repos` | run a model, use the network, or hold a link without its source |
 | `gp-compute` | nothing in this repository | claim a device that it could not calibrate |
 | `gp-ai` | `gp-scene`, `gp-lean`, `gp-sim` | return a draft that failed its check |
 | `smiley-core` | nothing in this repository | open a network connection |
@@ -122,7 +123,7 @@ Schema `grandphysics.index/1`:
 - `line` and `end` are the first and the last line of the declaration, with its proof. `end` is absent in the exporter's index.
 - `sorry` and `private` appear only when true.
 - A refresh must reuse an entry when its hash is equal, and the result must equal a fresh index. (P8)
-- `lean/GPExport.lean` writes the same schema from compiled modules, with elaborated types and a `uses` list. `gp index --against` compares the two.
+- `lean/GPExport.lean` writes the same schema from compiled modules, with elaborated types and a `uses` list, which `gp know check --exact` compares with the links that are read from text. `gp index --against` compares the two.
 - In the scan, `sorry` means that the text of the declaration contains it. In the exporter's index it must also be true when a proof rests on another declaration of the project that is not proved.
 - `gp check --exact <file>` must fail when a cited name is missing from the exporter's index, or rests on `sorry` there. `.github/workflows/index.yml` runs it on all of PhysLib and keeps the index as an artifact.
 - `gp coverage` must place every declaration of every library in one area, named after its folder, and count for each area the declarations and the ones a scene cites. `gp export` writes `library.json` with the areas and `library/<area>.json` with their declarations.
@@ -184,6 +185,8 @@ The model proposes, and the simulator and the kernel decide. No tool returns a n
 | `run_scene` | Readings at a time, and every law with its error and tolerance | Simulator |
 | `sweep` | One reading against one slider, at up to 101 settings | Simulator |
 | `judge_challenge` | The right option of a question, after the learner has answered | Simulator |
+| `find_knowledge` | Passages that answer a question in plain words, each with an id, a source and a reason | Library |
+| `related` | The links of a passage, each with the line that shows it | Library |
 | `search_declarations`, `read_declaration` | Names, statements and source from the cloned libraries | Library |
 | `scene_format` | The rules for scene files, with an example | |
 | `check_scene` | Runs a scene at its defaults and at both ends of every slider | Simulator and library |
@@ -280,6 +283,20 @@ Local AI is the default. Cloud AI is an option that needs the user's own key. Th
 
 `gp ask`, and `gp ai models`, `download`, `verify` and `remove`.
 
-## 17. Roadmap
+## 17. Knowledge
+
+`gp-know` builds a graph from the cloned libraries, the scenes and the Physics Subject Headings, and finds passages in it. [docs/knowledge.md](docs/knowledge.md) has the design, the measurements and the limits.
+
+- **Sources.** Every link must be found by rule, and name the file and line, the scene or the address that shows it. `gp know check` must find each one again.
+- **Ontology.** Things are `declaration`, `doc`, `scene` or `concept`. Links are `uses`, `draws`, `checks`, `part_of`, `about`, `broader` or `related`. Each link may join only the kinds that `Relation::joins` lists.
+- **Ids.** `decl:<name>`, `doc:<module>#<heading>`, `scene:<id>` and `concept:<label>` must stay the same as long as the thing keeps its name, so that an answer can cite them.
+- **Interface.** `Knowledge::search` takes a question, the open scene, a count and a number of characters. The characters of all passages together must never exceed that number.
+- **Reasons.** Each passage must say in one line why it was found.
+- **Next steps.** `Knowledge::next` must follow links only, and name the link that leads to each thing.
+- **Open proofs.** A passage about a declaration whose proof contains `sorry` must say so first.
+- **Local.** Search must work without a model, a network or a graphics card, and answer in less than 20 ms at the 32,684 declarations of the pinned libraries.
+- **Quality.** On `crates/gp-know/eval/questions.json` a right source must be among the first five for at least 65 % of the questions. CI runs this. Questions may be added. A question may not be removed or reworded because it fails.
+
+## 18. Roadmap
 
 [ROADMAP.md](ROADMAP.md) lists the phases, their state and the test that ends each one.

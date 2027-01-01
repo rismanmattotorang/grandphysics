@@ -24,6 +24,8 @@ Press `L`, or choose *Library*. Every declaration of the cloned libraries is the
 - the **explanation**: the author's comment, or what the author wrote about the section and the file if the declaration has no comment of its own, and links to the declarations that the statement uses,
 - the **source** with the proof, its place on GitHub, and the scenes that cite it.
 
+Below a declaration stand the ones it uses, the ones that use it, and its topics. A topic such as *Angular momentum* collects every declaration and scene that names it. The topics come from the Physics Subject Headings of the American Physical Society.
+
 The address of a declaration is `#library/` and its name, so you can send it to someone.
 
 ## Share

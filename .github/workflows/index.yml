@@ -8,6 +8,7 @@ on:
       - lean/GPExport.lean
       - grandphysics.repos.json
       - crates/gp-lean/**
+      - crates/gp-know/src/**
       - crates/gp-sim/src/scenes/**
       - .github/workflows/index.yml
   pull_request:
@@ -46,6 +47,10 @@ jobs:
         run: target/release/gp index physlib -o scan.json --against physlib-index.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Every cited theorem is compiled and rests on no sorry
         run: target/release/gp check --exact physlib-index.json
+      - name: Compare the links read from text with the compiled ones
+        run: |
+          target/release/gp know check --exact physlib-index.json | tee know.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Links read from text::$(grep '^uses:' know.txt)"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: physlib-index, path: physlib-index.json, if-no-files-found: ignore }
