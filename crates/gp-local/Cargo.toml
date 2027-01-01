@@ -1,0 +1,22 @@
+[package]
+name = "gp-local"
+description = "Language models on this machine: what fits, how to get it, and a thread that runs it with Smiley Core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+smiley-core = { path = "../smiley-core" }
+dirs = "6"
+sysinfo = { version = "0.37", default-features = false, features = ["system", "disk"] }
+ureq = { version = "3", features = ["platform-verifier"] }
