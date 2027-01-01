@@ -138,7 +138,12 @@ fn stands_alone(side: &str) -> bool {
 
 /// Equations of plain numbers that are wrong, each with the right value.
 pub fn arithmetic(answer: &str) -> Vec<String> {
-    let mut wrong = vec![];
+    equations(answer).0
+}
+
+/// What is wrong among the equations of plain numbers, and what is right: the formula and its value.
+pub fn equations(answer: &str) -> (Vec<String>, Vec<(String, f64)>) {
+    let (mut wrong, mut right_ones) = (vec![], vec![]);
     for line in answer.lines() {
         let sides = sides(line);
         for pair in sides.windows(2) {
@@ -153,14 +158,16 @@ pub fn arithmetic(answer: &str) -> Vec<String> {
                 let d = (value / said).abs().log10();
                 d.abs() > 0.5 && (d - d.round()).abs() < 0.006
             };
-            if (value - said).abs() > slack && !scaled {
-                let text = left.trim().rsplit([':', ',', ';']).next().unwrap_or(left).trim().to_owned();
+            let text = left.trim().rsplit([':', ',', ';']).next().unwrap_or(left).trim().to_owned();
+            if (value - said).abs() <= slack {
+                right_ones.push((text, value));
+            } else if !scaled {
                 wrong.push(format!("{text} is {}, not {}", calc::show(value), calc::show(said)));
             }
         }
     }
     wrong.dedup();
-    wrong
+    (wrong, right_ones)
 }
 
 fn close(a: f64, b: f64, relative: f64) -> bool {

@@ -551,6 +551,11 @@ impl Agent {
                     talk.messages.push(Message::user(order));
                     continue;
                 }
+                if self.parts.checks && problems.is_empty() && out.facts.is_empty() {
+                    // The program has just worked out these equations itself, so they are as good as a tool's.
+                    let sums = check::equations(&text).1.into_iter().rev().take(3);
+                    out.facts.extend(sums.map(|(formula, value)| Fact::Computed { formula, value }));
+                }
                 if small
                     && self.parts.checks
                     && self.parts.tools
@@ -562,7 +567,7 @@ impl Agent {
                     screen
                         .say("*No tool has worked out this number, so do not rely on it yet. I calculate it now.*\n\n");
                     talk.messages
-                        .push(Message::user("Work out the number with `calculate`, then write the answer again."));
+                        .push(Message::user("Check the number with `calculate`, using the formula of your answer. Then write the answer again."));
                     continue;
                 }
                 if !problems.is_empty() {

@@ -82,8 +82,12 @@ impl Question {
         match self.kind {
             Topic::Library => self.names.iter().any(|n| end.contains(n.as_str())),
             Topic::Choice => {
-                let c = end.trim_start_matches(|c: char| !c.is_alphanumeric()).chars().next();
-                c.map(|c| c.to_ascii_uppercase()) == self.choice && end.trim().len() < 90
+                let first = |s: &str| s.trim_start_matches(|c: char| !c.is_alphanumeric()).chars().next();
+                // "The answer is (C) ..." leaves no doubt either.
+                let said =
+                    ["answer is (", "answer is **("].iter().find_map(|m| low.rfind(m).map(|i| &low[i + m.len()..]));
+                let c = if line.trim().is_empty() && said.is_some() { said.and_then(first) } else { first(end) };
+                c.map(|c| c.to_ascii_uppercase()) == self.choice && (said.is_some() || end.trim().len() < 90)
             }
             Topic::Number | Topic::Simulation => {
                 let (Some(want), Some(t)) = (self.number(), self.tolerance) else { return false };
@@ -183,6 +187,8 @@ mod tests {
             ("n14", "Answer: 1.51 eV", false),
             ("c1", "Answer: (C) both land together", true),
             ("c1", "Answer: A", false),
+            ("c1", "The answer is (C) together.\n\nGravity gives both the same acceleration.", true),
+            ("c1", "The answer is (A) the heavy one.\n\nIt is heavier.", false),
             ("c1", "**Answer:** **C**", true),
             ("l2", "Answer: `PlasmaSpecies.debyeLength_chargeConjugate`", true),
             ("l2", "`PlasmaSpecies.debyeLength_chargeConjugate` fits.\nAnswer: Debye", false),

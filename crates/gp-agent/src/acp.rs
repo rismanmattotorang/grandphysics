@@ -230,7 +230,8 @@ impl<W: Write + Send + 'static> Server<W> {
                 let r = self.handle(&method, &params);
                 // A loaded conversation is known by the question, a new one by the answer.
                 let named = |v: &Value| v["sessionId"].as_str().map(str::to_owned);
-                let after = r.as_ref().ok().and_then(|v| if method == "session/load" { named(&params) } else { named(v) });
+                let after =
+                    r.as_ref().ok().and_then(|v| if method == "session/load" { named(&params) } else { named(v) });
                 self.reply(&id, r);
                 if let Some(session) = after {
                     self.opened(&session);

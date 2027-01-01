@@ -149,6 +149,14 @@ fn a_wrong_number_is_corrected_in_front_of_the_learner() {
 }
 
 #[test]
+fn a_formula_in_the_answer_that_holds_needs_no_second_round() {
+    let mut r = Room::new("shown");
+    let chat = Script::new(true, vec![say("The pressure is\n\nP = 2 * 8.314 * 300 / 0.05 = 99768 Pa.")]);
+    let a = r.ask(&chat, "Two moles fill 0.05 m³ at 300 K. What is the pressure?").unwrap();
+    assert!(a.text.contains("**Calculated:** `2 * 8.314 * 300 / 0.05` = 99768"), "{}", a.text);
+}
+
+#[test]
 fn a_model_that_goes_in_circles_is_stopped() {
     let mut r = Room::new("circle");
     let same = || call("calculate", json!({"formula": "1+1"}));

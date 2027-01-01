@@ -111,7 +111,8 @@ impl LocalEngine {
 
     /// Answers a conversation. `on` sees each piece as it is written.
     pub fn chat(&self, req: &ChatRequest, cancel: &Cancel, mut on: impl FnMut(Delta)) -> Result<Reply> {
-        let think = req.thinking != Thinking::Quick;
+        // With nothing left to think with, a model that can skip it does not begin.
+        let think = req.thinking != Thinking::Quick && req.reasoning_limit != Some(0);
         let starts_thinking = self.layout.opens_thinking(think);
         let prompt = self.model.tk.encode(&self.layout.render(&req.messages, &req.tools, think));
         let room = self.context.saturating_sub(prompt.len());
@@ -283,9 +284,14 @@ fn slot(job: &Job, stop: &[u32], max_tokens: usize) -> SlotCfg {
 fn finish(a: Active, how: Result<Stop, String>) {
     let out = a.job.out.clone();
     let done = how.map(|stop| {
-        let message = a.splitter.finish(&a.job.tools, |p, t| {
+        let mut message = a.splitter.finish(&a.job.tools, |p, t| {
             let _ = out.send(Event::Delta(delta(p, t)));
         });
+        // The conversation must not keep our own words, or a small model repeats them in its next answer.
+        let ours = TIME_IS_UP.trim().trim_end_matches("</think>").trim();
+        if let Some(own) = message.reasoning.strip_suffix(ours) {
+            message.reasoning = own.trim_end().to_owned();
+        }
         let stop = if stop == Stop::Done && !message.calls.is_empty() { Stop::Tools } else { stop };
         let usage = Usage { output: (a.reasoning + a.answer) as u64, ..a.usage };
         Reply { message, stop, usage }
