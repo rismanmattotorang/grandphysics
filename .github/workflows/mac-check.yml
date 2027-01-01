@@ -30,11 +30,14 @@ jobs:
       - name: The window opens
         run: |
           ditto -x -k got/dist/*.zip app
-          app/GrandPhysics.app/Contents/MacOS/grandphysics examples/spring-pendulum.gpscene.json > app.log 2>&1 &
+          mkdir -p data/config; echo '{"session":{"trust_all_worktrees":true}}' > data/config/settings.json
+          app/GrandPhysics.app/Contents/MacOS/grandphysics --user-data-dir "$PWD/data" examples/spring-pendulum.gpscene.json > app.log 2>&1 &
           app=$!
-          sleep 40
+          sleep 25
+          osascript -e 'tell application "System Events"' -e 'set frontmost of (first process whose unix id is '$app') to true' -e 'delay 1' -e 'keystroke "p" using {command down, shift down}' -e 'delay 2' -e 'keystroke "stage: open to the side"' -e 'delay 2' -e 'key code 36' -e 'end tell' || true
+          sleep 8
           alive=0; kill -0 $app && alive=1
           screencapture -x window.png || true
           head -c 6000 app.log
-          sips -Z 1000 -s format jpeg -s formatOptions 45 window.png --out window.jpg > /dev/null && { echo "PICTURE"; base64 -i window.jpg | fold -w 1000; echo "END"; }
+          sips -Z 1400 -s format jpeg -s formatOptions 45 window.png --out window.jpg > /dev/null && { echo "PICTURE"; base64 -i window.jpg | fold -w 1000; echo "END"; }
           [ $alive = 1 ]
