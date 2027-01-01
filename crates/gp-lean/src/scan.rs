@@ -6,12 +6,14 @@ struct Masked {
     code: Vec<u8>,
     /// `(start, end)` byte ranges of `/-- … -/` comments.
     docs: Vec<(usize, usize)>,
+    /// The same for `/-! … -/`, which explain a whole file or section.
+    notes: Vec<(usize, usize)>,
 }
 
 fn mask(src: &str) -> Masked {
     let b = src.as_bytes();
     let mut code = b.to_vec();
-    let mut docs = Vec::new();
+    let (mut docs, mut notes) = (Vec::new(), Vec::new());
     let blank = |code: &mut [u8], from: usize, to: usize| {
         for c in &mut code[from..to] {
             if *c != b'\n' {
@@ -44,6 +46,8 @@ fn mask(src: &str) -> Masked {
             blank(&mut code, start, i);
             if is_doc {
                 docs.push((start, i));
+            } else if b[start..].starts_with(b"/-!") && i >= start + 5 {
+                notes.push((start, i));
             }
         } else if b[i] == b'"' {
             let start = i + 1;
@@ -63,7 +67,7 @@ fn mask(src: &str) -> Masked {
             i += 1;
         }
     }
-    Masked { code, docs }
+    Masked { code, docs, notes }
 }
 
 /// Distinguishes `'a'` from the prime in an identifier such as `x'`.
@@ -165,6 +169,20 @@ pub fn code_only(src: &str) -> String {
     String::from_utf8_lossy(&mask(src).code).into_owned()
 }
 
+/// Text that explains a file or a section of it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Note {
+    /// One-based line after the comment. It speaks for what follows.
+    pub line: u32,
+    pub text: String,
+}
+
+/// The `/-! … -/` comments of a file, in order.
+pub fn notes(src: &str) -> Vec<Note> {
+    let line = |at: usize| src.as_bytes()[..at].iter().filter(|c| **c == b'\n').count() as u32 + 1;
+    mask(src).notes.iter().map(|&(s, e)| Note { line: line(e), text: clean_doc(&src[s + 3..e - 2]) }).collect()
+}
+
 /// Extracts every named top-level declaration in one file, in source order.
 pub fn extract(src: &str) -> Vec<Decl> {
     let masked = mask(src);
@@ -257,6 +275,7 @@ pub fn extract(src: &str) -> Vec<Decl> {
             signature: sig,
             doc,
             line: line_starts.partition_point(|&s| s <= head.keyword_at) as u32,
+            end: line_starts.partition_point(|&s| s < head.name_end + text.trim_end().len()) as u32,
             sorry: has_word(body, "sorry"),
             private: head.private,
         });
@@ -446,6 +465,8 @@ private def tail := 1
         assert_eq!(decls[0].doc.as_deref(), Some("The angular frequency. /- nested -/"));
         assert_eq!(decls[0].signature, "(S : Osc) : ℝ");
         assert_eq!(decls[0].line, 6);
+        // The proof is part of it, and the blank line and the next declaration are not.
+        assert_eq!(decls.iter().map(|d| d.end - d.line).collect::<Vec<_>>(), [0, 3, 1, 0, 0, 2, 2, 0]);
         assert_eq!(decls[1].signature, "{n : ℕ := 3} (h : 0 < 1) : S.ω^2 = S.k / S.m");
         assert_eq!(decls[1].doc, None);
         assert!(decls[4].sorry && !decls[1].sorry);
@@ -455,9 +476,17 @@ private def tail := 1
     }
 
     #[test]
+    fn notes_speak_for_the_lines_after_them() {
+        let src = "/-!\n# Title\n\nAbout.\n-/\n/-- doc -/\ndef a := 1\n/-! ## B -/\ndef b := \"/-! no -/\"\n/-!";
+        let found: Vec<_> = notes(src).into_iter().map(|n| (n.line, n.text)).collect();
+        assert_eq!(found, [(5, "# Title\n\nAbout.".to_string()), (8, "## B".to_string())]);
+    }
+
+    #[test]
     fn never_panics_on_truncated_input() {
         for (i, _) in SRC.char_indices() {
             extract(&SRC[..i]);
+            notes(&SRC[..i]);
         }
     }
 }

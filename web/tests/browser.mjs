@@ -48,12 +48,25 @@ try {
   await page.keyboard.press("k");
   await page.locator("button.on").waitFor();
   await page.keyboard.press("]");
-  await page.locator("h1", { hasText: "racket" }).waitFor();
+  await page.locator("h1", { hasText: "Changing orbit" }).waitFor();
   await page.keyboard.press("?");
   await page.locator("dialog[open]").waitFor();
   await page.keyboard.press("Escape");
   await page.keyboard.press("g");
   await page.locator(".gallery").waitFor();
+
+  // A link that is followed just as the address is about to take up the sliders still wins.
+  for (let wait = 285; wait < 302; wait++) {
+    await page.goto(`${url}#orbit`);
+    await page.locator('nav a[aria-current][href="#orbit"]').waitFor();
+    await page.locator(".slider input").nth(2).press("ArrowRight");
+    await page.evaluate((ms) => new Promise((done) => setTimeout(() => {
+      location.hash = "piston";
+      for (const end = performance.now() + 20; performance.now() < end; );
+      done();
+    }, ms)), wait);
+    await page.locator('nav a[aria-current][href="#piston"]').waitFor({ timeout: 5000 });
+  }
 
   // Links carry the sliders, and a sweep runs to the end.
   await page.goto(`${url}#orbit?e=0.3`);
@@ -63,10 +76,54 @@ try {
   await page.getByText(/Every law held in all 31 runs/).waitFor();
   console.log(await hash());
 
+  // Every declaration can be read, also those without a scene, and leads to its scene if it has one.
+  await page.goto(url);
+  await page.locator(".card").first().waitFor();
+  await page.keyboard.press("l");
+  await page.locator(".areas li").first().waitFor();
+  const listed = await page.$$eval(".areas small", (a) => a.reduce((n, s) => n + parseInt(s.textContent.replaceAll(",", "")), 0));
+  const { libraries } = await (await fetch(`${url}data/bindings.json`)).json();
+  assert.equal(listed, libraries.reduce((n, l) => n + l.stats.declarations, 0), "the areas hold every declaration");
+  await page.keyboard.press("/");
+  await page.keyboard.type("hydrogenatom energylevel_eq");
+  await page.locator(".lean summary").first().click();
+  await page.locator(".lean pre", { hasText: "rydbergEnergy" }).first().waitFor();
+  await page.locator(".lean a", { hasText: "See it move" }).first().click();
+  await page.locator("h1", { hasText: "Hydrogen" }).waitFor();
+  await page.goto(`${url}#library/${encodeURIComponent("Sᵥₙ_le_log_d")}`);
+  await page.locator(".lean pre", { hasText: "Real.log" }).first().waitFor();
+  await page.locator(".lean h4", { hasText: "Explanation" }).waitFor();
+  await page.locator(".source pre", { hasText: ":=" }).first().waitFor({ state: "attached" });
+  // Every declaration of every area has a statement, its source, and the section or file it stands in.
+  const list = await (await fetch(`${url}data/library.json`)).json();
+  let bare = 0;
+  for (const a of list) {
+    const full = await (await fetch(`${url}data/library/${a.id}.json`)).json();
+    for (const m of a.modules) {
+      const f = full[m.module];
+      const lines = f.source.split("\n");
+      assert.equal(f.decls.length, m.names.length, m.module);
+      f.decls.forEach((d, i) => {
+        assert.equal(d.name, m.names[i]);
+        const source = lines.slice(d.line - 1, d.end).join("\n");
+        assert(source.includes(d.name.split(".").at(-1)) && source.includes(d.kind), `${d.name} has the wrong source`);
+        bare += !(d.doc || f.notes[d.section] || f.about || d.uses);
+      });
+    }
+  }
+  console.log(`${bare} declarations have no note of any kind in the source.`);
+  const areas = await page.goto(`${url}#library`).then(() => page.locator(".areas a").first().waitFor()).then(() => page.$$eval(".areas a", (a) => a.map((l) => l.getAttribute("href"))));
+  for (const area of areas) {
+    await page.goto(url + area);
+    await page.locator(".lean summary").first().click();
+    await page.locator(".lean pre").first().waitFor();
+  }
+  console.log(`${listed} declarations in ${areas.length} areas can be read.`);
+
   // A phone in the dark, without sideways scrolling.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "dark" });
-  for (const id of ["", ...ids]) {
+  for (const id of ["", "#library", areas[0], ...ids]) {
     await page.goto(url + id);
     await page.waitForTimeout(60);
     assert((await overflow()) <= 0, `${id || "the gallery"} scrolls sideways`);
@@ -75,5 +132,6 @@ try {
   console.log(`${ids.length} scenes pass.`);
 } finally {
   await browser.close();
-  process.kill(-server.pid);
+  // A server that stopped by itself must not hide the error above.
+  if (server.exitCode === null) process.kill(-server.pid);
 }

@@ -29,7 +29,8 @@ function Card({ core, spec, theme }: { core: Core; spec: Spec; theme: Theme }) {
     if (!active) return;
     let last = performance.now();
     let id = requestAnimationFrame(function tick(now) {
-      const dt = Math.min(0.1, (now - last) / 1000);
+      // The time of a frame can lie before the time at which it was requested.
+      const dt = Math.min(0.1, Math.max(0, now - last) / 1000);
       last = now;
       setT((t) => (t + dt) % spec.duration);
       id = requestAnimationFrame(tick);
@@ -57,7 +58,7 @@ export function matches(spec: Spec, query: string): boolean {
   return query.toLowerCase().split(/\s+/).every((w) => text.includes(w));
 }
 
-export function Gallery({ core, catalog, theme, logo }: { core: Core; catalog: Spec[]; theme: Theme; logo: string }) {
+export function Gallery({ core, catalog, theme, logo, declarations }: { core: Core; catalog: Spec[]; theme: Theme; logo: string; declarations: number }) {
   const [query, setQuery] = useState("");
   const shown = catalog.filter((s) => matches(s, query));
   const domains = Object.keys(DOMAINS).filter((d) => shown.some((s) => s.domain === d));
@@ -68,7 +69,8 @@ export function Gallery({ core, catalog, theme, logo }: { core: Core; catalog: S
         <img src={logo} alt="GrandPhysics" className="logo" width="176" height="32" />
         <h1>Pick a law and push on it</h1>
         <p>
-          {catalog.length} simulations stand on {theorems} Lean declarations. Predict, run, and compare what you expected with what is proved.
+          {catalog.length} simulations stand on {theorems} Lean declarations. Predict, run, and compare what you expected with what is proved.{" "}
+          {declarations > 0 && <a href="#library">Read all {declarations.toLocaleString("en")} declarations</a>}
         </p>
         <input type="search" id="search" placeholder="Search scenes and theorems" aria-label="Search scenes and theorems" value={query} onChange={(e) => setQuery(e.target.value)} />
       </header>

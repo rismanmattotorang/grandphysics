@@ -35,7 +35,7 @@ try {
 
   await page.goto(base.href);
   await page.locator(".desk .name", { hasText: "Orbits" }).waitFor();
-  assert.equal(await page.locator(".grid a").count(), 20, "the front page shows 20 scenes");
+  assert.equal(await page.locator(".grid a").count(), 46, "the front page shows 46 scenes");
   const picture = () => page.locator(".panels canvas").first().evaluate((c) => c.toDataURL());
   const before = await picture();
   await page.waitForTimeout(500);

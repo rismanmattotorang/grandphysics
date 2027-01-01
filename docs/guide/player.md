@@ -16,6 +16,16 @@ Most scenes open with a question such as "You make the orbit four times as wide.
 
 The *Laws* tab lists each law with its measured error and its tolerance. The *Lean* tab shows the source that the scene cites. A reference is marked *defines* when the picture draws that definition, and *checks* when the law above is that theorem.
 
+## Read the library
+
+Press `L`, or choose *Library*. Every declaration of the cloned libraries is there, sorted by area, whether a scene draws it or not. Search by words of the name or the module, for example `hydrogen energy`. Each line opens to
+
+- the **statement**,
+- the **explanation**: the author's comment, or what the author wrote about the section and the file if the declaration has no comment of its own, and links to the declarations that the statement uses,
+- the **source** with the proof, its place on GitHub, and the scenes that cite it.
+
+The address of a declaration is `#library/` and its name, so you can send it to someone.
+
 ## Share
 
 The address holds the scene and the sliders. Copy it, and someone else sees the same state.
@@ -30,5 +40,6 @@ The address holds the scene and the sliders. Copy it, and someone else sees the 
 | `K` | Keep this run, or let it go |
 | `[` and `]` | Previous and next scene |
 | `G` | All scenes |
+| `L` | Library |
 | `/` | Search |
 | `?` | Show this list |

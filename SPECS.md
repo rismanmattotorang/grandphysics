@@ -112,15 +112,17 @@ Schema `grandphysics.index/1`:
 ```json
 { "schema": "grandphysics.index/1", "repo": "physlib", "commit": "538ceb7...",
   "modules": { "Physlib.X": { "hash": "<sha256>", "path": "Physlib/X.lean",
-    "decls": [{ "name": "X.a", "kind": "theorem", "signature": "...", "line": 12, "doc": "..." }] } } }
+    "decls": [{ "name": "X.a", "kind": "theorem", "signature": "...", "line": 12, "end": 15, "doc": "..." }] } } }
 ```
 
 - `kind` is one of `def`, `abbrev`, `structure`, `class`, `inductive`, `lemma`, `theorem`, `instance`, `axiom` or `opaque`.
+- `line` and `end` are the first and the last line of the declaration, with its proof. `end` is absent in the exporter's index.
 - `sorry` and `private` appear only when true.
 - A refresh must reuse an entry when its hash is equal, and the result must equal a fresh index. (P8)
 - `lean/GPExport.lean` writes the same schema from compiled modules, with elaborated types and a `uses` list. `gp index --against` compares the two.
 - In the scan, `sorry` means that the text of the declaration contains it. In the exporter's index it must also be true when a proof rests on another declaration of the project that is not proved.
 - `gp check --exact <file>` must fail when a cited name is missing from the exporter's index, or rests on `sorry` there. `.github/workflows/index.yml` runs it on all of PhysLib and keeps the index as an artifact.
+- `gp coverage` must place every declaration of every library in one area, named after its folder, and count for each area the declarations and the ones a scene cites. `gp export` writes `library.json` with the areas and `library/<area>.json` with their declarations.
 
 ## 8. Repositories
 
@@ -223,8 +225,11 @@ Actions: `stage::Open`, `stage::OpenToTheSide`, `stage::TogglePlay`, `stage::Res
 - It is a static site. `web/dist` must work from any folder of a web server and without network access.
 - `gp.wasm` exports `gp_alloc`, `gp_call` and `gp_free_result`. A request is JSON with `catalog`, `open`, `frame`, `sample`, `judge` or `close`, and the answer is `{"ok": ...}` or `{"error": "..."}`.
 - The gallery shows every scene with a live preview and finds it by topic or by theorem.
+- The Library page (`#library`) must list every declaration in the index, sorted by area of physics. Each must open with its statement, an explanation and its source with the proof. The explanation is the comment of its author. Without one, the page shows the notes of the section and the file, and says that the declaration has no comment.
+- `gp coverage` counts, for each area, the declarations that can be read and those that a scene cites.
 - A run can be kept. It then stays on the stage in grey and in the charts as dashed lines while the sliders move.
 - A sweep charts any reading against any slider with Nivo, and says whether every law held in every run.
+- The library page lists every declaration of every area and finds it by name. `#library`, `#library/<area>` and `#library/<declaration>` open it.
 - The address carries the scene and the sliders, so a link reproduces what is on screen. Pictures export as PNG and charts as CSV.
 - Every chart must have a table view. Every control must work from the keyboard. Motion must start paused when the system asks for reduced motion.
 - `gp serve` must bind to the local machine and refuse other host names.

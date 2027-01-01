@@ -35,23 +35,49 @@ const SCENES: &[Entry] = &[
     Entry { spec: scenes::oscillator::spec, open: scenes::oscillator::open },
     Entry { spec: scenes::damped::spec, open: scenes::damped::open },
     Entry { spec: scenes::pendulum::spec, open: scenes::pendulum::open },
+    Entry { spec: scenes::wagon::spec, open: scenes::wagon::open },
+    Entry { spec: scenes::units::spec, open: scenes::units::open },
+    Entry { spec: scenes::least_action::spec, open: scenes::least_action::open },
     Entry { spec: scenes::double_pendulum::spec, open: scenes::double_pendulum::open },
     Entry { spec: scenes::orbit::spec, open: scenes::orbit::open },
+    Entry { spec: scenes::hohmann::spec, open: scenes::hohmann::open },
     Entry { spec: scenes::rigid_body::spec, open: scenes::rigid_body::open },
     Entry { spec: scenes::galaxy::spec, open: scenes::galaxy::open },
+    Entry { spec: scenes::nozzle::spec, open: scenes::nozzle::open },
     Entry { spec: scenes::wave::spec, open: scenes::wave::open },
+    Entry { spec: scenes::fresnel::spec, open: scenes::fresnel::open },
     Entry { spec: scenes::charges::spec, open: scenes::charges::open },
     Entry { spec: scenes::em_wave::spec, open: scenes::em_wave::open },
+    Entry { spec: scenes::plasma::spec, open: scenes::plasma::open },
     Entry { spec: scenes::quantum_oscillator::spec, open: scenes::quantum_oscillator::open },
     Entry { spec: scenes::barrier::spec, open: scenes::barrier::open },
+    Entry { spec: scenes::hydrogen::spec, open: scenes::hydrogen::open },
+    Entry { spec: scenes::qubit::spec, open: scenes::qubit::open },
+    Entry { spec: scenes::guessing::spec, open: scenes::guessing::open },
+    Entry { spec: scenes::data_processing::spec, open: scenes::data_processing::open },
+    Entry { spec: scenes::many_copies::spec, open: scenes::many_copies::open },
+    Entry { spec: scenes::channel::spec, open: scenes::channel::open },
+    Entry { spec: scenes::entangled::spec, open: scenes::entangled::open },
     Entry { spec: scenes::blackbody::spec, open: scenes::blackbody::open },
     Entry { spec: scenes::ideal_gas::spec, open: scenes::ideal_gas::open },
+    Entry { spec: scenes::piston::spec, open: scenes::piston::open },
+    Entry { spec: scenes::maxwell::spec, open: scenes::maxwell::open },
     Entry { spec: scenes::two_state::spec, open: scenes::two_state::open },
+    Entry { spec: scenes::message::spec, open: scenes::message::open },
     Entry { spec: scenes::spacetime::spec, open: scenes::spacetime::open },
     Entry { spec: scenes::twins::spec, open: scenes::twins::open },
+    Entry { spec: scenes::spinor::spec, open: scenes::spinor::open },
+    Entry { spec: scenes::natural_units::spec, open: scenes::natural_units::open },
+    Entry { spec: scenes::expansion::spec, open: scenes::expansion::open },
     Entry { spec: scenes::tight_binding::spec, open: scenes::tight_binding::open },
     Entry { spec: scenes::ising::spec, open: scenes::ising::open },
     Entry { spec: scenes::higgs::spec, open: scenes::higgs::open },
+    Entry { spec: scenes::quarks::spec, open: scenes::quarks::open },
+    Entry { spec: scenes::anomaly::spec, open: scenes::anomaly::open },
+    Entry { spec: scenes::massive_wave::spec, open: scenes::massive_wave::open },
+    Entry { spec: scenes::gauge::spec, open: scenes::gauge::open },
+    Entry { spec: scenes::wick::spec, open: scenes::wick::open },
+    Entry { spec: scenes::fluxes::spec, open: scenes::fluxes::open },
 ];
 
 /// The built-in scenes, in teaching order.
@@ -213,6 +239,17 @@ mod tests {
             let a = s.frame(1.0);
             s.frame(3.0);
             assert_eq!(a, s.frame(1.0), "{}", spec.id);
+        }
+    }
+
+    /// A clock can be off by a little at both ends of a run.
+    #[test]
+    fn a_time_just_outside_the_run_draws_a_frame() {
+        for spec in catalog() {
+            let (_, s) = open(&spec.id, &spec.defaults()).unwrap();
+            for t in [-0.02, spec.duration, spec.duration + 0.1] {
+                assert!(!s.frame(t).panels.is_empty() || !s.frame(t).cloud.is_empty(), "{} at {t}", spec.id);
+            }
         }
     }
 }
