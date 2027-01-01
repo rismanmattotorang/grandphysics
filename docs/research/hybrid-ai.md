@@ -1,0 +1,103 @@
+# Hybrid AI: what we found and what we chose
+
+Written on 1 January 2027. The requirements are in [`SPECS.md`](../../SPECS.md#16-local-and-cloud-ai), and the phases are in [`ROADMAP.md`](../../ROADMAP.md).
+
+## The idea
+
+The assistant runs on the learner's own machine. It needs no account, no key and no network after one download. A learner who wants a stronger model can add a key and use a cloud provider. Both use the same tools, and in both the simulator and the Lean kernel decide what is true.
+
+That last point makes a small model useful here. It does not have to be right about a number. It has to choose the scene that measures it.
+
+## The engine
+
+Local models run on **Smiley Core**, the inference engine of [Nafs-Aql](https://github.com/rismanmattotorang/nafsaql), by the author of GrandPhysics. We copied `rust/crates/smiley-core` at commit `30b3d65974439eda49e88f3911f84728dac3c8a5` into `crates/smiley-core`. It is Apache-2.0 and written in Rust, so there is no C++ to build and no server to install. Each change is marked with `// grandphysics:`. These are the changes:
+
+| Change | Why |
+|---|---|
+| The MiniCPM5 pre-tokenizer and chat template | The default model needs them |
+| Llama models whose heads are wider than the hidden size | MiniCPM5 1B is one, and was refused |
+| `Engine::reading` and `Engine::cost` | To show progress while a long conversation is read |
+| `simd_name` no longer reports NEON | There are no NEON kernels yet, so the name was wrong |
+
+**Check.** We compared tokens with the Hugging Face `tokenizers` package on 60 KB of text from this repository. MiniCPM5 gave 9,664 of 9,664 equal tokens, and Qwen3 gave 9,363 of 9,363.
+
+**Limits.** The engine uses the CPU only. It has AVX2 and AVX-512 kernels. On Apple silicon it runs portable code, which is slower and which we have not timed.
+
+## Local models
+
+A model is in the list only if it meets all of these:
+
+1. Its maker publishes scores in mathematics or science that lead its size.
+2. Its license allows free use.
+3. Smiley Core runs it, and we have seen it answer.
+4. The file has a fixed revision and a checksum that we compared with a full download. The 14B model is the exception to points 3 and 4, see below.
+
+| Model | File | License | Scores that the maker reports | Tools |
+|---|---|---|---|---|
+| [MiniCPM5 2B](https://huggingface.co/openbmb/MiniCPM5-2B), the default | 1.6 GB | Apache-2.0 | AIME 2026 86.5, GPQA Diamond 70.2, MATH-500 94.6, BFCL v4 66.6 | Yes |
+| [MiniCPM5 1B](https://huggingface.co/openbmb/MiniCPM5-1B), for little memory | 0.7 GB | Apache-2.0 | none in its text | Yes |
+| [Qwen3 4B Thinking 2507](https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507) | 2.5 GB | Apache-2.0 | AIME 2025 81.3, GPQA Diamond 65.8 | Yes |
+| [VibeThinker 3B](https://huggingface.co/WeiboAI/VibeThinker-3B) | 1.9 GB | MIT | IMO-AnswerBench 76.4 | No |
+| [OpenReasoning Nemotron 14B](https://huggingface.co/nvidia/OpenReasoning-Nemotron-14B) | 9.0 GB | CC-BY-4.0 | AIME 2025 82.0, GPQA Diamond 71.6 | No |
+
+These scores are for the full-precision models with long reasoning. A 4-bit file with a reasoning limit will score lower. We have not repeated the benchmarks. The container has too little memory for the 14B model, so we have neither run it nor compared its checksum with a download.
+
+**Why MiniCPM5 2B and not a Qwen model.** The request named small Qwen variants as an example. MiniCPM5 2B is smaller than Qwen3 4B, its maker reports higher scores in mathematics, science and tool use, and it writes almost twice as fast. Qwen3 4B stays in the list.
+
+**Not chosen:**
+
+- Qwen3 1.7B got the sign of gravity wrong in our test question.
+- DeepSeek-R1-0528-Qwen3-8B needs a context scaling that the engine lacks, and scores lower than the 2B default on AIME 2025 (76.3).
+- Nanbeige4.3 3B reports the best scores of its size (AIME 2026 95.1, GPQA 89.4). It repeats its layers in a loop, which the engine cannot do yet. It is the first candidate for a new architecture.
+- Qwen4 35B-A3B needs a GPU to be pleasant. It works through a [local server](#acceleration).
+
+### Speed
+
+Measured with `cargo run --release -p gp-local --example chat` on 4 cores of a 2.1 GHz Xeon with AVX2, 17 GB of memory and a measured 42 GB/s. One question of about 850 tokens, one run each.
+
+| Model | Reads | Writes |
+|---|---|---|
+| MiniCPM5 1B | 136 tokens/s | 44 tokens/s |
+| MiniCPM5 2B | 49 tokens/s | 18 tokens/s |
+| VibeThinker 3B | 42 tokens/s | 15 tokens/s |
+| Qwen3 4B Thinking | 30 tokens/s | 10 tokens/s |
+
+Writing is limited by memory, because each token reads all weights once. The estimate `0.7 × bandwidth / file size` gives 43, 19, 15 and 12 tokens/s here, so GrandPhysics uses it to say whether a model is slow before it is downloaded.
+
+Reading is the larger cost for an agent. At 49 tokens/s, a system prompt of 4,000 tokens takes 80 seconds. So the prompt must be short, and its beginning must never change, because the engine keeps what it has read.
+
+## Cloud models
+
+Checked in the documentation of each provider on 31 December 2026 and 1 January 2027. The list has only models that lead in mathematics and science.
+
+| Provider | Models, best first |
+|---|---|
+| [Claude](https://platform.claude.com/docs/en/about-claude/models/overview) | Opus 5.6 (default), Fable 5.2, Sonnet 5.6 |
+| [OpenAI](https://platform.openai.com/docs/models) | GPT-6.3 Astra, GPT-6.2 Sol |
+| [OpenRouter](https://openrouter.ai/models) | Gemini 4 Neon, GPT-6.3 Astra, Claude Opus 5.6, DeepSeek V4 Pro, Qwen4 Max, Kimi K3.1 Pro |
+| [DeepSeek](https://api-docs.deepseek.com) | V4 Pro, Flash |
+
+Rankings used: [MathArena](https://matharena.ai) overall has GPT-6.3 Astra at 97.7% and Gemini 4 Neon at 84.8%. BenchLeader of 1 January 2027 has GPT-6.3 Astra at 85.8 and Opus 5.6 at 84.1 for reasoning. We could not open openrouter.ai from the container, so its model names come from the [Mastra gateway list](https://mastra.ai/models/gateways/openrouter).
+
+## The harness
+
+The harness is the program around the model: what it is shown, which tools it may use, and what happens when it makes a mistake. For small models it matters more than for large ones.
+
+| Source | What it shows | What we do |
+|---|---|---|
+| Mingbird ([arXiv 2610.02001](https://arxiv.org/abs/2610.02001)) | A 2B model scored 0.82 with a harness made for it, and 0.02 to 0.27 in others. The largest part was a gate at the end that refuses to finish too early (0.10 lost without it), then feedback from a check (0.05). The confidence intervals of the single parts include zero. | A finish gate: numbers must come from a tool, and cited names must exist. |
+| Beyond Fluent Generation ([2609.07370](https://arxiv.org/abs/2609.07370)) | Models under 2B often call tools with wrong arguments. | Calls are read tolerantly and checked. An error lists the valid names. |
+| Freehand ([2612.02442](https://arxiv.org/abs/2612.02442)) | Strong models do best with few rules, weaker ones with more structure. | The cloud model gets all tools and few rules. The local model gets a route and few tools. |
+| Nafs-Aql, `docs/research/harness_gaps.md` | Routing, evidence before the question, and a stable beginning of the prompt | The same three, on this project's library |
+
+**Memory.** Three kinds, all in files that the learner can read and delete:
+
+1. The conversation. When it gets long, old tool results go first, then old turns become a summary.
+2. The learner: what they asked, which predictions were wrong, and what they want to be reminded of.
+3. Knowledge: scenes and Lean declarations, found through [`gp-know`](../../crates/gp-know).
+
+## Acceleration
+
+Smiley Core has no GPU code. A learner with an NVIDIA, AMD or Apple GPU can run a local server such as Ollama, LM Studio or llama.cpp, and GrandPhysics uses it like a local model: no key, and nothing leaves the machine. The container has no GPU, so this path is tested against a server on the CPU only.
+
+Next steps for the engine, by expected gain: NEON kernels for Apple silicon, the looped architecture of Nanbeige, then GPU kernels through `wgpu`, which `gp-compute` uses already.

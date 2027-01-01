@@ -4,22 +4,20 @@ For whoever continues the work, with nothing but this repository. Read `CLAUDE.m
 
 ## State
 
-- `main` is the default branch and holds Phases 0 to 5, done and tested.
-- Branch `claude/project-thread-0qnphv`, pull request 4 to `main`, holds **Phase 6, coverage of PhysLib and QuantumInfo**. It contains all of the older branch `claude/project-thread-kmhw1c`.
-  - 26 new scenes, so 46 in total, each with a question and law checks. The last seven are `least_action`, `data_processing`, `many_copies`, `natural_units`, `spinor`, `anomaly` and `fluxes`.
-  - A Library page in the web player (`#library`, key `L`). Each declaration opens with its statement, an explanation and its source with the proof. Where the author wrote no comment, the explanation is the note of the section and the file. `crates/gp-cli/src/library.rs` writes the data, `web/src/Library.tsx` shows it, and `web/tests/browser.mjs` checks all 32,684.
-  - `gp coverage`, which counts for each area what can be read and what a scene cites.
+- `main` is the default branch and holds Phases 0 to 7, done and tested. Each phase is merged when its checks are green, as the owner asked on 1 January 2027.
+- **Hybrid AI** (Phases 7, 8, 9 and 12) is built on branch `claude/project-thread-h8pvju`. The plan and its sources are in `docs/research/hybrid-ai.md`, and the requirements in section 16 of `SPECS.md`.
+  - Phase 7, local AI: `crates/smiley-core` (the engine from Nafs-Aql) and `crates/gp-local` (list of models, machine, downloads, prompts, engine thread), with `gp ask` and `gp ai models|download|verify|remove`.
+  - To try it: `gp ai download`, then `gp ask "How long does a ball fall from 20 m?"`.
+  - To check a new model: add it to `crates/gp-local/models.json` with its revision and checksum, then run `GP_TEST_MODEL=<file> cargo test --release -p gp-local --test model`.
+- **Retrieval over a graph of the library** (Phases 10 and 11) is separate work on branch `claude/project-thread-g2zoar`.
 - Pull request 3 updates an old branch only. It is not needed, and the owner can close it.
-
-The branch also contains pull request 5 (`claude/project-thread-kmhw1c`) up to commit `179e59e`. Work in one branch only. Before you add to it, fetch all branches and merge the newer one.
-
-Done on this branch: every new scene looked at in light and dark, `cargo test -p gp_stage` in `zed/` on Linux, and the README, roadmap, guide, website, film and paper brought to 46 scenes, 122 laws and 189 cited declarations.
 
 When a scene is added, the counts change in `README.md`, `ROADMAP.md`, `site/index.html`, `site/check.mjs`, `site/film/film.ts`, `site/public/media/film.vtt`, `paper/main.tex` and the table in `paper/appendix.tex`. Take them from `gp check` and `gp coverage`. The paper has to stay at 10 pages.
 
 ## In progress
 
-- [ ] Green checks on pull request 4. The owner approves each merge.
+- [ ] Phase 8: cloud providers with streaming and tools, keys in the system keychain, a settings file, and the settings in the IDE.
+- [ ] Phase 9: the assistant itself (`crates/gp-agent`), which speaks the Agent Client Protocol to the IDE's agent panel. Then the comparison of local and cloud setups.
 
 ## Next
 

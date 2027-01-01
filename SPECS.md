@@ -33,6 +33,8 @@ An entry may use only what its row lists.
 | `gp-repos` | nothing in this repository | change a checkout that has local edits |
 | `gp-compute` | nothing in this repository | claim a device that it could not calibrate |
 | `gp-ai` | `gp-scene`, `gp-lean`, `gp-sim` | return a draft that failed its check |
+| `smiley-core` | nothing in this repository | open a network connection |
+| `gp-local` | `smiley-core` | connect to anything except to download a model that the user asked for, or run a file whose checksum is wrong |
 | `gp-wasm` | `gp-scene`, `gp-sim` | |
 | `gp-cli` | all of the above | |
 | `ide/gp_stage` | `gp-scene`, `gp-sim`, `gp-lean`, `gp-repos`, Zed crates | |
@@ -252,6 +254,32 @@ Actions: `stage::Open`, `stage::OpenToTheSide`, `stage::TogglePlay`, `stage::Res
 | P7 | A sound check makes every accepted draft sound. | `Gate` |
 | P8 | Refreshing by hash equals indexing again. | `Index` |
 
-## 16. Roadmap
+## 16. Local and cloud AI
+
+Local AI is the default. Cloud AI is an option that needs the user's own key. The reasons and the sources are in [`docs/research/hybrid-ai.md`](docs/research/hybrid-ai.md).
+
+### Local models
+
+- `crates/gp-local/models.json` is the whole list. Each entry has a repository, a fixed revision, a file, its size, its SHA-256 checksum, its license, and scores with their source.
+- A model **fits** when its weights, two conversations and 300 MB take at most 70% of the memory. It is marked slow above 50%, or below an estimated 3 tokens per second. The IDE must not offer a model that does not fit.
+- The default is the first model of the list that fits well. Memory means the limit of the container where there is one.
+- A download must continue where it stopped, and must keep 1 GB of the disk free. A file gets its final name only after its checksum matched. A file with a wrong checksum is deleted.
+- Only one program may download a model at a time.
+- `HF_ENDPOINT` names a mirror of Hugging Face, and `GP_HOME` another folder for models and settings.
+
+### Engine
+
+- One thread runs the model and serves up to two conversations in the same pass.
+- A conversation that goes on must not be read again from the start.
+- Reasoning has a limit: none for `quick`, 1,024 tokens for `balanced` and 4,096 for `deep`. At the limit the model is told to answer with what it has.
+- The same question after the same conversation must give the same answer.
+- A tool call with a small error, such as a number written as text, is repaired from the schema of the tool. Text that is no call stays text.
+- Cancelling must take effect within one step and keep what was written.
+
+### Commands
+
+`gp ask`, and `gp ai models`, `download`, `verify` and `remove`.
+
+## 17. Roadmap
 
 [ROADMAP.md](ROADMAP.md) lists the phases, their state and the test that ends each one.
