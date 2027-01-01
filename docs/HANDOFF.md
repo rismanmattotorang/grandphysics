@@ -11,7 +11,7 @@ For whoever continues the work, with nothing but this repository. Read `CLAUDE.m
   - `gp coverage`, which counts for each area what can be read and what a scene cites.
 - Pull request 3 updates an old branch only. It is not needed, and the owner can close it.
 
-The branch also contains pull request 5 (`claude/project-thread-kmhw1c`) up to commit `a650c09`. Work in one branch only. Before you add to it, fetch all branches and merge the newer one.
+The branch also contains pull request 5 (`claude/project-thread-kmhw1c`) up to commit `179e59e`. Work in one branch only. Before you add to it, fetch all branches and merge the newer one.
 
 Done on this branch: every new scene looked at in light and dark, `cargo test -p gp_stage` in `zed/` on Linux, and the README, roadmap, guide, website, film and paper brought to 46 scenes, 122 laws and 189 cited declarations.
 
