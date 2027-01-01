@@ -12,10 +12,12 @@ GrandPhysics is an IDE for relearning physics: Zed with a *Stage* that animates 
 | `crates/gp-repos` | Clone and update Lean repositories |
 | `crates/gp-compute` | `Backend` trait, CPU and GPU kernels, planner |
 | `crates/gp-ai` | Model providers, screen, kernel gate, repair loop |
+| `crates/gp-mcp` | The tool server for agents (`gp mcp`), its five roles, and the store of Lean files and scenes |
 | `crates/gp-wasm` | The simulator for the browser |
 | `crates/gp-cli` | The `gp` command |
 | `ide/gp_stage` | The only crate that knows Zed. Stage, Lean goals, Lean language. |
 | `ide/grandphysics.patch`, `ide/overlay` | Our changes to Zed and the brand files that replace Zed's |
+| `ide/bundle-macos.sh` | Packs the macOS application. `.github/workflows/ide.yml` runs it for Intel and Apple silicon. |
 | `web`, `desktop` | React player and its Tauri window |
 | `lean` | Design propositions P1 to P8, and the exporter `GPExport.lean` |
 | `verified` | Rust translated to Lean by Charon and Aeneas, with proofs in `lean/Specs.lean` |
@@ -29,9 +31,8 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 cargo run --release -p gp-cli -- check      # laws hold, cited Lean names exist
 (cd lean && lake build && lake env lean Audit.lean)
-(cd web && npm run core && npm run data && npm run build)
+(cd web && npm run core && npm run data && npm run build && npm test)
 (cd verified && cargo test && ./translate.sh)
-
 scripts/sweep.sh                            # all of the above, with one summary
 ./ide/apply.sh                              # once, creates zed/
 (cd zed && cargo build -p zed)              # always pass -p zed, or features change and everything rebuilds
@@ -81,3 +82,4 @@ For an experiment, write a `.gpscene.json` file instead. `examples/` has one.
 - Aeneas and PhysLib use different Lean versions. Keep `lean/` and `verified/lean/` as separate projects.
 - Aeneas has no build for Intel Macs. Use the `verified` CI job there.
 - `npm run data` needs PhysLib cloned, or the player shows scenes without Lean source.
+- Opening a file of a Lean project whose dependencies are not built starts that build, which takes hours for Mathlib. Run `lake exe cache get` in the project first.

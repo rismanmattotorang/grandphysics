@@ -1,11 +1,32 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 12f7338..6c80d17 100644
+index 12f7338..ba6592b 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -7434,6 +7434,71 @@ dependencies = [
+@@ -7434,6 +7434,107 @@ dependencies = [
   "uuid",
  ]
  
++[[package]]
++name = "gp-ai"
++version = "0.1.0"
++dependencies = [
++ "anyhow",
++ "gp-lean",
++ "gp-scene",
++ "gp-sim",
++ "serde",
++ "serde_json",
++]
++
++[[package]]
++name = "gp-compute"
++version = "0.1.0"
++dependencies = [
++ "anyhow",
++ "rayon",
++ "serde",
++]
++
 +[[package]]
 +name = "gp-lean"
 +version = "0.1.0"
@@ -14,6 +35,20 @@ index 12f7338..6c80d17 100644
 + "rayon",
 + "serde",
 + "sha2 0.10.9",
++]
++
++[[package]]
++name = "gp-mcp"
++version = "0.1.0"
++dependencies = [
++ "anyhow",
++ "gp-ai",
++ "gp-lean",
++ "gp-repos",
++ "gp-scene",
++ "gp-sim",
++ "serde",
++ "serde_json",
 +]
 +
 +[[package]]
@@ -30,13 +65,13 @@ index 12f7338..6c80d17 100644
 +version = "0.1.0"
 +dependencies = [
 + "serde",
-+ "serde_json",
 +]
 +
 +[[package]]
 +name = "gp-sim"
 +version = "0.1.0"
 +dependencies = [
++ "gp-compute",
 + "gp-scene",
 + "serde",
 + "serde_json",
@@ -48,10 +83,11 @@ index 12f7338..6c80d17 100644
 +dependencies = [
 + "anyhow",
 + "collections",
++ "context_server",
 + "editor",
++ "extension",
 + "futures 0.3.34",
-+ "gp-lean",
-+ "gp-repos",
++ "gp-mcp",
 + "gp-scene",
 + "gp-sim",
 + "gpui",
@@ -74,7 +110,7 @@ index 12f7338..6c80d17 100644
  [[package]]
  name = "gpu-allocator"
  version = "0.28.0"
-@@ -15466,9 +15531,9 @@ dependencies = [
+@@ -15466,9 +15567,9 @@ dependencies = [
  
  [[package]]
  name = "rayon"
@@ -86,7 +122,7 @@ index 12f7338..6c80d17 100644
  dependencies = [
   "either",
   "rayon-core",
-@@ -19799,6 +19864,15 @@ name = "tree-sitter-language"
+@@ -19799,6 +19900,15 @@ name = "tree-sitter-language"
  version = "0.1.8"
  source = "git+https://github.com/tree-sitter/tree-sitter?rev=80e2aa24464f4388d5436f9f13cd02bb46f0ff9c#80e2aa24464f4388d5436f9f13cd02bb46f0ff9c"
  
@@ -102,7 +138,7 @@ index 12f7338..6c80d17 100644
  [[package]]
  name = "tree-sitter-md"
  version = "0.3.2"
-@@ -23233,7 +23307,6 @@ dependencies = [
+@@ -23233,7 +23343,6 @@ dependencies = [
   "assets",
   "audio",
   "auto_update",
@@ -110,7 +146,7 @@ index 12f7338..6c80d17 100644
   "breadcrumbs",
   "call",
   "call_hierarchy",
-@@ -23244,7 +23317,6 @@ dependencies = [
+@@ -23244,7 +23353,6 @@ dependencies = [
   "client",
   "clock",
   "codestral",
@@ -118,7 +154,7 @@ index 12f7338..6c80d17 100644
   "collections",
   "command_palette",
   "component_preview",
-@@ -23256,7 +23328,6 @@ dependencies = [
+@@ -23256,7 +23364,6 @@ dependencies = [
   "db",
   "debug_adapter_extension",
   "debugger_tools",
@@ -126,7 +162,7 @@ index 12f7338..6c80d17 100644
   "dev_container",
   "diagnostics",
   "edit_prediction",
-@@ -23269,7 +23340,6 @@ dependencies = [
+@@ -23269,7 +23376,6 @@ dependencies = [
   "extension_host",
   "extensions_ui",
   "feature_flags",
@@ -134,7 +170,7 @@ index 12f7338..6c80d17 100644
   "file_finder",
   "fs",
   "futures 0.3.34",
-@@ -23278,6 +23348,7 @@ dependencies = [
+@@ -23278,6 +23384,7 @@ dependencies = [
   "git_ui",
   "git_ui_core",
   "go_to_line",
@@ -142,7 +178,7 @@ index 12f7338..6c80d17 100644
   "gpui",
   "gpui_http_client",
   "gpui_platform",
-@@ -23289,7 +23360,6 @@ dependencies = [
+@@ -23289,7 +23396,6 @@ dependencies = [
   "inspector_ui",
   "install_cli",
   "itertools 0.14.0",
@@ -150,7 +186,7 @@ index 12f7338..6c80d17 100644
   "json_schema_store",
   "keymap_editor",
   "language",
-@@ -23313,7 +23383,6 @@ dependencies = [
+@@ -23313,7 +23419,6 @@ dependencies = [
   "miniprofiler_ui",
   "nix 0.30.1",
   "notifications",
@@ -268,6 +304,205 @@ index 64bf9f3..9198184 100644
    // How to render LSP `textDocument/documentColor` colors in the editor.
    //
    // Possible values:
+diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
+index 18e8f8c..256108b 100644
+--- a/crates/agent_ui/src/agent_panel.rs
++++ b/crates/agent_ui/src/agent_panel.rs
+@@ -6023,7 +6023,7 @@ impl AgentPanel {
+                 Some(ContextMenu::build(window, cx, |menu, _window, cx| {
+                     menu.context(focus_handle.clone())
+                         .item(
+-                            ContextMenuEntry::new("Zed Agent")
++                            ContextMenuEntry::new("GrandPhysics Agent")
+                                 .when(
+                                     !showing_terminal && is_agent_selected(Agent::NativeAgent),
+                                     |this| this.action(Box::new(NewThread)),
+diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
+index 2ce4897..a81405f 100644
+--- a/crates/agent_ui/src/agent_ui.rs
++++ b/crates/agent_ui/src/agent_ui.rs
+@@ -541,7 +541,7 @@ impl Agent {
+ 
+     pub fn label(&self) -> SharedString {
+         match self {
+-            Self::NativeAgent => "Zed Agent".into(),
++            Self::NativeAgent => "GrandPhysics Agent".into(),
+             Self::Custom { id, .. } => id.0.clone(),
+             #[cfg(any(test, feature = "test-support"))]
+             Self::Stub => "Stub Agent".into(),
+diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
+index 5c06e03..f8f1854 100644
+--- a/crates/agent_ui/src/conversation_view.rs
++++ b/crates/agent_ui/src/conversation_view.rs
+@@ -4032,10 +4032,7 @@ fn native_available_skills(
+ 
+ fn placeholder_text(agent_name: &str, has_commands: bool) -> String {
+     if agent_name == agent::ZED_AGENT_ID.as_ref() {
+-        format!(
+-            "Message the {}, @ to include context, / for commands",
+-            agent_name
+-        )
++        "Message the agent, @ to include context, / for commands".to_string()
+     } else if has_commands {
+         format!(
+             "Message {} — @ to include context, / for commands",
+diff --git a/crates/ai_onboarding/src/agent_api_keys_onboarding.rs b/crates/ai_onboarding/src/agent_api_keys_onboarding.rs
+index 6782c37..f3b97fa 100644
+--- a/crates/ai_onboarding/src/agent_api_keys_onboarding.rs
++++ b/crates/ai_onboarding/src/agent_api_keys_onboarding.rs
+@@ -123,7 +123,7 @@ impl RenderOnce for ApiKeysWithoutProviders {
+                 h_flex()
+                     .gap_2()
+                     .child(
+-                        Label::new("API Keys")
++                        Label::new("Models")
+                             .size(LabelSize::Small)
+                             .color(Color::Muted)
+                             .buffer_font(cx),
+@@ -131,7 +131,7 @@ impl RenderOnce for ApiKeysWithoutProviders {
+                     .child(Divider::horizontal()),
+             )
+             .child(List::new().child(ListBulletItem::new(
+-                "Add your own keys to use AI without signing in.",
++                "Add a key, or connect a local model. Keys stay on this computer.",
+             )))
+             .child(
+                 Button::new("configure-providers", "Configure Providers")
+diff --git a/crates/ai_onboarding/src/agent_panel_onboarding_content.rs b/crates/ai_onboarding/src/agent_panel_onboarding_content.rs
+index 53f4af4..92ab9dd 100644
+--- a/crates/ai_onboarding/src/agent_panel_onboarding_content.rs
++++ b/crates/ai_onboarding/src/agent_panel_onboarding_content.rs
+@@ -1,89 +1,62 @@
+ use std::sync::Arc;
+ 
+ use client::{Client, UserStore};
+-use cloud_api_types::Plan;
+ use gpui::{Entity, IntoElement, ParentElement};
+-use language_model::{LanguageModelRegistry, ZED_CLOUD_PROVIDER_ID};
+-use ui::prelude::*;
++use ui::{List, ListBulletItem, Tooltip, prelude::*};
+ 
+-use crate::{AgentPanelOnboardingCard, ApiKeysWithoutProviders, ZedAiOnboarding};
++use crate::{AgentPanelOnboardingCard, ApiKeysWithoutProviders};
+ 
++/// What the agent panel says before the first message. GrandPhysics sells no
++/// plan, so it explains the roles and asks for a key or a local model.
+ pub struct AgentPanelOnboarding {
+-    user_store: Entity<UserStore>,
+-    client: Arc<Client>,
+-    has_configured_providers: bool,
+-    continue_with_zed_ai: Arc<dyn Fn(&mut Window, &mut App)>,
++    dismiss: Arc<dyn Fn(&mut Window, &mut App)>,
+ }
+ 
+ impl AgentPanelOnboarding {
+     pub fn new(
+-        user_store: Entity<UserStore>,
+-        client: Arc<Client>,
+-        continue_with_zed_ai: impl Fn(&mut Window, &mut App) + 'static,
+-        cx: &mut Context<Self>,
++        _user_store: Entity<UserStore>,
++        _client: Arc<Client>,
++        dismiss: impl Fn(&mut Window, &mut App) + 'static,
++        _cx: &mut Context<Self>,
+     ) -> Self {
+-        cx.subscribe(
+-            &LanguageModelRegistry::global(cx),
+-            |this: &mut Self, _registry, event: &language_model::Event, cx| match event {
+-                language_model::Event::ProviderStateChanged(_)
+-                | language_model::Event::AddedProvider(_)
+-                | language_model::Event::RemovedProvider(_) => {
+-                    this.has_configured_providers = Self::has_configured_providers(cx)
+-                }
+-                _ => {}
+-            },
+-        )
+-        .detach();
+-
+         Self {
+-            user_store,
+-            client,
+-            has_configured_providers: Self::has_configured_providers(cx),
+-            continue_with_zed_ai: Arc::new(continue_with_zed_ai),
++            dismiss: Arc::new(dismiss),
+         }
+     }
+-
+-    fn has_configured_providers(cx: &App) -> bool {
+-        LanguageModelRegistry::read_global(cx)
+-            .providers()
+-            .iter()
+-            .any(|provider| provider.is_authenticated(cx) && provider.id() != ZED_CLOUD_PROVIDER_ID)
+-    }
+ }
+ 
+ impl Render for AgentPanelOnboarding {
+-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+-        let enrolled_in_trial = self
+-            .user_store
+-            .read(cx)
+-            .plan()
+-            .is_some_and(|plan| plan == Plan::ZedProTrial);
+-
+-        let is_pro_user = self
+-            .user_store
+-            .read(cx)
+-            .plan()
+-            .is_some_and(|plan| plan == Plan::ZedPro);
+-
+-        let onboarding = ZedAiOnboarding::new(
+-            self.client.clone(),
+-            &self.user_store,
+-            self.continue_with_zed_ai.clone(),
+-            cx,
++    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
++        let dismiss = self.dismiss.clone();
++        let role = |name: &str, does: &str| ListBulletItem::new(format!("/{name}  {does}"));
++        AgentPanelOnboardingCard::new().child(
++            v_flex()
++                .w_full()
++                .relative()
++                .gap_1()
++                .child(Headline::new("Work on physics with an agent"))
++                .child(
++                    Label::new("It can run scenes and search Lean libraries. The simulator and the Lean kernel check what it claims.")
++                        .color(Color::Muted)
++                        .mb_2(),
++                )
++                .child(
++                    List::new()
++                        .child(role("tutor", "teaches by asking you to predict"))
++                        .child(role("scene-author", "turns a description into a simulation"))
++                        .child(role("prover", "states a claim in Lean and proves it"))
++                        .child(role("experimenter", "looks for a law and tries to break it"))
++                        .child(role("referee", "sorts a claim into proved, measured or open")),
++                )
++                .child(ApiKeysWithoutProviders::new())
++                .child(
++                    h_flex().absolute().top_0().right_0().child(
++                        IconButton::new("dismiss_onboarding", IconName::Close)
++                            .icon_size(IconSize::Small)
++                            .tooltip(Tooltip::text("Dismiss"))
++                            .on_click(move |_, window, cx| dismiss(window, cx)),
++                    ),
++                ),
+         )
+-        .with_dismiss({
+-            let callback = self.continue_with_zed_ai.clone();
+-            move |window, cx| callback(window, cx)
+-        });
+-
+-        AgentPanelOnboardingCard::new()
+-            .child(onboarding)
+-            .map(|this| {
+-                if enrolled_in_trial || is_pro_user || self.has_configured_providers {
+-                    this
+-                } else {
+-                    this.child(ApiKeysWithoutProviders::new())
+-                }
+-            })
+     }
+ }
 diff --git a/crates/cli/src/main.rs b/crates/cli/src/main.rs
 index ad7a1fa..19e44a4 100644
 --- a/crates/cli/src/main.rs
@@ -583,7 +818,7 @@ index f456c29..58f043a 100644
  [package.metadata.cargo-shear]
  ignored = ["profiling", "tracing"]
 diff --git a/crates/zed/src/main.rs b/crates/zed/src/main.rs
-index ce8a8e2..549d26a 100644
+index ce8a8e2..59f0e7d 100644
 --- a/crates/zed/src/main.rs
 +++ b/crates/zed/src/main.rs
 @@ -22,7 +22,6 @@ use anyhow::{Context as _, Result};
@@ -619,7 +854,19 @@ index ce8a8e2..549d26a 100644
      restore_multiworkspace,
  };
  use zed::{
-@@ -578,7 +576,6 @@ fn main() {
+@@ -220,6 +218,11 @@ fn main() {
+     #[cfg(target_os = "linux")]
+     sandbox_linux::run_hidden_entrypoint_if_invoked();
+ 
++    // The agent's tool server is this binary too.
++    if gp_stage::serve_if_invoked() {
++        return;
++    }
++
+     #[cfg(unix)]
+     util::prevent_root_execution();
+ 
+@@ -578,7 +581,6 @@ fn main() {
          #[cfg(target_os = "macos")]
          zed::move_to_applications::init(cx);
          project::Project::init(&client, cx);
@@ -627,7 +874,7 @@ index ce8a8e2..549d26a 100644
          debugger_tools::init(cx);
          client::init(&client, cx);
          feature_flags::FeatureFlagStore::init(cx);
-@@ -645,9 +642,7 @@ fn main() {
+@@ -645,9 +647,7 @@ fn main() {
          AppState::set_global(app_state.clone(), cx);
  
          watcher_debug::init(app_state.clone(), cx);
@@ -637,7 +884,7 @@ index ce8a8e2..549d26a 100644
          reliability::init(client.clone(), app_state.workspace_store.clone(), cx);
          extension_host::init(
              extension_host_proxy.clone(),
-@@ -750,7 +745,6 @@ fn main() {
+@@ -750,7 +750,6 @@ fn main() {
          });
          vim::init(cx);
          terminal_view::init(cx);
@@ -645,7 +892,7 @@ index ce8a8e2..549d26a 100644
          encoding_selector::init(cx);
          language_selector::init(cx);
          line_ending_selector::init(cx);
-@@ -761,13 +755,12 @@ fn main() {
+@@ -761,13 +760,12 @@ fn main() {
          language_tools::init(cx);
          call::init(app_state.client.clone(), app_state.user_store.clone(), cx);
          notifications::init(app_state.client.clone(), app_state.user_store.clone(), cx);
@@ -661,7 +908,7 @@ index ce8a8e2..549d26a 100644
          settings_ui::init(cx);
          keymap_editor::init(cx);
          extensions_ui::init(cx);
-@@ -1775,60 +1768,7 @@ fn handle_open_request(request: OpenRequest, app_state: Arc<AppState>, cx: &mut
+@@ -1775,60 +1773,7 @@ fn handle_open_request(request: OpenRequest, app_state: Arc<AppState>, cx: &mut
          }));
      }
  
@@ -723,7 +970,7 @@ index ce8a8e2..549d26a 100644
          cx.spawn(async move |cx| {
              if let Err(err) = task.await {
                  fail_to_open_window_async(err, cx);
-@@ -1893,7 +1833,6 @@ pub(crate) async fn restore_or_create_workspace(
+@@ -1893,7 +1838,6 @@ pub(crate) async fn restore_or_create_workspace(
      app_state: Arc<AppState>,
      cx: &mut AsyncApp,
  ) -> Result<()> {
@@ -731,7 +978,7 @@ index ce8a8e2..549d26a 100644
      if let Some(multi_workspaces) = restorable_workspaces(cx, &app_state).await {
          let mut error_count = 0;
          for multi_workspace in multi_workspaces {
-@@ -2004,8 +1943,6 @@ pub(crate) async fn restore_or_create_workspace(
+@@ -2004,8 +1948,6 @@ pub(crate) async fn restore_or_create_workspace(
              })
              .await?;
          }

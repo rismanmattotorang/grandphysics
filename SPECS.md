@@ -59,6 +59,12 @@ pub trait Scene: Send {
 
 `id`, `symbol`, `label`, `unit`, `min`, `max`, `step`, `default`, and `options` for a choice, whose value is then an index. All numbers must be finite, `min <= default <= max` and `step > 0`. Identifiers use letters, digits, `-` and `_`, and are unique in a scene.
 
+### Challenges
+
+A challenge asks for a prediction before the run. It has `ask`, the settings `from` and `to`, the `reading` to compare `at` a time, `compare` (`ratio` or `difference`), two to five `options` and a reason `why`.
+
+The author never marks the right option. Each option has a `range`, the simulator runs both settings, and the right option is the one whose range holds the result. The result must fall in exactly one range, or the scene is refused.
+
 ## 5. Frame format
 
 ```json
@@ -77,6 +83,7 @@ pub trait Scene: Send {
 | `dots` | `pts`, `r`, `ink` |
 | `arrow` | `from`, `to`, `ink`, `w` |
 | `label` | `at`, `text`, `ink` |
+| `field` | `rect`, `nx`, `v`, `inks`. Whole percents from -100 to 100, row by row from the bottom left. |
 
 Positions are in world units with `y` upward. Widths and radii are in logical pixels. Inks are `primary`, `secondary`, `tertiary`, `warm`, `muted`, `faint` and `text`. Encoding must be lossless and injective. (P2)
 
@@ -92,6 +99,7 @@ Files end in `.gpscene.json` and have the schema `grandphysics.scene/1`. The [ex
 | `view`, `shapes` | The window, and the shapes `line`, `arrow`, `spring`, `disc`, `circle`, `label`, `curve` and `trail` |
 | `readouts` | Formulas shown as numbers |
 | `conserved` | Formulas that must stay constant, each with a tolerance |
+| `challenge` | An optional question, see [Challenges](#challenges) |
 
 Formulas have `+ - * / ^`, parentheses, the constant `pi`, and `sin cos tan asin acos atan sinh cosh tanh exp ln sqrt abs sign floor step min max atan2 hypot mod`.
 
@@ -157,11 +165,50 @@ Only step 3 may accept. (P7) The screen is not a sandbox: a Lean draft runs in t
 | OpenAI | `OPENAI_API_KEY` | none, `--model` is required |
 | OpenRouter | `OPENROUTER_API_KEY` | none, `--model` is required |
 
-## 11. IDE
+## 11. Agents
+
+`gp mcp` is a tool server for any agent that speaks the [Model Context Protocol](https://modelcontextprotocol.io) over standard input and output. It answers the stateless revision 2026-07-28 and the earlier ones from 2024-11-05. The IDE starts the same server by itself.
+
+The model proposes, and the simulator and the kernel decide. No tool returns a number or a statement that the model wrote.
+
+| Tool | What it does | Decided by |
+|---|---|---|
+| `list_scenes` | Scenes, sliders, readings, cited declarations and open questions | |
+| `run_scene` | Readings at a time, and every law with its error and tolerance | Simulator |
+| `sweep` | One reading against one slider, at up to 101 settings | Simulator |
+| `judge_challenge` | The right option of a question, after the learner has answered | Simulator |
+| `search_declarations`, `read_declaration` | Names, statements and source from the cloned libraries | Library |
+| `scene_format` | The rules for scene files, with an example | |
+| `check_scene` | Runs a scene at its defaults and at both ends of every slider | Simulator and library |
+| `save_scene` | Writes `scenes/<id>.gpscene.json` after the same check | Simulator and library |
+| `check_lean` | Checks every theorem of a file | Lean kernel |
+
+Five prompts set a way of working:
+
+| Role | Use | How it can fail, and what stops it |
+|---|---|---|
+| `tutor` | Learn by predicting, with one question at a time | It could give the answer away. The list of scenes shows questions without answers. |
+| `scene-author` | Turn a description or a page of a textbook into a simulation | It could draw wrong physics. A drifting law or an invented citation is refused. |
+| `prover` | State a claim with its assumptions and prove it | It could prove something else. The role has to name the gap between the statement and the request. |
+| `experimenter` | Look for a pattern with sweeps and try to break it | It could fit noise. Each sweep reports the worst law error. |
+| `referee` | Sort a claim into proved, measured, refuted or open | It could trust itself. Each verdict needs a declaration or a run. |
+
+Combined, they cover these uses: a lesson that adapts to a wrong prediction, a homework set whose answers are computed, the review of a manuscript's side claims, a search for a conserved quantity followed by its proof, and a map of which textbook results PhysLib still lacks.
+
+Rules:
+
+- A wrong name, slider, reading or value must be an error that lists the right ones. A silent default would answer another question.
+- `save_scene` must never replace a file or write outside `scenes/`. It is the only tool that writes to the project.
+- `check_lean` must refuse imports that can run programs (`Lean`, `Lake`, `Init`, `Std`). It is not a sandbox: a draft runs in the elaborator with the rights of the user.
+- The server reads the project folder and opens no network connection.
+
+## 12. IDE
 
 - **Overlay.** `ide/apply.sh` must turn a clean checkout of the pinned commit into the IDE with no manual step. `ide/export.sh` must reproduce the patch from that tree. (P3)
 - **Cuts.** Automatic update, feedback, onboarding, journal, debugger and collaboration panels are removed. (P4)
 - **Stage.** Lists the scenes, plays, pauses, scrubs and restarts, has a slider for each parameter, and shows charts, readouts, laws and Lean references. A click on a reference must open its source at the right line.
+- **Questions.** A scene shows its challenge, and a picked option runs both settings over each other. Any run can be kept for comparison.
+- **Agent tools.** The agent panel must offer the tools of section 11 from the first start, with nothing to install.
 - **Scene files.** The Stage must follow unsaved edits. An invalid file must show its error and keep the last good picture.
 - **Responsiveness.** Scenes open off the interface thread. While one opens, only the newest request may wait. (P5)
 - **Lean.** Highlighting, the Lean server through `lake serve`, and a goals panel that uses `$/lean/plainGoal` and `$/lean/plainTermGoal`.
@@ -169,18 +216,22 @@ Only step 3 may accept. (P7) The screen is not a sandbox: a Lean draft runs in t
 
 Actions: `stage::Open`, `stage::OpenToTheSide`, `stage::TogglePlay`, `stage::Restart`, `stage::ToggleGoals`.
 
-## 12. Web player
+## 13. Web player
 
 - It is a static site. `web/dist` must work from any folder of a web server and without network access.
-- `gp.wasm` exports `gp_alloc`, `gp_call` and `gp_free_result`. A request is JSON with `catalog`, `open`, `frame` or `close`, and the answer is `{"ok": ...}` or `{"error": "..."}`.
+- `gp.wasm` exports `gp_alloc`, `gp_call` and `gp_free_result`. A request is JSON with `catalog`, `open`, `frame`, `sample`, `judge` or `close`, and the answer is `{"ok": ...}` or `{"error": "..."}`.
+- The gallery shows every scene with a live preview and finds it by topic or by theorem.
+- A run can be kept. It then stays on the stage in grey and in the charts as dashed lines while the sliders move.
+- A sweep charts any reading against any slider with Nivo, and says whether every law held in every run.
+- The address carries the scene and the sliders, so a link reproduces what is on screen. Pictures export as PNG and charts as CSV.
 - Every chart must have a table view. Every control must work from the keyboard. Motion must start paused when the system asks for reduced motion.
 - `gp serve` must bind to the local machine and refuse other host names.
 
-## 13. Verified Rust
+## 14. Verified Rust
 
 `verified/src/lib.rs` uses safe Rust without floating point. `translate.sh` writes `lean/GpVerified.lean`, which must not be edited. Each public function must have a theorem in `lean/Specs.lean` that states that it returns and what it returns.
 
-## 14. Design propositions
+## 15. Design propositions
 
 | | Statement | Lean |
 |---|---|---|
@@ -193,19 +244,6 @@ Actions: `stage::Open`, `stage::OpenToTheSide`, `stage::TogglePlay`, `stage::Res
 | P7 | A sound check makes every accepted draft sound. | `Gate` |
 | P8 | Refreshing by hash equals indexing again. | `Index` |
 
-## 15. Roadmap
+## 16. Roadmap
 
-| | Milestone | Accepted when | Target |
-|---|---|---|---|
-| M1 | macOS build, signed | A clean Mac opens the app and plays all twelve scenes | Q1 2027 |
-| M2 | Elaborated index of PhysLib | Scanner and exporter agree on at least 99.5% of names | Q1 2027 |
-| M3 | Fields and electromagnetism | Gauss's law is checked on a moving charge | Q1 to Q2 2027 |
-| M4 | Deeper trim of Zed | 191 workspace crates, editor tests pass | Q2 2027 |
-| M5 | Scenes checked against Lean types | A changed type fails the scene at build time | Q2 to Q3 2027 |
-| M6 | CUDA, Metal and ROCm kernels | The planner is within 10% of the best device | Q2 to Q3 2027 |
-| M7 | Relativity and statistical ensembles | Averages match closed forms within three standard errors | Q3 to Q4 2027 |
-| M8 | Windows and Linux packages | Two machines produce the same hash | Q3 to Q4 2027 |
-| M9 | TPU through PJRT | Forces agree with the CPU to 1e-4 relative error | Q3 to Q4 2027 |
-| M10 | Study with learners | Protocol registered in advance, data published | Q2 to Q4 2027 |
-
-Targets are proposals and have not been matched to staffing.
+[ROADMAP.md](ROADMAP.md) lists the phases, their state and the test that ends each one.

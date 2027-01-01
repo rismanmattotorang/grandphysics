@@ -1,0 +1,22 @@
+[package]
+name = "gp-mcp"
+description = "GrandPhysics as tools for an AI agent, over the Model Context Protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# Without `providers`: an agent brings its own model.
+gp-ai = { path = "../gp-ai", default-features = false }
+gp-lean.workspace = true
+gp-repos.workspace = true
+gp-scene.workspace = true
+gp-sim.workspace = true

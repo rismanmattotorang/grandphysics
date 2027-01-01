@@ -19,6 +19,19 @@
   "lean": [
     { "name": "ClassicalMechanics.HarmonicOscillator.force_eq_linear", "role": "defines", "note": "Hooke's law for the spring." }
   ],
+  "challenge": {
+    "ask": "You hang a bob that is twice as heavy. How far does the spring stretch at the start?",
+    "to": { "m": 2 },
+    "reading": "stretch",
+    "at": 0,
+    "compare": "ratio",
+    "options": [
+      { "text": "As far as before", "range": [0.9, 1.1] },
+      { "text": "Nearly twice as far", "range": [1.7, 2.3] },
+      { "text": "Four times as far", "range": [3.5, 4.5] }
+    ],
+    "why": "The spring has to carry twice the weight, and by Hooke's law the stretch grows with the force."
+  },
   "state": [
     { "id": "px", "init": "x0", "rate": "vx" },
     { "id": "py", "init": "0 - l - 1.4*m*9.8/k", "rate": "vy" },

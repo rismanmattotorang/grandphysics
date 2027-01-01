@@ -4,11 +4,11 @@ Each phase rests on the one before it. A phase is **green** when every item in i
 
 | Phase | Goal | Status |
 |---|---|---|
-| [0. Foundation](#phase-0-foundation) | One simulator, proved design, a build that anyone can repeat | In progress |
-| [1. Visualization](#phase-1-visualization) | Fields, three dimensions and new physics | Planned |
-| [2. Experience](#phase-2-experience) | A learner predicts, tests and understands without a manual | Planned |
-| [3. Agents](#phase-3-agents) | AI that works with checked tools | Planned |
-| [4. Platforms](#phase-4-platforms) | The IDE on macOS, and real hardware | Planned |
+| [0. Foundation](#phase-0-foundation) | One simulator, proved design, a build that anyone can repeat | Done |
+| [1. Visualization](#phase-1-visualization) | Fields, three dimensions and new physics | Done |
+| [2. Experience](#phase-2-experience) | A learner predicts, tests and understands without a manual | Done |
+| [3. Agents](#phase-3-agents) | AI that works with checked tools | Done |
+| [4. Platforms](#phase-4-platforms) | The IDE on macOS, and real hardware | In progress |
 | [5. Launch](#phase-5-launch) | Website, film, README and paper | Planned |
 | [Later](#later) | What needs people, hardware or time we do not have yet | Open |
 
@@ -21,9 +21,9 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 - [x] Propositions P1 to P8 in Lean
 - [x] Stage, goals panel and Lean language in the IDE
 - [x] Web player and Tauri window
-- [ ] Specifications of the translated Rust, accepted by the kernel
-- [ ] Sweep script and continuous integration
-- [ ] `main` on GitHub and the local folder at the same commit
+- [x] Specifications of the translated Rust, accepted by the kernel
+- [x] Sweep script and continuous integration
+- [x] `main` on GitHub and the local folder at the same commit
 
 **Acceptance.** `scripts/sweep.sh` passes. CI is green on `main`.
 
@@ -53,10 +53,10 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 
 ## Phase 3. Agents
 
-- [ ] `gp mcp`: a tool server for any agent, with search, run, sweep, scene check and proof check
-- [ ] The IDE's own agent panel has these tools from the first start
-- [ ] Five roles as prompts: tutor, scene author, prover, experimenter, referee
-- [ ] Use cases and limits in `SPECS.md`
+- [x] `gp mcp`: a tool server for any agent, with search, run, sweep, scene check and proof check
+- [x] The IDE's own agent panel has these tools from the first start
+- [x] Five roles as prompts: tutor, scene author, prover, experimenter, referee
+- [x] Use cases and limits in `SPECS.md`
 
 **Acceptance.** A protocol test drives every tool. A wrong scene and a false proof are refused.
 

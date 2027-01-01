@@ -823,6 +823,7 @@ dependencies = [
  "gp-ai",
  "gp-compute",
  "gp-lean",
+ "gp-mcp",
  "gp-repos",
  "gp-scene",
  "gp-sim",
@@ -851,6 +852,20 @@ dependencies = [
  "rayon",
  "serde",
  "sha2 0.10.9",
+]
+
+[[package]]
+name = "gp-mcp"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "gp-ai",
+ "gp-lean",
+ "gp-repos",
+ "gp-scene",
+ "gp-sim",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

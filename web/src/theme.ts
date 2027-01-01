@@ -7,7 +7,7 @@ export interface Theme {
 }
 
 // The four data inks pass contrast and colour-vision checks on both surfaces.
-const LIGHT: Theme = {
+export const LIGHT: Theme = {
   dark: false,
   inks: {
     primary: "#2456e6",
@@ -19,7 +19,7 @@ const LIGHT: Theme = {
     text: "#0d1426",
   },
 };
-const DARK: Theme = {
+export const DARK: Theme = {
   dark: true,
   inks: {
     primary: "#5b8cff",

@@ -6,9 +6,11 @@
 //! rounds.
 
 mod gate;
+#[cfg(feature = "providers")]
 mod provider;
 
 pub use gate::{LeanGate, screen};
+#[cfg(feature = "providers")]
 pub use provider::{Model, Provider};
 
 use anyhow::{Result, bail};
@@ -78,6 +80,8 @@ pub fn scene_system() -> String {
          - Integrate with `state` (init and rate) when the motion solves a differential equation.\n\
          - Put every quantity that must stay constant in `conserved`; the scene is refused when it drifts beyond its tolerance.\n\
          - `idea` is one plain sentence. Each `explore` line names a slider and what the learner will see.\n\
+         - `challenge` is an optional question to answer before the run. It compares one readout at time `at` between two settings, \
+         `from` and `to`. `compare` is \"ratio\" or \"difference\". Each option has a `range` of results, and the simulator's result must fall in exactly one.\n\
          - Cite Lean declarations in `lean` only when the request lists them. Never invent a name.\n\n\
          Example:\n```json\n{}\n```",
         gp_sim::dsl::FUNCTIONS,
@@ -97,6 +101,9 @@ pub fn check_scene(json: &str) -> Result<gp_scene::SceneSpec> {
         if !c.holds() {
             bail!("the law {:?} drifts by {:.3e}, more than its tolerance {:.3e}", c.law, c.residual, c.tolerance);
         }
+    }
+    if let Some(c) = &spec.challenge {
+        gp_sim::judge(gp_sim::Source::File(json), c).map_err(|e| anyhow::anyhow!("the challenge: {e}"))?;
     }
     Ok(spec)
 }

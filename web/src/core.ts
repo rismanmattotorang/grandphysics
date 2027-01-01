@@ -117,8 +117,8 @@ interface Abi {
 export class Core {
   private constructor(private readonly abi: Abi) {}
 
-  static async load(): Promise<Core> {
-    const response = await fetch("./gp.wasm");
+  static async load(url = "./gp.wasm"): Promise<Core> {
+    const response = await fetch(url);
     if (!response.ok) throw new Error(`The physics core is missing (${response.status}). Run "npm run core".`);
     const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
     return new Core(instance.exports as unknown as Abi);

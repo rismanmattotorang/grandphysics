@@ -25,7 +25,7 @@ impl Library {
                             }
                         }
                     }
-                    Err(error) => log::warn!("{error:#}"),
+                    Err(error) => eprintln!("{error:#}"),
                 }
             }
             if ["lakefile.toml", "lakefile.lean"].iter().any(|f| folder.join(f).exists()) {
@@ -42,10 +42,14 @@ impl Library {
             let commit = gp_repos::head(&dir).unwrap_or_default();
             match gp_lean::index_tree(&dir, &name, &commit, None) {
                 Ok((index, _)) => library.repos.push((dir, index)),
-                Err(error) => log::warn!("indexing {}: {error:#}", dir.display()),
+                Err(error) => eprintln!("indexing {}: {error:#}", dir.display()),
             }
         }
         library
+    }
+
+    pub fn repos(&self) -> impl Iterator<Item = (&Path, &Index)> {
+        self.repos.iter().map(|(dir, ix)| (dir.as_path(), ix))
     }
 
     pub fn is_empty(&self) -> bool {

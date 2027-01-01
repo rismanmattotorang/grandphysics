@@ -73,7 +73,7 @@ cd web && npm install && npm run core && npm run data && cd ../desktop && cargo 
 
 ## What you can do
 
-**See a definition move.** Twelve scenes from PhysLib: oscillators, pendulums, orbits, waves, quantum tunnelling, blackbody radiation, an ideal gas, the twin paradox and a crystal chain. Each one links to the Lean source it draws.
+**See a definition move.** Twenty scenes from PhysLib: oscillators, pendulums, orbits, waves, quantum tunnelling, blackbody radiation, an ideal gas, the twin paradox and a crystal chain. Each one links to the Lean source it draws.
 
 **Break a law on purpose.** Every scene measures its own conservation law while it runs. Choose a bad integrator and the check turns red.
 

@@ -577,7 +577,7 @@ impl Scene for Custom {
 }
 
 /// A working file, used as the template for new scenes and in AI prompts.
-pub const EXAMPLE: &str = include_str!("../examples/spring-pendulum.gpscene.json");
+pub const EXAMPLE: &str = include_str!("../../../examples/spring-pendulum.gpscene.json");
 
 pub const SCHEMA_ID: &str = SCENE_SCHEMA;
 

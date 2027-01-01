@@ -4,12 +4,13 @@
 
 mod goals;
 mod lean;
-mod library;
 mod paint;
 mod stage;
+mod tools;
 
 pub use goals::GoalsPanel;
 pub use stage::StageView;
+pub use tools::serve_if_invoked;
 
 use gpui::{App, actions};
 use language::LanguageRegistry;
@@ -34,6 +35,7 @@ actions!(
 
 pub fn init(languages: Arc<LanguageRegistry>, cx: &mut App) {
     lean::register(&languages);
+    tools::register(cx);
     cx.observe_new(|workspace: &mut Workspace, _, _| {
         StageView::register(workspace);
         GoalsPanel::register(workspace);

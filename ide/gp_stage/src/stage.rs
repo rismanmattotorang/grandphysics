@@ -1,7 +1,7 @@
-use crate::library::Library;
 use crate::paint::{self, Palette, number};
 use crate::{Open, OpenToTheSide, Restart, TogglePlay};
 use editor::Editor;
+use gp_mcp::Library;
 use gp_scene::{Chart, Domain, LawCheck, ParamSpec, Params, Role, SceneSpec, Verdict};
 use gp_sim::Scene;
 use gpui::{
@@ -698,6 +698,7 @@ impl StageView {
     fn render_side(&self, wide: bool, cx: &mut Context<Self>) -> AnyElement {
         let Some(loaded) = &self.loaded else { return div().into_any_element() };
         let sliders: Vec<_> = loaded.spec.params.iter().enumerate().map(|(i, p)| self.render_param(i, p, cx)).collect();
+        let question = self.render_question(cx);
         let frame = loaded.scene.frame(self.t);
         let heading = |s: &'static str| div().pt_2().child(Label::new(s).size(LabelSize::XSmall).color(Color::Muted));
 
@@ -770,7 +771,7 @@ impl StageView {
             .children(sliders)
             .child(heading("Now"))
             .children(readouts)
-            .children(self.render_question(cx))
+            .children(question)
             .child(Divider::horizontal())
             .child(heading("Laws checked on this run"))
             .children(checks)

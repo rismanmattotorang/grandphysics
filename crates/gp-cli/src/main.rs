@@ -87,6 +87,8 @@ enum Cmd {
         #[arg(long)]
         import: Vec<String>,
     },
+    /// Serve the simulator, the Lean library and the checks to an AI agent (MCP over stdio).
+    Mcp,
     /// Measure the indexer, the renderer and the compute devices.
     Bench {
         /// Print JSON instead of a table.
@@ -423,6 +425,10 @@ fn main() -> Result<()> {
                 ProviderArg::Openrouter => Provider::OpenRouter,
             };
             ai(&root, kind, &request, &out, &Model::new(provider, model)?, rounds, project, import)
+        }
+        Cmd::Mcp => {
+            let (input, output) = (std::io::stdin().lock(), std::io::stdout().lock());
+            Ok(gp_mcp::serve(&gp_mcp::Tools::new(root), input, output)?)
         }
         Cmd::Bench { json } => bench::run(&root, json),
         Cmd::Serve { scene, port, web } => serve::run(&root.join(web), scene, port),

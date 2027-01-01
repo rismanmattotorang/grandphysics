@@ -1,0 +1,62 @@
+name: IDE for macOS
+# Builds the whole editor, which takes more than an hour, so only changes to the IDE start it.
+on:
+  push:
+    branches: [main]
+    paths: ["ide/**", ".github/workflows/ide.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ide-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, arch: arm64 }
+          - { runner: macos-15-intel, arch: x86_64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 350
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_RELEASE_FAST_DEBUG: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_DEV_BUILD_OVERRIDE_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./ide/apply.sh
+      - run: brew list cmake > /dev/null 2>&1 || brew install cmake
+      - name: Build
+        working-directory: zed
+        run: cargo build --profile release-fast -p zed
+      - name: Package
+        run: ./ide/bundle-macos.sh zed/target/release-fast/grandphysics
+      - name: The tool server answers
+        run: |
+          echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"run_scene","arguments":{"scene":"orbit"}}}' |
+            dist/GrandPhysics.app/Contents/MacOS/grandphysics --gp-mcp . | tee /dev/stderr | grep -q '"holds":true'
+      - name: The window opens
+        run: |
+          dist/GrandPhysics.app/Contents/MacOS/grandphysics --foreground examples/spring-pendulum.gpscene.json > app.log 2>&1 &
+          app=$!
+          sleep 45
+          screencapture -x dist/window.png || true
+          kill -0 $app
+          kill $app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grandphysics-macos-${{ matrix.arch }}
+          path: |
+            dist/*.zip
+            dist/window.png
+            app.log
+      - name: Tests
+        working-directory: zed
+        run: cargo test -p gp_stage
