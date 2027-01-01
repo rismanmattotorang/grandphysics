@@ -276,7 +276,10 @@ fn export(root: &Path, dir: &Path) -> Result<()> {
         })
         .collect();
     std::fs::create_dir_all(dir)?;
-    library::write(dir, &library::areas(&indexes, &catalog))?;
+    library::write(dir, &library::areas(&indexes, &catalog), |repo, path| {
+        let at = gp_repos::locate(root, repo).with_context(|| format!("{repo} is not cloned"))?.join(path);
+        std::fs::read_to_string(&at).with_context(|| format!("reading {}", at.display()))
+    })?;
     std::fs::write(dir.join("catalog.json"), serde_json::to_string(&catalog)?)?;
     std::fs::write(
         dir.join("bindings.json"),

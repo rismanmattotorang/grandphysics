@@ -125,15 +125,77 @@ struct Names<'a> {
     kinds: String,
 }
 
-/// Statements of one area, read when someone opens it.
+/// Everything to read in one area, loaded when someone opens it.
 #[derive(Serialize)]
 struct Full<'a> {
     path: &'a str,
-    decls: &'a [Decl],
+    /// The heading of the file and its first paragraph.
+    about: String,
+    /// Who wrote it, from the head of the file.
+    authors: String,
+    /// What the file says about its sections.
+    notes: Vec<String>,
+    /// The whole file, so that proofs can be read without a network.
+    source: String,
+    decls: Vec<Read<'a>>,
 }
 
-/// Writes `library.json` and one file for each area.
-pub fn write(dir: &Path, areas: &[Area]) -> Result<()> {
+#[derive(Serialize)]
+struct Read<'a> {
+    #[serde(flatten)]
+    decl: &'a Decl,
+    /// The note that speaks for this declaration.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    section: Option<usize>,
+    /// Declarations that its statement mentions.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    uses: Vec<&'a str>,
+}
+
+/// The heading and the first paragraph of a note, without the headings that only number the text.
+fn opening(note: &str) -> String {
+    let mut out: Vec<&str> = vec![];
+    for block in note.split("\n\n").map(str::trim).filter(|b| !b.is_empty()) {
+        let (heads, rest): (Vec<&str>, Vec<&str>) = block.lines().partition(|l| l.starts_with('#'));
+        if out.is_empty() {
+            out.extend(heads.first().map(|h| h.trim_start_matches('#').trim()));
+        } else if heads.iter().any(|h| h.to_lowercase().contains("table of contents") || h.contains("References")) {
+            break;
+        }
+        if !rest.is_empty() {
+            out.push(block.trim_start_matches(heads.join("\n").as_str()).trim());
+            break;
+        }
+    }
+    out.join("\n\n")
+}
+
+fn authors(source: &str) -> String {
+    let line = source.lines().take(12).find_map(|l| l.trim().strip_prefix("Authors:"));
+    line.map(|l| l.trim().to_owned()).unwrap_or_default()
+}
+
+/// Names in a statement that belong to the library. A name is looked up from the namespace of `d` outwards, as Lean does.
+fn mentions<'a>(d: &Decl, known: &BTreeSet<&'a str>) -> Vec<&'a str> {
+    let word = |c: char| c.is_alphanumeric() || "._'!?\u{2080}\u{2081}\u{2082}\u{2083}\u{2084}".contains(c);
+    let mut out: Vec<&str> = vec![];
+    for token in d.signature.split(|c| !word(c)).map(|t| t.trim_matches('.')).filter(|t| t.chars().count() > 2) {
+        let spaces = || d.name.match_indices('.').rev().map(|(i, _)| &d.name[..i]);
+        let inside = |t: &str| spaces().find_map(|space| known.get(format!("{space}.{t}").as_str()));
+        // `H.energyLevel` may be a field of the variable `H`, so its tail counts inside the namespace.
+        let found = inside(token)
+            .or_else(|| known.get(token))
+            .or_else(|| token.split_once('.').filter(|(_, t)| t.chars().count() > 2).and_then(|(_, t)| inside(t)));
+        if let Some(hit) = found.filter(|h| **h != d.name && !out.contains(*h)) {
+            out.push(hit);
+        }
+    }
+    out.truncate(12);
+    out
+}
+
+/// Writes `library.json` and one file for each area. `source` reads a file of a library.
+pub fn write(dir: &Path, areas: &[Area], source: impl Fn(&str, &str) -> Result<String>) -> Result<()> {
     let folder = dir.join("library");
     std::fs::create_dir_all(&folder)?;
     let listed: Vec<_> = areas
@@ -154,9 +216,28 @@ pub fn write(dir: &Path, areas: &[Area]) -> Result<()> {
         })
         .collect();
     std::fs::write(dir.join("library.json"), serde_json::to_string(&listed)?)?;
+    let known: BTreeSet<&str> = areas.iter().flat_map(Area::decls).map(|d| d.name.as_str()).collect();
     for a in areas {
-        let full: BTreeMap<_, _> =
-            a.modules.iter().map(|(m, e)| (m, Full { path: &e.path, decls: &e.decls })).collect();
+        let mut full = BTreeMap::new();
+        for (module, e) in &a.modules {
+            let text = source(a.repo, &e.path)?;
+            let notes = gp_lean::notes(&text);
+            let decls = e.decls.iter().map(|decl| Read {
+                decl,
+                // The first note is about the file, which is shown apart.
+                section: notes.iter().rposition(|n| n.line <= decl.line).filter(|k| *k > 0),
+                uses: mentions(decl, &known),
+            });
+            let file = Full {
+                path: &e.path,
+                about: notes.first().map(|n| opening(&n.text)).unwrap_or_default(),
+                authors: authors(&text),
+                notes: notes.iter().map(|n| opening(&n.text)).collect(),
+                decls: decls.collect(),
+                source: text,
+            };
+            full.insert(module, file);
+        }
         std::fs::write(folder.join(format!("{}.json", a.id)), serde_json::to_string(&full)?)?;
     }
     Ok(())
@@ -183,6 +264,38 @@ mod tests {
     }
 
     #[test]
+    fn notes_open_with_their_heading_and_first_paragraph() {
+        let note = "# Fresnel\n\n## i. Overview\n\nLight at a surface.\nTwo lines.\n\n## ii. Key results\n\n- a";
+        assert_eq!(opening(note), "Fresnel\n\nLight at a surface.\nTwo lines.");
+        assert_eq!(opening("### A.1. Helpers"), "A.1. Helpers");
+        assert_eq!(opening("## Title\nText"), "Title\n\nText");
+        assert_eq!(opening("# T\n\n## iii. Table of contents\n\n- A"), "T");
+    }
+
+    #[test]
+    fn mentioned_names_are_found_from_the_inside_out() {
+        let d = Decl {
+            name: "Optics.Snell.law".into(),
+            kind: DeclKind::Theorem,
+            signature: "(g : Geometry) : g.angle = Snell.index * other ∧ law".into(),
+            doc: None,
+            line: 1,
+            end: 1,
+            sorry: false,
+            private: false,
+        };
+        let known = BTreeSet::from([
+            "Geometry",
+            "Optics.Geometry",
+            "Optics.Snell.index",
+            "Optics.Snell.law",
+            "index",
+            "Optics.angle",
+        ]);
+        assert_eq!(mentions(&d, &known), ["Optics.Geometry", "Optics.angle", "Optics.Snell.index"]);
+    }
+
+    #[test]
     fn every_declaration_lands_in_exactly_one_area() {
         let decl = |name: &str, kind| Decl {
             name: name.into(),
@@ -190,6 +303,7 @@ mod tests {
             signature: ": Prop".into(),
             doc: None,
             line: 1,
+            end: 1,
             sorry: false,
             private: false,
         };

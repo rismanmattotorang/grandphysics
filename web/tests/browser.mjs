@@ -74,11 +74,31 @@ try {
   await page.keyboard.press("/");
   await page.keyboard.type("hydrogenatom energylevel_eq");
   await page.locator(".lean summary").first().click();
-  await page.locator(".lean pre", { hasText: "rydbergEnergy" }).waitFor();
+  await page.locator(".lean pre", { hasText: "rydbergEnergy" }).first().waitFor();
   await page.locator(".lean a", { hasText: "See it move" }).first().click();
   await page.locator("h1", { hasText: "Hydrogen" }).waitFor();
   await page.goto(`${url}#library/${encodeURIComponent("Sᵥₙ_le_log_d")}`);
-  await page.locator(".lean pre", { hasText: "Real.log" }).waitFor();
+  await page.locator(".lean pre", { hasText: "Real.log" }).first().waitFor();
+  await page.locator(".lean h4", { hasText: "Explanation" }).waitFor();
+  await page.locator(".source pre", { hasText: ":=" }).first().waitFor({ state: "attached" });
+  // Every declaration of every area has a statement, its source, and the section or file it stands in.
+  const list = await (await fetch(`${url}data/library.json`)).json();
+  let bare = 0;
+  for (const a of list) {
+    const full = await (await fetch(`${url}data/library/${a.id}.json`)).json();
+    for (const m of a.modules) {
+      const f = full[m.module];
+      const lines = f.source.split("\n");
+      assert.equal(f.decls.length, m.names.length, m.module);
+      f.decls.forEach((d, i) => {
+        assert.equal(d.name, m.names[i]);
+        const source = lines.slice(d.line - 1, d.end).join("\n");
+        assert(source.includes(d.name.split(".").at(-1)) && source.includes(d.kind), `${d.name} has the wrong source`);
+        bare += !(d.doc || f.notes[d.section] || f.about || d.uses);
+      });
+    }
+  }
+  console.log(`${bare} declarations have no note of any kind in the source.`);
   const areas = await page.goto(`${url}#library`).then(() => page.locator(".areas a").first().waitFor()).then(() => page.$$eval(".areas a", (a) => a.map((l) => l.getAttribute("href"))));
   for (const area of areas) {
     await page.goto(url + area);
