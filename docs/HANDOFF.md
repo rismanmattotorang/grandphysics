@@ -10,6 +10,8 @@ For whoever continues the work, with nothing but this repository. Read `CLAUDE.m
   - To try it: `gp ai download`, then `gp ask "How long does a ball fall from 20 m?"`.
   - To check a new model: add it to `crates/gp-local/models.json` with its revision and checksum, then run `GP_TEST_MODEL=<file> cargo test --release -p gp-local --test model`.
 - **Retrieval over a graph of the library** (Phases 10 and 11) is separate work on branch `claude/project-thread-g2zoar`.
+- **Packages of the IDE** (Phase 4): `.github/workflows/ide.yml` builds, starts and tests all four. It takes one to two hours, longer when GitHub has few Macs free, and runs for a pull request only when the packaging changes. The package for Linux is built on Ubuntu 22.04 for an old glibc and started on 24.04, because the software graphics driver of 22.04 leaves the window black.
+- `gp check` fails when PhysLib changes the text of a cited declaration. Read the scene again, then run `gp check --accept`.
 - Pull request 3 updates an old branch only. It is not needed, and the owner can close it.
 
 When a scene is added, the counts change in `README.md`, `ROADMAP.md`, `site/index.html`, `site/check.mjs`, `site/film/film.ts`, `site/public/media/film.vtt`, `paper/main.tex` and the table in `paper/appendix.tex`. Take them from `gp check` and `gp coverage`. The paper has to stay at 10 pages.
@@ -33,7 +35,7 @@ Branch `claude/project-thread-g2zoar`. Read [knowledge.md](knowledge.md) first.
 ## Next
 
 - Areas without a scene: only the tools for Lean, which have nothing to draw.
-- From an older plan, never done: a deeper trim of Zed, scenes checked against the types of their Lean definitions, and packages for Windows and Linux.
+- From an older plan, never done: a deeper trim of Zed than the one in `ide/grandphysics.patch`.
 - The table under "Later" in `ROADMAP.md` needs accounts, hardware, a budget or people.
 - In a cloud container without `release.lean-lang.org`, unzip Lean from its GitHub release and run `elan toolchain link leanprover/lean4:v4.37.1 <folder>`.
 

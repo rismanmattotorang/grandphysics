@@ -40,7 +40,7 @@ You can also skip the build. Every successful [IDE](https://github.com/rismanmat
 |---|---|---|
 | Mac with Apple silicon | `grandphysics-macos-arm64` | Open `GrandPhysics.app`. macOS blocks the first start, because Apple has not signed it. Allow it under *System Settings > Privacy & Security > Open Anyway*. |
 | Mac with an Intel processor | `grandphysics-macos-x86_64` | The same |
-| Linux with an x86-64 processor | `grandphysics-linux-x86_64` | Unpack it and run `bin/grandphysics`. `./install.sh` adds it to the menu, and `./install.sh --remove` takes it away. It needs glibc 2.35 and a Vulkan driver. |
+| Linux with an x86-64 processor | `grandphysics-linux-x86_64` | Unpack it and run `bin/grandphysics`. `./install.sh` adds it to the menu, and `./install.sh --remove` takes it away. It needs glibc 2.35 and a Vulkan driver. On a computer without a graphics card, use Ubuntu 24.04 or newer: the window stays black with the software driver of Ubuntu 22.04 (Mesa 23.2). |
 | Windows with an x86-64 processor | `grandphysics-windows-x86_64` | Unpack it and run `grandphysics.exe`. It is not signed, so Windows warns at the first start. Choose *More info > Run anyway*. |
 
 After your own build, `ide/bundle-macos.sh`, `ide/bundle-linux.sh` or `ide/bundle-windows.sh` packs the binary in the same way.

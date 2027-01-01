@@ -8,7 +8,7 @@ Each phase rests on the one before it. A phase is **green** when every item in i
 | [1. Visualization](#phase-1-visualization) | Fields, three dimensions and new physics | Done |
 | [2. Experience](#phase-2-experience) | A learner predicts, tests and understands without a manual | Done |
 | [3. Agents](#phase-3-agents) | AI that works with checked tools | Done |
-| [4. Platforms](#phase-4-platforms) | The IDE on macOS, Linux and Windows, built and tested on hosted machines | In progress |
+| [4. Platforms](#phase-4-platforms) | The IDE on macOS, Linux and Windows, built and tested on hosted machines | Done |
 | [5. Launch](#phase-5-launch) | Website, film, README and paper | Done |
 | [6. Coverage](#phase-6-coverage) | All of PhysLib can be read, and every area of physics in it has a scene | Done |
 | [7. Local AI](#phase-7-local-ai) | Strong small models run on the learner's own machine | Done |
@@ -73,8 +73,8 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 - [x] IDE build for macOS, on Intel and Apple silicon, in CI
 - [x] The IDE starts on macOS, and the Stage plays a scene there
 - [x] The IDE's tests pass on macOS, on Intel and Apple silicon
-- [ ] IDE for Linux, packed, started and tested
-- [ ] IDE for Windows, packed, started and tested
+- [x] IDE for Linux, packed, started and tested
+- [x] IDE for Windows, packed, started and tested
 - [x] The tools for Zed's debugger are cut, since its panel was already gone. More cuts would make the patch larger and each upgrade of Zed harder, so none are planned.
 
 **Acceptance.** One CI run leaves an application for each system, and the Stage plays a scene in each.

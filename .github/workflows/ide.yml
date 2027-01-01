@@ -84,7 +84,8 @@ jobs:
       fail-fast: false
       matrix:
         include: *machines
-    runs-on: ${{ matrix.runner }}
+    # Ubuntu 22.04 builds for an old glibc, but its software graphics driver leaves the window black.
+    runs-on: ${{ matrix.runner == 'ubuntu-22.04' && 'ubuntu-24.04' || matrix.runner }}
     timeout-minutes: 30
     env:
       # Hosted machines draw without a graphics card.
@@ -107,7 +108,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq xvfb xdotool imagemagick openbox mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 libasound2
+          sudo apt-get install -yq xvfb xdotool imagemagick openbox mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0
       - name: The tool server answers
         run: |
           echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"run_scene","arguments":{"scene":"orbit"}}}' |
