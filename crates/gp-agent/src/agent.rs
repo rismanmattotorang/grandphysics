@@ -454,7 +454,8 @@ impl Agent {
         talk.messages.push(Message::user(self.compose(ask, &evidence, &topics, &extra)));
 
         let mut seen: Vec<(String, Value, String)> = vec![];
-        let (mut repeats, mut closing, mut repaired, mut nudged, mut counted) = (0, false, false, false, false);
+        let (mut repeats, mut closing, mut closed, mut repaired, mut nudged, mut counted) =
+            (0, false, false, false, false, false);
         // One budget for the whole question, or each step would think anew.
         let mut thoughts = self.parts.thoughts.unwrap_or(match settings.thinking {
             Thinking::Quick => 0,
@@ -472,7 +473,9 @@ impl Agent {
             messages.extend(talk.messages.iter().cloned());
             let req = ChatRequest {
                 messages,
-                tools: self.specs(chat),
+                // A small model that still asks for tools after the last one gets a prompt without them, so it has to
+                // answer. Cloud providers refuse a conversation with calls and no tools.
+                tools: if closed && small { vec![] } else { self.specs(chat) },
                 thinking: settings.thinking,
                 reasoning_limit: small.then_some(thoughts),
                 max_tokens: settings.limits.answer_tokens,
@@ -535,11 +538,13 @@ impl Agent {
                     talk.messages.push(Message::user("Give your answer now."));
                     continue;
                 }
-                if reply.stop == Stop::Length {
-                    screen.say("*The answer reached its length limit. Ask me to go on, or raise the limit in the AI settings.*");
+                match reply.stop {
+                    Stop::Length => screen.say("*The answer reached its length limit. Ask me to go on, or raise the limit in the AI settings.*"),
+                    Stop::Circles => screen.say("*The model began to repeat itself, so I stopped it. Ask again in other words, or choose a larger model.*"),
+                    _ => {}
                 }
                 let problems = if self.parts.checks { self.problems(&text) } else { vec![] };
-                if !problems.is_empty() && !repaired && reply.stop != Stop::Length {
+                if !problems.is_empty() && !repaired && !matches!(reply.stop, Stop::Length | Stop::Circles) {
                     repaired = true;
                     let list = problems.join(". ");
                     screen.say(&format!(
@@ -560,6 +565,7 @@ impl Agent {
                     && self.parts.checks
                     && self.parts.tools
                     && !counted
+                    && reply.stop != Stop::Circles
                     && out.facts.is_empty()
                     && worked_out(ask.text, &text)
                 {
@@ -591,11 +597,11 @@ impl Agent {
                 };
                 talk.messages.push(Message::tool(c, text));
             }
-            if ended && repeats > MAX_REPEATS + 2 {
+            if ended && closed {
                 screen.say("*I used all tool steps without reaching an answer. Ask again in another way, or raise the limit in the AI settings.*");
                 break;
             }
-            repeats += usize::from(ended);
+            closed = ended;
             if (out.steps >= settings.limits.steps || repeats > MAX_REPEATS) && !closing {
                 closing = true;
                 if let Some(m) = talk.messages.last_mut() {

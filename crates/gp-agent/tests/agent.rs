@@ -189,6 +189,11 @@ fn the_step_limit_of_the_settings_holds() {
     let chat = Script::new(false, vec![n(1), n(2), say("Done.")]);
     r.ask(&chat, "What is the energy of a photon?").unwrap();
     assert!(chat.asked(2).messages.last().unwrap().text.contains("That was the last tool"));
+    // A small model that does not listen loses its tools, and so it answers.
+    let chat = Script::new(true, vec![n(3), n(4), n(5), say("Done without it.")]);
+    let a = r.ask(&chat, "What is the energy of a photon?").unwrap();
+    assert!(a.last == "Done without it." && !a.text.contains("without reaching"), "{}", a.text);
+    assert!(!chat.asked(2).tools.is_empty() && chat.asked(3).tools.is_empty());
 }
 
 #[test]
