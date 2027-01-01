@@ -11,17 +11,23 @@ At the pinned PhysLib commit the graph has 36,567 things and 179,038 links.
 | Declaration | 32,684 | The index of PhysLib, PhyslibAlpha and QuantumInfo |
 | Section | 3,465 | Notes that authors wrote above parts of a file |
 | Scene | 46 | The built-in scenes |
-| Concept | 372 | Physics Subject Headings (PhySH) that some text in the library names, and the wider ones above them |
+| Concept | 284 | Physics Subject Headings (PhySH) that some text in the library names, and the wider ones above them |
 
 | Link | Count | Found by | Its evidence |
 |---|---|---|---|
 | uses | 134,574 | A name in the source of a declaration, looked up the way Lean resolves names | File and line of the mention |
 | part of | 30,139 | The section above a declaration | File and line |
-| is about | 13,816 | A name of a concept in a title or an explanation | File and line of the text |
-| draws, checks itself against | 94, 97 | The references of a scene | The scene |
-| is a kind of, is related to | 291, 27 | PhySH | The DOI of the concept |
+| is about | 6,896 | A name of a concept, in singular or plural, in a title or an explanation | File and line of the text |
+| draws, checks itself against | 93, 98 | The references of a scene | The scene |
+| is a kind of, is related to | 221, 25 | PhySH | The DOI of the concept |
 
 No language model writes into the graph, so it contains no invented fact. Each kind of link may join only certain kinds of things (`Relation::joins`). `gp know check` tests this for every link, and looks up each `uses` link again in the line that it names.
+
+The `uses` links are read from text, because that needs no Lean build. CI compares them with the library as Lean compiled it. 85 % of them are right, and they are 52 % of all compiled ones. Most of the rest never stand in the text: notation, instances and lemmas that tactics find. The others are names that the text could mean and Lean resolves differently.
+
+Concepts were first matched by word stems. That made 513 declarations about *Crystallization* because they say "crystal", and 433 about *Betweenness* because they say "between". Now a name must appear with its own words, in singular or plural, and a short list leaves out names that mean something else in mathematics, such as *Stars* and *Domains*. Half of the concept links went, and the results below stayed the same.
+
+`Knowledge::next` uses the links to say what to open after a scene. It follows only what the scene's theorems use or are used by, and what two scenes share, and gives that link as the reason. Scenes with a similar description were tried first and left out: they put an entangled pair beside an ideal gas.
 
 ## How a question is answered
 

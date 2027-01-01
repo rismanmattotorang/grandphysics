@@ -220,7 +220,12 @@ impl Search {
             let cited = graph.around(scene).filter(|l| set.links && l.1.relation.is_cited()).map(|l| l.0);
             cited.max_by(|a, b| fit(*a).total_cmp(&fit(*b)).then(b.cmp(a)))
         };
-        merge(library, scenes, intent, partner)
+        // A question that is the title of a scene wants that scene. One that only contains it asks for more.
+        let titled = scenes.first().is_some_and(|&(n, _)| {
+            let title = terms.of(&graph.nodes[n as usize].title);
+            title.len() > 1 && title.iter().all(|t| topic.contains(t)) && topic.iter().all(|t| title.contains(t))
+        });
+        merge(library, scenes, intent, titled, partner)
     }
 }
 
@@ -239,12 +244,13 @@ fn merge(
     library: Vec<(u32, f32)>,
     scenes: Vec<(u32, f32)>,
     intent: Intent,
+    titled: bool,
     partner: impl Fn(u32) -> Option<u32>,
 ) -> Vec<(u32, f32)> {
     let (every, at, count) = match intent {
         Intent { scene: true, theorem: false } => (1, 0, 4),
         Intent { scene: true, theorem: true } => (4, 2, 4),
-        _ => (6, 2, 2),
+        _ => (6, if titled { 0 } else { 2 }, 2),
     };
     let mut out: Vec<(u32, f32)> = vec![];
     let mut scenes = scenes.into_iter().take(count);

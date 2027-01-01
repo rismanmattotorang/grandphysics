@@ -22,7 +22,7 @@ If you distribute the built IDE, you must also offer its complete source under t
 ## Used but not included
 
 - [Zed](https://github.com/zed-industries/zed): GPL-3.0-or-later. Its UI framework [GPUI](https://github.com/zed-industries/gpui) is Apache-2.0.
-- [PhysLib](https://github.com/leanprover-community/physlib): Apache-2.0. GrandPhysics cites its declaration names and shows its source. It is cloned, never copied into this repository. The data that `gp export` writes for the web player, also for the published one, holds its source files unchanged, with their copyright headers, and the Library page names the authors. The full license is in [PhysLib's repository](https://github.com/leanprover-community/physlib/blob/master/LICENSE).
+- [PhysLib](https://github.com/leanprover-community/physlib): Apache-2.0. GrandPhysics cites its declaration names and shows its source. It is cloned and not part of this repository, except that `crates/gp-cli/src/cited.json` quotes the definitions and statements that the scenes cite, for comparison. The data that `gp export` writes for the web player, also for the published one, holds its source files unchanged, with their copyright headers, and the Library page names the authors. The full license is in [PhysLib's repository](https://github.com/leanprover-community/physlib/blob/master/LICENSE).
 - [tree-sitter-lean](https://github.com/Julian/tree-sitter-lean): MIT.
 - IBM Plex Sans and IBM Plex Mono: SIL Open Font License 1.1.
 
