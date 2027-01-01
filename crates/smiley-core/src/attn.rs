@@ -286,6 +286,14 @@ fn scores(q: &[f32], kf: &[f32], vis: usize, hd: usize, scale: f32, s: &mut [f32
             return unsafe { scores_avx2(q, kf, vis, hd, scale, s) };
         }
     }
+    // grandphysics: NEON, here and in `mix`.
+    #[cfg(target_arch = "aarch64")]
+    {
+        if hd.is_multiple_of(8) {
+            // SAFETY: NEON is part of the base instruction set; `kf` holds at least `vis · hd` floats.
+            return unsafe { crate::neon::scores(q, kf, vis, hd, scale, s) };
+        }
+    }
     for (j, sj) in s.iter_mut().enumerate().take(vis) {
         let k = &kf[j * hd..(j + 1) * hd];
         *sj = q.iter().zip(k).map(|(a, b)| a * b).sum::<f32>() * scale;
@@ -302,6 +310,13 @@ fn mix(o: &mut [f32], alpha: f32, p: &[f32], vf: &[f32], hd: usize) {
         {
             // SAFETY: features checked; `vf` holds at least `p.len() · hd` floats.
             return unsafe { mix_avx2(o, alpha, p, vf, hd) };
+        }
+    }
+    #[cfg(target_arch = "aarch64")]
+    {
+        if hd.is_multiple_of(8) {
+            // SAFETY: as above; `vf` holds at least `p.len() · hd` floats.
+            return unsafe { crate::neon::mix(o, alpha, p, vf, hd) };
         }
     }
     if alpha != 1.0 {

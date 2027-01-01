@@ -98,19 +98,32 @@ impl QuantAct {
         {
             if crate::simd::have_avx2() {
                 // SAFETY: AVX2 checked above.
-                unsafe { self.fill_avx2(x) };
+                unsafe { self.fill_vector(x) };
                 return;
             }
         }
+        // grandphysics: NEON, which every 64-bit ARM system has.
+        #[cfg(target_arch = "aarch64")]
+        {
+            // SAFETY: NEON is part of the base instruction set.
+            unsafe { self.fill_vector(x) };
+        }
+        #[cfg(not(target_arch = "aarch64"))]
         self.fill_scalar(x);
     }
 
     /// The vector `fill`: the same scales from the same scalar arithmetic, the codes
     /// eight at a time. It runs four times per layer per token, serially, and was a
     /// tenth of a SmolLM2 decode step on four threads (round 13).
-    #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "avx2")]
-    unsafe fn fill_avx2(&mut self, x: &[f32]) {
+    // grandphysics: one body for both instruction sets; it was `fill_avx2`.
+    #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+    #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2"))]
+    #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+    unsafe fn fill_vector(&mut self, x: &[f32]) {
+        #[cfg(target_arch = "aarch64")]
+        use crate::neon as simd;
+        #[cfg(target_arch = "x86_64")]
+        use crate::simd;
         assert_eq!(
             x.len() % 32,
             0,
@@ -129,11 +142,11 @@ impl QuantAct {
         let mut codes = [0i8; 32];
         if x.len().is_multiple_of(256) {
             for blk in x.chunks_exact(256) {
-                let amax = crate::simd::absmax(blk);
+                let amax = simd::absmax(blk);
                 let d = if amax > 0.0 { amax / 127.0 } else { 0.0 };
                 let inv = if d > 0.0 { 1.0 / d } else { 0.0 };
                 for half in blk.chunks_exact(32) {
-                    crate::simd::quantize32(half.as_ptr(), inv, codes.as_mut_ptr());
+                    simd::quantize32(half.as_ptr(), inv, codes.as_mut_ptr());
                     self.qk.extend_from_slice(&codes);
                     for run in codes.chunks_exact(16) {
                         self.bsums.push(run.iter().map(|&q| q as i16).sum());
@@ -143,10 +156,10 @@ impl QuantAct {
             }
         }
         for blk in x.chunks_exact(32) {
-            let amax = crate::simd::absmax(blk);
+            let amax = simd::absmax(blk);
             let d = if amax > 0.0 { amax / 127.0 } else { 0.0 };
             let inv = if d > 0.0 { 1.0 / d } else { 0.0 };
-            crate::simd::quantize32(blk.as_ptr(), inv, codes.as_mut_ptr());
+            simd::quantize32(blk.as_ptr(), inv, codes.as_mut_ptr());
             self.q.extend_from_slice(&codes);
             for j in 0..8 {
                 self.lane_sums
@@ -448,7 +461,7 @@ pub fn quantize_row_q4_k(x: &[f32], out: &mut Vec<u8>) {
 /// `get_scale_min_k4` from `ggml-quants.c`: unpack the 6-bit scale and min for
 /// sub-block `j` of a k-quant super-block out of the 12 packed bytes.
 #[inline(always)]
-fn scale_min_k4(j: usize, q: &[u8]) -> (u8, u8) {
+pub(crate) fn scale_min_k4(j: usize, q: &[u8]) -> (u8, u8) {
     if j < 4 {
         (q[j] & 63, q[j + 4] & 63)
     } else {
@@ -596,6 +609,15 @@ pub fn dot(fmt: Format, w: &[u8], a: &QuantAct) -> f32 {
             return unsafe { crate::simd::dot(fmt, w, a) };
         }
     }
+    #[cfg(target_arch = "aarch64")]
+    {
+        if crate::neon::have_dot() {
+            let mut o = [0.0f32];
+            // SAFETY: feature checked; the lengths are those that `dot_scalar` asserts on.
+            unsafe { crate::neon::dot_batch(fmt, w, std::slice::from_ref(a), &mut o) };
+            return o[0];
+        }
+    }
     dot_scalar(fmt, w, a)
 }
 
@@ -614,6 +636,13 @@ pub fn dot_batch(fmt: Format, w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
             // SAFETY: feature checked immediately above; the length preconditions are
             // the same ones `matmul` already guarantees for `dot`.
             return unsafe { crate::simd::dot_batch(fmt, w, acts, out) };
+        }
+    }
+    #[cfg(target_arch = "aarch64")]
+    {
+        if crate::neon::have_dot() {
+            // SAFETY: as above.
+            return unsafe { crate::neon::dot_batch(fmt, w, acts, out) };
         }
     }
     for (b, a) in acts.iter().enumerate() {

@@ -17,11 +17,12 @@ Local models run on **Smiley Core**, the inference engine of [Nafs-Aql](https://
 | The MiniCPM5 pre-tokenizer and chat template | The default model needs them |
 | Llama models whose heads are wider than the hidden size | MiniCPM5 1B is one, and was refused |
 | `Engine::reading` and `Engine::cost` | To show progress while a long conversation is read |
-| `simd_name` no longer reports NEON | There are no NEON kernels yet, so the name was wrong |
+| NEON kernels in `neon.rs`, for weights, attention, `exp` and the cache | Apple silicon and other ARM machines ran portable code |
+| `simd_name` reports NEON only where its kernels run | The name was wrong before |
 
 **Check.** We compared tokens with the Hugging Face `tokenizers` package on 60 KB of text from this repository. MiniCPM5 gave 9,664 of 9,664 equal tokens, and Qwen3 gave 9,363 of 9,363.
 
-**Limits.** The engine uses the CPU only. It has AVX2 and AVX-512 kernels. On Apple silicon it runs portable code, which is slower and which we have not timed.
+**Limits.** The engine uses the CPU only. It has kernels for AVX2 and NEON. The NEON kernels give the same sums as the portable code to the last bit, which a test checks for every format.
 
 ## Local models
 
@@ -62,6 +63,14 @@ Measured with `cargo run --release -p gp-local --example chat` on 4 cores of a 2
 | VibeThinker 3B | 42 tokens/s | 15 tokens/s |
 | Qwen3 4B Thinking | 30 tokens/s | 10 tokens/s |
 
+The same program on GitHub's machines, with MiniCPM5 1B and one question of about 840 tokens, one run each on 1 January 2027. These machines are shared, so a computer of one's own may be faster.
+
+| Machine | Reads | Writes |
+|---|---|---|
+| Windows, AMD EPYC 7763, 2 cores, AVX2 | 70 tokens/s | 30 tokens/s |
+| Intel Mac, Core i7-8700B, 4 cores, AVX2 | 65 tokens/s | 29 tokens/s |
+| Apple M1, virtual, 3 cores, portable code | 18 tokens/s | 9 tokens/s |
+
 Writing is limited by memory, because each token reads all weights once. The estimate `0.7 × bandwidth / file size` gives 43, 19, 15 and 12 tokens/s here, so GrandPhysics uses it to say whether a model is slow before it is downloaded.
 
 Reading is the larger cost for an agent. At 49 tokens/s, a system prompt of 4,000 tokens takes 80 seconds. So the prompt must be short, and its beginning must never change, because the engine keeps what it has read.
@@ -100,4 +109,4 @@ The harness is the program around the model: what it is shown, which tools it ma
 
 Smiley Core has no GPU code. A learner with an NVIDIA, AMD or Apple GPU can run a local server such as Ollama, LM Studio or llama.cpp, and GrandPhysics uses it like a local model: no key, and nothing leaves the machine. The container has no GPU, so this path is tested against a server on the CPU only.
 
-Next steps for the engine, by expected gain: NEON kernels for Apple silicon, the looped architecture of Nanbeige, then GPU kernels through `wgpu`, which `gp-compute` uses already.
+Next steps for the engine, by expected gain: the looped architecture of Nanbeige, then GPU kernels through `wgpu`, which `gp-compute` uses already.
