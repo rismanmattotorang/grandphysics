@@ -53,6 +53,7 @@ pub trait Scene: Send {
 - **Budget.** `frame` must take less than 2 ms at the 99th percentile on one core at 2.1 GHz. `open` must take less than 50 ms, or 300 ms for a scene that integrates hundreds of bodies.
 - **Law checks.** A check holds a law in words, a residual, a tolerance and optionally the Lean theorem. It passes when `residual <= tolerance`. A scene must have at least one.
 - **References.** Every Lean name must exist in an indexed repository. `gp check` fails otherwise, and also when the cited declaration contains `sorry`.
+- **Meaning.** A name can stay while its meaning changes. `crates/gp-cli/src/cited.json` holds the text that each scene was written from: the whole source of a definition, and the statement of a theorem. `gp check` must fail when a built-in scene cites a declaration whose text is now different, or cites a theorem as a definition or the other way around. After a person has reread the scene, `gp check --accept` stores the new text. The comparison covers the cited declaration itself, not the ones it is built from.
 - **Integrators.** A system that conserves energy must use a closed form, a symplectic method, or a higher-order method whose measured drift stays within the tolerance. Explicit Euler is allowed only as a choice that is labeled as such. (P1)
 
 ### Parameters

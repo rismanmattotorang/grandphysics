@@ -1,6 +1,7 @@
 //! `gp`: everything GrandPhysics does, without the IDE.
 
 mod bench;
+mod cited;
 mod library;
 mod serve;
 
@@ -30,13 +31,16 @@ struct Cli {
 enum Cmd {
     /// List the built-in scenes.
     Scenes,
-    /// Run every law check and confirm that every cited Lean name exists.
+    /// Run every law check and confirm that every cited Lean declaration exists and says what the scene was written from.
     Check {
         /// Also check these .gpscene.json files.
         files: Vec<PathBuf>,
         /// Also look up every cited name in an index that `lean/GPExport.lean` wrote.
         #[arg(long)]
         exact: Option<PathBuf>,
+        /// Take the present text of every cited declaration as read. Reread the scenes that `gp check` names first.
+        #[arg(long)]
+        accept: bool,
     },
     /// Print one frame as JSON.
     Frame {
@@ -200,8 +204,10 @@ fn read_index(file: &Path) -> Result<Index> {
     serde_json::from_slice(&text).with_context(|| format!("{} is not an index", file.display()))
 }
 
-fn check(root: &Path, files: &[PathBuf], exact: Option<&Path>) -> Result<()> {
+fn check(root: &Path, files: &[PathBuf], exact: Option<&Path>, accept: bool) -> Result<()> {
     let indexes = indexes(root)?;
+    let accepted = cited::accepted()?;
+    let mut now = cited::Cited::new();
     let exact = exact.map(read_index).transpose()?;
     if indexes.is_empty() {
         println!("No repository is cloned yet, so Lean names are not checked. Run `gp repo update`.");
@@ -223,7 +229,24 @@ fn check(root: &Path, files: &[PathBuf], exact: Option<&Path>) -> Result<()> {
                     problems += 1;
                     println!("  FAIL {} is not fully proved", l.name);
                 }
-                Some(_) => println!("  lean {}", l.name),
+                Some((_, _, d)) if !cited::fits(l.role, d.kind) => {
+                    problems += 1;
+                    println!("  FAIL {} is a {:?}, which does not fit its role {:?}", l.name, d.kind, l.role);
+                }
+                Some((ix, e, d)) => {
+                    let text = cited::text(l.role, d, &read_source(root, &ix.repo, &e.path)?);
+                    // Scene files bring their own citations, which nobody has accepted here.
+                    match accepted.get(&l.name).filter(|old| **old != text && !accept && built_in(&name)) {
+                        Some(old) => {
+                            problems += 1;
+                            println!("  FAIL {} says something else now\n       was {old}\n       is  {text}", l.name);
+                        }
+                        None => println!("  lean {}", l.name),
+                    }
+                    if built_in(&name) {
+                        now.insert(l.name.clone(), text);
+                    }
+                }
                 None => {
                     problems += 1;
                     println!("  FAIL {} does not exist", l.name);
@@ -243,7 +266,22 @@ fn check(root: &Path, files: &[PathBuf], exact: Option<&Path>) -> Result<()> {
         }
     }
     ensure!(problems == 0, "{problems} problem(s)");
+    if accept {
+        ensure!(!indexes.is_empty(), "no repository is cloned, so there is nothing to accept");
+        cited::accept(root, &now)?;
+        println!("The text of {} declarations is accepted.", now.len());
+    }
     Ok(())
+}
+
+fn built_in(scene: &str) -> bool {
+    !scene.ends_with(".json")
+}
+
+/// A file of a cloned library.
+fn read_source(root: &Path, repo: &str, path: &str) -> Result<String> {
+    let at = gp_repos::locate(root, repo).with_context(|| format!("{repo} is not cloned"))?.join(path);
+    std::fs::read_to_string(&at).with_context(|| format!("reading {}", at.display()))
 }
 
 #[derive(Serialize)]
@@ -276,10 +314,7 @@ fn export(root: &Path, dir: &Path) -> Result<()> {
         })
         .collect();
     std::fs::create_dir_all(dir)?;
-    library::write(dir, &library::areas(&indexes, &catalog), |repo, path| {
-        let at = gp_repos::locate(root, repo).with_context(|| format!("{repo} is not cloned"))?.join(path);
-        std::fs::read_to_string(&at).with_context(|| format!("reading {}", at.display()))
-    })?;
+    library::write(dir, &library::areas(&indexes, &catalog), |repo, path| read_source(root, repo, path))?;
     std::fs::write(dir.join("catalog.json"), serde_json::to_string(&catalog)?)?;
     std::fs::write(
         dir.join("bindings.json"),
@@ -414,7 +449,7 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
-        Cmd::Check { files, exact } => check(&root, &files, exact.as_deref()),
+        Cmd::Check { files, exact, accept } => check(&root, &files, exact.as_deref(), accept),
         Cmd::Frame { scene, t, set } => {
             ensure!(t.is_finite(), "t must be a finite number");
             let (_, s) = open_scene(&scene, &set.into_iter().collect())?;

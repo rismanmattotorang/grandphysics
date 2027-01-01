@@ -86,6 +86,7 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 - [x] 26 new scenes, so that 22 of 23 areas have at least one. The last area holds tools for Lean.
 - [x] Seven scenes for quantum information and two for units
 - [x] `gp coverage`, which counts all of this
+- [x] `gp check` compares every cited definition and statement with the text that its scene was written from
 
 **Acceptance.** A browser test compares the page with the index, declaration by declaration. Every cited theorem is in the compiled library and rests on no `sorry`.
 
@@ -107,4 +108,3 @@ These need time, and no one has started them:
 
 - Packages for Windows and Linux. The IDE builds on Linux from source.
 - A deeper trim of Zed.
-- Scenes that are checked against the types of their Lean definitions, and not only against the names.
