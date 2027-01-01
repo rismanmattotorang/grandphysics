@@ -64,9 +64,9 @@ pub fn open(p: &Params, _: f64) -> Box<dyn Scene> {
 type Row = (&'static str, [f64; 2], &'static [(f64, &'static str)]);
 
 const ROWS: [Row; 4] = [
-    ("length (log₁₀ m)", [-36.0, 13.0], &[(-10.0, "atom"), (0.2, "person"), (11.2, "to the Sun")]),
+    ("length (log₁₀ m)", [-36.0, 13.0], &[(-15.0, "proton"), (0.2, "person")]),
     ("time (log₁₀ s)", [-44.5, 4.5], &[(-24.0, "light past a proton"), (0.0, "heartbeat")]),
-    ("mass (log₁₀ kg)", [-9.0, 40.0], &[(-7.7, "Planck mass"), (1.8, "person"), (30.3, "Sun")]),
+    ("mass (log₁₀ kg)", [-9.0, 40.0], &[(-7.7, "Planck mass"), (30.3, "Sun")]),
     ("temperature (log₁₀ K)", [31.0, 80.0], &[(32.2, "Planck temperature")]),
 ];
 

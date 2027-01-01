@@ -112,7 +112,7 @@ impl Scene for Charges {
             panels: vec![
                 graph("Cubes of the charges, added up", [-1.95 * reach, -0.3, 1.1 * reach, 6.0], ["sum", ""], steps),
                 graph(
-                    "Blue: the cubes vanish. Orange: gravity is content.",
+                    "Blue: the cubes vanish",
                     [-10.8, -2.6, 8.8, 14.8],
                     ["charge u (sixths)", "charge e (sixths)"],
                     map,
