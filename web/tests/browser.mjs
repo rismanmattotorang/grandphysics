@@ -55,6 +55,19 @@ try {
   await page.keyboard.press("g");
   await page.locator(".gallery").waitFor();
 
+  // A link that is followed just as the address is about to take up the sliders still wins.
+  for (let wait = 285; wait < 302; wait++) {
+    await page.goto(`${url}#orbit`);
+    await page.locator('nav a[aria-current][href="#orbit"]').waitFor();
+    await page.locator(".slider input").nth(2).press("ArrowRight");
+    await page.evaluate((ms) => new Promise((done) => setTimeout(() => {
+      location.hash = "piston";
+      for (const end = performance.now() + 20; performance.now() < end; );
+      done();
+    }, ms)), wait);
+    await page.locator('nav a[aria-current][href="#piston"]').waitFor({ timeout: 5000 });
+  }
+
   // Links carry the sliders, and a sweep runs to the end.
   await page.goto(`${url}#orbit?e=0.3`);
   await page.locator(".slider input").nth(2).press("ArrowRight");

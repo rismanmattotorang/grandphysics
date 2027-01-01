@@ -271,7 +271,9 @@ function Player({ core, bindings, catalog, theme, id, initial, live }: { core: C
   // The address always describes what is on screen. Browsers limit how often it may change.
   useEffect(() => {
     if (live) return;
-    const timer = setTimeout(() => history.replaceState(null, "", link(id, params)), 300);
+    // A link that was followed in the meantime wins.
+    const from = location.hash;
+    const timer = setTimeout(() => location.hash === from && history.replaceState(null, "", link(id, params)), 300);
     return () => clearTimeout(timer);
   }, [id, live, params]);
   useEffect(() => {
