@@ -31,12 +31,13 @@ def kindOf (env : Environment) (n : Name) (c : ConstantInfo) : Option String :=
     | _ => none
 
 /-- Lean adds recursors, `noConfusion` and projections beside an inductive
-type. They carry its source range, and nobody wrote them. -/
+type. They carry its source range, and nobody wrote them. A range names no file,
+so equal positions count only within one module. -/
 def isGenerated (env : Environment) (n : Name) (r : DeclarationRanges) : MetaM Bool := do
   if env.isProjectionFn n || isAuxRecursor env n || isNoConfusion env n then return true
   let mut p := n.getPrefix
   while !p.isAnonymous do
-    if env.contains p then
+    if env.contains p && env.getModuleIdxFor? p == env.getModuleIdxFor? n then
       if let some q ← findDeclarationRanges? p then
         if q.range.pos == r.range.pos then return true
     p := p.getPrefix

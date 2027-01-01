@@ -147,8 +147,8 @@ The planner times each backend at 128 and 1,536 bodies, fits setup time and time
 |---|---|
 | CPU, one core and many | Done |
 | GPU through wgpu: Vulkan, Metal, Direct3D 12 | Done. Tested with a software driver only. |
-| CUDA, ROCm, native Metal | Milestone M6 |
-| TPU and other accelerators through PJRT | Milestone M9 |
+| CUDA, ROCm, native Metal | Open, needs the hardware. See [Later](ROADMAP.md#later). |
+| TPU and other accelerators through PJRT | Open, needs access to a TPU |
 
 The kernel serves the library and `gp bench`. No built-in scene uses it yet.
 
