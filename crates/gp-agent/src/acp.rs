@@ -228,7 +228,9 @@ impl<W: Write + Send + 'static> Server<W> {
                 });
             } else {
                 let r = self.handle(&method, &params);
-                let after = r.as_ref().ok().and_then(|v| v["sessionId"].as_str().map(str::to_owned));
+                // A loaded conversation is known by the question, a new one by the answer.
+                let named = |v: &Value| v["sessionId"].as_str().map(str::to_owned);
+                let after = r.as_ref().ok().and_then(|v| if method == "session/load" { named(&params) } else { named(v) });
                 self.reply(&id, r);
                 if let Some(session) = after {
                     self.opened(&session);

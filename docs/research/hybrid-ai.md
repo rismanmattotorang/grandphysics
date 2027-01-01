@@ -21,7 +21,7 @@ Local models run on **Smiley Core**, the inference engine of [Nafs-Aql](https://
 
 **Check.** We compared tokens with the Hugging Face `tokenizers` package on 60 KB of text from this repository. MiniCPM5 gave 9,664 of 9,664 equal tokens, and Qwen3 gave 9,363 of 9,363.
 
-**Limits.** The engine uses the CPU only. It has AVX2 and AVX-512 kernels. On Apple silicon it runs portable code, which is slower and which we have not timed.
+**Limits.** The engine uses the CPU only. It has AVX2 and AVX-512 kernels. On Apple silicon it runs portable code, which is slower, as the table of speeds shows.
 
 ## Local models
 
@@ -61,6 +61,14 @@ Measured with `cargo run --release -p gp-local --example chat` on 4 cores of a 2
 | MiniCPM5 2B | 49 tokens/s | 18 tokens/s |
 | VibeThinker 3B | 42 tokens/s | 15 tokens/s |
 | Qwen3 4B Thinking | 30 tokens/s | 10 tokens/s |
+
+The same program on GitHub's machines, with MiniCPM5 1B and one question of about 840 tokens, one run each on 1 January 2027. These machines are shared, so a computer of one's own may be faster.
+
+| Machine | Reads | Writes |
+|---|---|---|
+| Windows, AMD EPYC 7763, 2 cores, AVX2 | 70 tokens/s | 30 tokens/s |
+| Intel Mac, Core i7-8700B, 4 cores, AVX2 | 65 tokens/s | 29 tokens/s |
+| Apple M1, virtual, 3 cores, portable code | 18 tokens/s | 9 tokens/s |
 
 Writing is limited by memory, because each token reads all weights once. The estimate `0.7 × bandwidth / file size` gives 43, 19, 15 and 12 tokens/s here, so GrandPhysics uses it to say whether a model is slow before it is downloaded.
 

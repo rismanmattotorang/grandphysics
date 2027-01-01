@@ -151,6 +151,9 @@ fn a_conversation_is_answered_kept_loaded_and_deleted() {
             .any(|u| u["sessionUpdate"] == "user_message_chunk" && u["content"]["text"] == "What is a wave?")
     );
     assert!(e.said().contains("You said"));
+    e.call("session/list", json!({"cwd": cwd}));
+    let commands = e.updates.iter().any(|u| u["sessionUpdate"] == "available_commands_update");
+    assert!(commands, "a loaded conversation has its commands");
     e.call("session/delete", json!({"sessionId": s}));
     assert!(
         e.call("session/load", json!({"sessionId": s, "cwd": cwd}))["error"]["message"]
