@@ -19,7 +19,7 @@ pub fn spec() -> SceneSpec {
                 "Pull the pairs apart. Only the pairing of neighbours is left, and the pairs forget each other.",
                 "Make the field heavy. Every link gets weak, and the average goes to zero.",
             ],
-            equation: r"\begin{aligned}\langle\phi_1\phi_2\phi_3\phi_4\rangle ={}& G_{12}G_{34} + G_{13}G_{24}\\ &{}+ G_{14}G_{23}\end{aligned}",
+            equation: r"\begin{gathered} \langle\phi_1\phi_2\phi_3\phi_4\rangle = \\ G_{12}G_{34} + G_{13}G_{24} + G_{14}G_{23} \end{gathered}",
             duration: LAST,
         },
         vec![

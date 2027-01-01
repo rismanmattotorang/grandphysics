@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Binding, Bindings } from "./App";
 import type { Spec } from "./core";
+import Words from "./Words";
 
 /** `t` marks a lemma or theorem, `d` a definition or anything else. */
 interface Module {
@@ -18,11 +19,25 @@ interface Area {
 
 interface Decl extends Omit<Binding, "path" | "source"> {
   name: string;
+  end: number;
   sorry?: boolean;
   private?: boolean;
+  /** Position in the notes of the file. */
+  section?: number;
+  /** Declarations that the statement mentions. */
+  uses?: string[];
 }
 
-type Full = Record<string, { path: string; decls: Decl[] }>;
+interface File {
+  path: string;
+  about: string;
+  authors: string;
+  notes: string[];
+  source: string;
+  decls: Decl[];
+}
+
+type Full = Record<string, File>;
 
 interface Row {
   area: Area;
@@ -34,6 +49,8 @@ interface Row {
 }
 
 const PAGE = 100;
+/** Longer proofs start folded. */
+const SHORT = 24;
 const files = new Map<string, Promise<unknown>>();
 
 /** Each file is read once. A failed read is tried again. */
@@ -77,12 +94,40 @@ function Statement({ row, bindings, scenes }: { row: Row; bindings: Bindings; sc
   const library = bindings.libraries.find((l) => l.repo === row.area.repo);
   if (failed) return <p className="error">This part of the library could not be read. Close the line and open it again.</p>;
   if (!d || !file) return <p className="muted">Reading the statement.</p>;
+  const section = d.section === undefined ? "" : file.notes[d.section];
+  const lines = d.end - d.line + 1;
   return (
     <>
+      <h4>Statement</h4>
       <pre>{`${d.private ? "private " : ""}${d.kind} ${d.name} ${d.signature}`}</pre>
-      {d.doc && <p>{d.doc}</p>}
+      <h4>Explanation</h4>
+      {d.doc ? <Words text={d.doc} /> : <p className="muted">Its author left no note on it{section || file.about ? ". This is where it stands." : "."}</p>}
       {d.sorry && <p className="error">Its proof has a gap (sorry), so do not count it as proved.</p>}
-      <p className="small muted">{row.module}</p>
+      {!d.doc && section && <Words text={section} />}
+      {file.about && (
+        <details className="about" open={!d.doc && !section}>
+          <summary>What this file is about</summary>
+          <Words text={file.about} />
+        </details>
+      )}
+      {d.uses && (
+        <p className="small uses">
+          The statement uses{" "}
+          {d.uses.map((name) => (
+            <a key={name} href={`#library/${encodeURIComponent(name)}`}>
+              <code>{name}</code>
+            </a>
+          ))}
+        </p>
+      )}
+      <h4>Source</h4>
+      <details className="source" open={lines <= SHORT}>
+        <summary>
+          {file.path}, {lines === 1 ? `line ${d.line}` : `lines ${d.line} to ${d.end}`}
+        </summary>
+        <pre>{file.source.split("\n").slice(d.line - 1, d.end).join("\n")}</pre>
+        {file.authors && <p className="small muted">Written by {file.authors}. See the file for its license.</p>}
+      </details>
       <p className="links">
         {scenes.map((s) => (
           <a key={s.id} href={`#${s.id}`}>
@@ -90,8 +135,8 @@ function Statement({ row, bindings, scenes }: { row: Row; bindings: Bindings; sc
           </a>
         ))}
         {library?.url.startsWith("https://github.com/") && (
-          <a href={`${library.url}/blob/${library.commit}/${file.path}#L${d.line}`} target="_blank" rel="noreferrer">
-            Open the source, line {d.line}
+          <a href={`${library.url}/blob/${library.commit}/${file.path}#L${d.line}-L${d.end}`} target="_blank" rel="noreferrer">
+            Open it on GitHub
           </a>
         )}
       </p>
@@ -142,6 +187,8 @@ export default function Library({ bindings, catalog, place, logo }: { bindings: 
     return words.length ? hits.sort((a, b) => a.name.length - b.name.length) : hits;
   }, [all, area, kind, named, query]);
 
+  // One repository can hold several libraries, as PhysLib does.
+  const parts = [...new Set(areas?.flatMap((a) => a.modules.map((m) => m.module.split(".")[0])))].filter((p) => /^[A-Z]/.test(p));
   const areaScenes = (a: Area) => new Set(rows(a).flatMap((r) => scenes.get(r.name) ?? []));
   return (
     <main className="gallery library">
@@ -151,7 +198,7 @@ export default function Library({ bindings, catalog, place, logo }: { bindings: 
         </a>
         <h1>Read the whole library</h1>
         <p>
-          {areas ? `${english(all.length)} declarations of ${bindings.libraries.map((l) => l.repo).join(", ")}, as they stand in the source.` : "The declarations behind the scenes, and all the others."}{" "}
+          {areas ? `${english(all.length)} declarations of ${parts.join(", ").replace(/, ([^,]*)$/, " and $1")}, as they stand in the source.` : "The declarations behind the scenes, and all the others."}{" "}
           Most of them are steps of proofs, with nothing to draw. {english(scenes.size)} have a scene.
         </p>
         <div className="find">

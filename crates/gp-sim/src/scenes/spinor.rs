@@ -17,7 +17,7 @@ pub fn spec() -> SceneSpec {
                 "Set two turns. Only now everything is as at the start.",
                 "Tilt the axis. The arrow moves on another circle, and the sign does not care.",
             ],
-            equation: r"M(\varphi) = e^{-i\varphi\,\hat n\cdot\vec\sigma/2}, \qquad M(2\pi) = -1, \quad R(2\pi) = 1",
+            equation: r"\begin{gathered} M(\varphi) = e^{-i\varphi\,\hat n\cdot\vec\sigma/2} \\ M(2\pi) = -1, \quad R(2\pi) = 1 \end{gathered}",
             duration: LAST,
         },
         vec![

@@ -15,12 +15,12 @@ pub fn spec() -> SceneSpec {
                 "Move u to 2. That works as well: it is the same world with up and down exchanged.",
                 "Look for another dot on the curve. There is none, and a proof from number theory says so.",
             ],
-            equation: r"6q^3+3u^3+3d^3+2\ell^3+e^3 = 0 \;\Rightarrow\; 6q+3u+3d+2\ell+e = 0",
+            equation: r"\begin{gathered} 6q^3+3u^3+3d^3+2\ell^3+e^3 = 0 \\ \Rightarrow\; 6q+3u+3d+2\ell+e = 0 \end{gathered}",
             duration: LAST,
         },
         vec![
-            param("u", "u", "Charge of the right-handed up quark", "1/6", [-10.0, 8.0, 1.0], -2.0),
-            param("e", "e", "Charge of the right-handed electron", "1/6", [-2.0, 14.0, 1.0], 6.0),
+            param("u", "u", "Charge of the right-handed up quark", "/6", [-10.0, 8.0, 1.0], -2.0),
+            param("e", "e", "Charge of the right-handed electron", "/6", [-2.0, 14.0, 1.0], 6.0),
         ],
         vec![
             defines("SMACCs.accSU2", "The sum for the weak force. It fixes the charge of the leptons."),
@@ -104,8 +104,6 @@ impl Scene for Charges {
         map.push(Prim::Dots { pts: grid, r: 1.5, ink: Ink::Muted });
         map.extend([-4.0, 2.0].map(|u| disc([u, 6.0], 8.0, Ink::Primary)));
         map.push(line(circle([self.now[1] as f64, self.now[4] as f64], 0.55), Ink::Text, 2.5));
-        map.push(label([5.6, 4.9], "gravity: 0", Ink::Text));
-        map.push(label([5.0, 13.0], "cubes: 0", Ink::Text));
         // The electric charge is this charge plus ½ or −½ for the two partners of a left-handed pair.
         let (q, l) = (self.now[0] as f64 / 6.0, self.now[3] as f64 / 6.0);
         let proton = 2.0 * (q + 0.5) + (q - 0.5);
@@ -114,7 +112,7 @@ impl Scene for Charges {
             panels: vec![
                 graph("Cubes of the charges, added up", [-1.95 * reach, -0.3, 1.1 * reach, 6.0], ["sum", ""], steps),
                 graph(
-                    "Every choice of two charges",
+                    "Blue: the cubes vanish",
                     [-10.8, -2.6, 8.8, 14.8],
                     ["charge u (sixths)", "charge e (sixths)"],
                     map,

@@ -9,7 +9,7 @@ mod index;
 mod scan;
 
 pub use index::{Index, IndexDelta, IndexStats, ModuleEntry, diff, index_tree};
-pub use scan::{code_only, extract};
+pub use scan::{Note, code_only, extract, notes};
 
 use serde::{Deserialize, Serialize};
 
@@ -47,9 +47,16 @@ pub struct Decl {
     pub doc: Option<String>,
     /// One-based line of the declaration keyword.
     pub line: u32,
+    /// Last line of the declaration, with its proof. Absent in an index that does not know it.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub end: u32,
     /// The body mentions `sorry`, so nothing downstream may call it proved.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sorry: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub private: bool,
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }

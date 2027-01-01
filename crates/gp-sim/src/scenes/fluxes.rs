@@ -17,7 +17,7 @@ pub fn spec() -> SceneSpec {
                 "Set both hypercharge fluxes to zero. Quarks and leptons then come in equal numbers on every curve.",
                 "Make a count negative. Mirror particles appear, drawn hollow, and nobody has seen any.",
             ],
-            equation: r"n_D = M, \qquad n_L = M + N, \qquad \sum n_D = \sum n_L = 3",
+            equation: r"\begin{gathered} n_D = M, \qquad n_L = M + N \\ \textstyle\sum n_D = \sum n_L = 3 \end{gathered}",
             duration: LAST,
         },
         vec![
@@ -102,6 +102,7 @@ impl Scene for Curves {
             (l, Ink::Secondary, "leptons"),
             (-anti_l, Ink::Warm, "mirror"),
         ];
+        let top = f64::from(d.max(l).max(-anti_d).max(-anti_l).max(4)) + 1.0;
         let mut tally = vec![];
         for (i, (n, ink, name)) in bars.into_iter().enumerate() {
             let (x, h) = (i as f64, f64::from(n));
@@ -110,20 +111,20 @@ impl Scene for Curves {
                 ink,
                 alpha: 0.7,
             });
-            tally.push(label([x + 0.5, -0.9], name, Ink::Text));
+            tally.push(label([x + 0.5, -0.12 * top], name, Ink::Text));
         }
         tally.push(dashed(vec![[0.0, 3.0], [4.0, 3.0]], Ink::Text, 1.5));
         Frame {
             t,
             panels: vec![
                 stage("One crest for each particle", [-4.4, -3.7, 2.4, 2.1], prims),
-                graph("Our world has three and no mirrors", [0.0, -1.6, 4.0, 12.0], ["", "count"], tally),
+                graph("Our world has three and no mirrors", [0.0, -0.22 * top, 4.0, top], ["", "count"], tally),
             ],
             readouts: vec![
                 readout("Down quarks", f64::from(d), ""),
                 readout("Lepton pairs", f64::from(l), ""),
                 readout("Mirror particles", f64::from(-anti_d - anti_l), ""),
-                readout("Like our world", f64::from(u8::from(no_exotics(&self.flux))), ""),
+                readout("Like our world, 1 for yes", f64::from(u8::from(no_exotics(&self.flux))), ""),
             ],
             cloud: vec![],
         }

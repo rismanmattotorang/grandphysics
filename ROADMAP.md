@@ -10,14 +10,14 @@ Each phase rests on the one before it. A phase is **green** when every item in i
 | [3. Agents](#phase-3-agents) | AI that works with checked tools | Done |
 | [4. Platforms](#phase-4-platforms) | The IDE on macOS, built and tested on hosted machines | Done |
 | [5. Launch](#phase-5-launch) | Website, film, README and paper | Done |
-| [6. Coverage](#phase-6-coverage) | All of PhysLib and QuantumInfo can be read, and every area with something to draw has a scene | In review |
+| [6. Coverage](#phase-6-coverage) | All of PhysLib can be read, and every area of physics in it has a scene | Done, in review |
 | [Later](#later) | What needs people, hardware or time we do not have yet | Open |
 
 ## Phase 0. Foundation
 
 Everything else reads from here: the scene contract, the law checks, the index, the proofs and the patch to Zed.
 
-- [x] Scene contract, simulator, twelve scenes, law checks
+- [x] Scene contract, simulator, the first twelve scenes, law checks
 - [x] Index of Lean sources, repository manager
 - [x] Index of all of PhysLib from compiled modules, with every cited theorem looked up in it
 - [x] Propositions P1 to P8 in Lean
@@ -81,24 +81,15 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 
 ## Phase 6. Coverage
 
-- [x] Every folder of PhysLib, QuantumInfo and PhyslibAlpha compared with the index. No declaration is missing.
-- [x] A library page where all 32,684 declarations can be read by area
-- [x] 26 new scenes, so every area of physics has one. Only the tools for Lean have none.
-- [x] `gp coverage` prints the count for each area
+- [x] Every declaration of Physlib, PhyslibAlpha and QuantumInfo in the index, 32,684 at the pinned commit
+- [x] A Library page that opens the statement, the explanation and the source of each one
+- [x] 26 new scenes, so that 22 of 23 areas have at least one. The last area holds tools for Lean.
+- [x] Seven scenes for quantum information and two for units
+- [x] `gp coverage`, which counts all of this
 
-**Acceptance.** A test finds every declaration in exactly one area. Every new scene asks a question, and its laws hold at both ends of every slider.
-
-Scenes cite 189 declarations. Most of the others are algebra or steps of a proof, and a picture of them would show nothing. Within Quantum information, the helper lemmas in `ForMathlib` have no scene for that reason.
+**Acceptance.** A browser test compares the page with the index, declaration by declaration. Every cited theorem is in the compiled library and rests on no `sorry`.
 
 ## Later
-
-These were planned earlier and have not been started.
-
-| Item | State |
-|---|---|
-| Packages of the IDE for Windows and Linux | Linux builds from source. Windows has not been built. |
-| Scenes checked against the types of their Lean definitions | `gp check` compares names and proofs, and a person compares the formula |
-| A deeper trim of Zed | The patch stays small on purpose, so that Zed can be upgraded |
 
 These need something that development in the cloud cannot supply.
 
@@ -109,3 +100,9 @@ These need something that development in the cloud cannot supply.
 | TPU backend through PJRT | Access to a TPU |
 | Success rates of AI authors | A budget for model calls |
 | Study with learners | Participants and an approved protocol |
+
+These need time, and no one has started them:
+
+- Packages for Windows and Linux. The IDE builds on Linux from source.
+- A deeper trim of Zed.
+- Scenes that are checked against the types of their Lean definitions, and not only against the names.

@@ -4,22 +4,30 @@ For whoever continues the work, with nothing but this repository. Read `CLAUDE.m
 
 ## State
 
-- `main` holds Phases 0 to 5, done and tested.
-- Branch `claude/project-thread-kmhw1c` holds all of **Phase 6, coverage of PhysLib and QuantumInfo**. It contains everything of `claude/project-thread-0qnphv` (pull request 4) up to commit `0f5cf40`, and brings the roadmap, guide, website, film and paper to the same counts:
-  - 26 new scenes, 46 in total, each with a question and law checks.
-  - A Library page in the web player (`#library`, key `L`) where every declaration can be read.
+- `main` is the default branch and holds Phases 0 to 5, done and tested.
+- Branch `claude/project-thread-0qnphv`, pull request 4 to `main`, holds **Phase 6, coverage of PhysLib and QuantumInfo**. It contains all of the older branch `claude/project-thread-kmhw1c`.
+  - 26 new scenes, so 46 in total, each with a question and law checks. The last seven are `least_action`, `data_processing`, `many_copies`, `natural_units`, `spinor`, `anomaly` and `fluxes`.
+  - A Library page in the web player (`#library`, key `L`). Each declaration opens with its statement, an explanation and its source with the proof. Where the author wrote no comment, the explanation is the note of the section and the file. `crates/gp-cli/src/library.rs` writes the data, `web/src/Library.tsx` shows it, and `web/tests/browser.mjs` checks all 32,684.
   - `gp coverage`, which counts for each area what can be read and what a scene cites.
+- Pull request 3 updates an old branch only. It is not needed, and the owner can close it.
+
+Tested so far on this branch: the unit tests of `gp-sim`, `gp-lean` and `gp-cli`, the browser test, and the Lean proofs in `lean/`.
 
 ## In progress
 
-- [ ] Green checks on the pull request to `main`. The owner approves each merge.
-- [ ] Work in one branch only. Before you add to either branch, fetch both and merge the newer one.
+- [x] The paper (10 pages) and the film show 46 scenes, 122 laws and 189 cited declarations. This was done on `claude/project-thread-kmhw1c`, which contains pull request 4 up to commit `f1084ec`. Merge that branch instead of redoing either.
+- [x] Every new scene looked at in light and dark
+- [ ] `cargo test -p gp_stage` in `zed/` with the new scenes
+- [ ] Full sweep and green checks. The owner approves each merge.
 
-When a scene is added, the counts change in `README.md`, `ROADMAP.md`, `site/index.html`, `site/check.mjs`, `site/film/film.ts`, `site/public/media/film.vtt`, `paper/main.tex` and the table in `paper/appendix.tex`. Take them from `gp check` and `gp coverage`. The paper has to stay at 10 pages.
+When a scene is added, the counts change in `README.md`, `ROADMAP.md`, `site/index.html`, `site/check.mjs`, `site/film/film.ts`, `site/public/media/film.vtt`, `paper/main.tex` and the table in `paper/appendix.tex`.
 
 ## Next
 
-- The two tables under "Later" in `ROADMAP.md`.
+- Areas without a scene: only the tools for Lean, which have nothing to draw.
+- From an older plan, never done: a deeper trim of Zed, scenes checked against the types of their Lean definitions, and packages for Windows and Linux.
+- The table under "Later" in `ROADMAP.md` needs accounts, hardware, a budget or people.
+- In a cloud container without `release.lean-lang.org`, unzip Lean from its GitHub release and run `elan toolchain link leanprover/lean4:v4.37.1 <folder>`.
 
 ## Checks
 

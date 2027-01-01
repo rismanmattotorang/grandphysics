@@ -166,6 +166,11 @@ dd { margin: 0; }
 .library h3 { margin: 22px 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); overflow-wrap: anywhere; }
 .library .lean { padding: 7px 0; max-width: 110ch; }
 .library .lean p { margin: 6px 0; max-width: 80ch; white-space: pre-line; overflow-wrap: anywhere; }
+.library .lean h4 { margin: 14px 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.library .lean details { margin: 6px 0; }
+.library .lean details summary { cursor: pointer; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.library .uses { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.library .source pre { max-height: 60vh; overflow: auto; }
 .library .more { justify-self: start; }
 .areas { list-style: none; padding: 0; display: grid; gap: 16px 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
 .areas a { display: block; font-size: 16px; font-weight: 600; }

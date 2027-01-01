@@ -98,13 +98,27 @@ A language model can write a convincing animation of something false. Here it pr
 
 For research, these chain together: sweep a parameter, guess a conserved quantity, try to break it over the whole range, then prove it. The path is built and its parts are tested. It has not discovered anything yet.
 
-## 46 scenes, and a library you can read
+## Read the whole library
+
+<img src="docs/images/player-library.jpg" alt="The Library page with a theorem of quantum information: its statement, its explanation, the declarations it uses and its source" width="100%">
+
+Press `L` in the player. All 32,684 declarations of Physlib, PhyslibAlpha and QuantumInfo are there, in 23 areas, whether a scene draws them or not. Each opens with its statement, its explanation and its source with the proof. The explanation is the author's own comment. About a third of the declarations have none, and for those the page shows what the author wrote about the section and the file. 224 have no comment of any kind, and the page says so.
+
+## Forty-six scenes
 
 <img src="docs/images/player-field.jpg" alt="Two charges with field lines, a potential map and a sphere that counts the flux" width="100%">
 
-They run from pendulums, orbits and colliding galaxies through light, plasma, hydrogen, qubits and entanglement to an expanding universe, lattice gauge theory and families in string theory. They cite 189 declarations of PhysLib and QuantumInfo and measure 122 laws.
+| | |
+|---|---|
+| **Mechanics** | Oscillators, pendulums, the path of least action, orbits and how to change them, a tumbling racket, colliding galaxies, flow in a pipe, two observers, a change of units |
+| **Waves and light** | Travelling waves, light at a surface, charges, light waves, a ringing plasma |
+| **Quantum** | Levels, tunnelling, the hydrogen atom |
+| **Quantum information** | A fading qubit, guessing a state, noisy channels, entanglement, why noise hides differences, evidence from many copies |
+| **Heat** | Blackbody radiation, gases, a piston, a two-level system, the length of a message |
+| **Relativity** | Spacetime, twins, spinors that need two turns, natural units, the expanding universe |
+| **Matter and particles** | A crystal chain, the Ising magnet, the Higgs potential, quark mixing, why charges are what they are, massive waves, lattice gauge theory, Wick's theorem, families in string theory |
 
-Every one of the 32,684 declarations in PhysLib, QuantumInfo and PhyslibAlpha can be read in the player, sorted by area, with a link to its source. Every area of physics has a scene, and only the tools for Lean have none. Most declarations are algebra or steps of a proof and have nothing to draw. `gp coverage` prints the count for each area.
+They cite 189 declarations and measure 122 laws. Of the 23 areas of the library, 22 have a scene. The last one holds tools for Lean, with nothing to draw. `gp coverage` prints the table.
 
 A scene can also be one JSON file with formulas. It reloads as you type, and it cannot run code, so files from other people are safe to open. [Write one](docs/guide/scene-files.md).
 
@@ -115,6 +129,7 @@ gp repo add https://github.com/owner/lean-project.git
 gp repo update
 gp search vis viva
 gp check                                        # every law, every cited theorem
+gp coverage                                     # what can be read and what a scene draws, by area
 gp ai scene "two coupled pendulums" -o coupled.gpscene.json
 gp serve coupled.gpscene.json                   # live in the browser
 ```
@@ -154,7 +169,7 @@ The design was proved before it was built. Eight decisions, such as which integr
 | One frame of the slowest scene, median | 0.24 ms |
 | Index all of PhysLib, 2,024 modules | 0.09 s |
 | Index it again after no change | 0.02 s |
-| Web player | 61 frames per second |
+| Web player | 60 frames per second |
 
 Run `gp bench` to get the numbers for your machine.
 

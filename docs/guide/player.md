@@ -18,7 +18,13 @@ The *Laws* tab lists each law with its measured error and its tolerance. The *Le
 
 ## Read the library
 
-*Library* lists every definition and theorem of PhysLib and QuantumInfo by area of physics, with its statement, its documentation and a link to its source. A declaration that a scene draws links to that scene. Most of them have no scene, because a step of a proof has nothing to draw.
+Press `L`, or choose *Library*. Every declaration of the cloned libraries is there, sorted by area, whether a scene draws it or not. Search by words of the name or the module, for example `hydrogen energy`. Each line opens to
+
+- the **statement**,
+- the **explanation**: the author's comment, or what the author wrote about the section and the file if the declaration has no comment of its own, and links to the declarations that the statement uses,
+- the **source** with the proof, its place on GitHub, and the scenes that cite it.
+
+The address of a declaration is `#library/` and its name, so you can send it to someone.
 
 ## Share
 
@@ -34,6 +40,6 @@ The address holds the scene and the sliders. Copy it, and someone else sees the 
 | `K` | Keep this run, or let it go |
 | `[` and `]` | Previous and next scene |
 | `G` | All scenes |
-| `L` | The library |
+| `L` | Library |
 | `/` | Search |
 | `?` | Show this list |
