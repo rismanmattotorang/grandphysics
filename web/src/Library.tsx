@@ -188,7 +188,7 @@ export default function Library({ bindings, catalog, place, logo }: { bindings: 
   }, [all, area, kind, named, query]);
 
   // One repository can hold several libraries, as PhysLib does.
-  const parts = [...new Set(areas?.flatMap((a) => a.modules.map((m) => m.module.split(".")[0])))].filter((p) => /^[A-Z]/.test(p));
+  const parts = [...new Set(all.map((r) => r.module.split(".")[0] ?? ""))].filter((p) => /^[A-Z]/.test(p));
   const areaScenes = (a: Area) => new Set(rows(a).flatMap((r) => scenes.get(r.name) ?? []));
   return (
     <main className="gallery library">

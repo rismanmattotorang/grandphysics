@@ -125,8 +125,8 @@ export function seek(name: string, t: number) {
   if (shot.grid)
     catalog.forEach((s, i) => {
       const card = $("grid").children[i] as HTMLElement;
-      card.style.opacity = `${ease((t - 0.3 - i * 0.06) / 0.5)}`;
-      draw(card.querySelector("canvas") as HTMLCanvasElement, { id: s.id, from: 0.3 * s.duration, speed: s.duration > 30 ? 2 : 1 }, t, 320, 130);
+      card.style.opacity = `${ease((t - 0.3 - i * 0.04) / 0.5)}`;
+      draw(card.querySelector("canvas") as HTMLCanvasElement, { id: s.id, from: 0.3 * s.duration, speed: s.duration > 30 ? 2 : 1 }, t, 198, 82);
     });
   if (shot.log) {
     $("log").replaceChildren(
