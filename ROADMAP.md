@@ -89,6 +89,8 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 
 **Acceptance.** A browser test compares the page with the index, declaration by declaration. Every cited theorem is in the compiled library and rests on no `sorry`.
 
+Scenes cite 189 declarations. Most of the others are algebra or steps of a proof, and a picture of them would show nothing.
+
 ## Later
 
 These need something that development in the cloud cannot supply.

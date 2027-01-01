@@ -11,15 +11,15 @@ For whoever continues the work, with nothing but this repository. Read `CLAUDE.m
   - `gp coverage`, which counts for each area what can be read and what a scene cites.
 - Pull request 3 updates an old branch only. It is not needed, and the owner can close it.
 
-Tested so far on this branch: the unit tests of `gp-sim`, `gp-lean` and `gp-cli`, the browser test, and the Lean proofs in `lean/`.
+The branch also contains pull request 5 (`claude/project-thread-kmhw1c`) up to commit `a650c09`. Work in one branch only. Before you add to it, fetch all branches and merge the newer one.
+
+Done on this branch: every new scene looked at in light and dark, `cargo test -p gp_stage` in `zed/` on Linux, and the README, roadmap, guide, website, film and paper brought to 46 scenes, 122 laws and 189 cited declarations.
+
+When a scene is added, the counts change in `README.md`, `ROADMAP.md`, `site/index.html`, `site/check.mjs`, `site/film/film.ts`, `site/public/media/film.vtt`, `paper/main.tex` and the table in `paper/appendix.tex`. Take them from `gp check` and `gp coverage`. The paper has to stay at 10 pages.
 
 ## In progress
 
-- [ ] A look at every new scene in light and dark. Nobody has looked at them yet.
-- [ ] `cargo test -p gp_stage` in `zed/` with the new scenes
-- [ ] New counts of scenes, laws and declarations in `README.md`, `site/index.html`, `site/check.mjs`, `site/film/film.ts`, `paper/main.tex` and `paper/appendix.tex`. Find the old ones by searching for `twenty`, `20`, `44` and `68`. Take the new ones from `gp check` and `gp coverage`. The paper has to stay at 10 pages.
-- [ ] Phase 6 in `ROADMAP.md`, and `gp coverage`, the Library page and the `end` line of an index entry in `docs/guide` and `SPECS.md`. `NOTICE.md` has to say that the player's data now holds PhysLib source.
-- [ ] Full sweep and green checks. The owner approves each merge.
+- [ ] Green checks on pull request 4. The owner approves each merge.
 
 ## Next
 
