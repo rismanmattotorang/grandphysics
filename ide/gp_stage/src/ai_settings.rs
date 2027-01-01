@@ -781,7 +781,7 @@ impl Render for AiSettingsView {
                 Self::section("Limits", "The assistant stops and tells you when it reaches one.")
                     .child(self.choice("steps", &steps, settings.limits.steps, cx, |s, n| s.limits.steps = n))
                     .when(settings.mode == Mode::Cloud, |d| {
-                        d.child(self.choice("daily", &limits, limit, cx, |s, n| s.limits.cloud_tokens_per_day = n)).child(
+                        d.child(Label::new("Cloud tokens per day")).child(self.choice("daily", &limits, limit, cx, |s, n| s.limits.cloud_tokens_per_day = n)).child(
                             Label::new(format!("{used} tokens used today.")).size(LabelSize::Small).color(Color::Muted),
                         )
                     }),
