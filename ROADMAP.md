@@ -14,10 +14,9 @@ Each phase rests on the one before it. A phase is **green** when every item in i
 | [7. Local AI](#phase-7-local-ai) | Strong small models run on the learner's own machine | Done |
 | [8. Cloud AI and settings](#phase-8-cloud-ai-and-settings) | Cloud providers as an option, keys in the keychain, one page of settings | Done |
 | [9. Agents](#phase-9-agents) | An assistant that works the same with a local and a cloud model | Next |
+| [10. Knowledge graph](#phase-10-knowledge-graph) | The assistant finds what is proved, with a source for every link | Done |
+| [11. Knowledge on screen](#phase-11-knowledge-on-screen) | A learner sees sources for a question, and what to open next | Done |
 | [12. Faster engine](#phase-12-faster-engine) | Apple silicon, new model architectures, GPU | Open |
-| [6. Coverage](#phase-6-coverage) | All of PhysLib can be read, and every area of physics in it has a scene | Done, in review |
-| [10. Knowledge graph](#phase-10-knowledge-graph) | The assistant finds what is proved, with a source for every link | Done, in review |
-| [11. Knowledge on screen](#phase-11-knowledge-on-screen) | A learner sees sources and related concepts | In progress |
 | [Later](#later) | What needs people, hardware or time we do not have yet | Open |
 
 ## Phase 0. Foundation
@@ -129,11 +128,6 @@ The research is in [`docs/research/hybrid-ai.md`](docs/research/hybrid-ai.md).
 
 **Acceptance.** The report states what was measured with real models and what with mocks.
 
-## Phase 12. Faster engine
-
-- [ ] NEON kernels for Apple silicon, tested on a hosted Mac
-- [ ] The looped architecture of Nanbeige4.3 3B
-- [ ] GPU kernels with a tested CPU fallback
 ## Phase 10. Knowledge graph
 
 - [x] Study of Nafs-Aql and of current work on graph retrieval, with reasons for what is taken and what is left
@@ -146,10 +140,16 @@ The research is in [`docs/research/hybrid-ai.md`](docs/research/hybrid-ai.md).
 
 ## Phase 11. Knowledge on screen
 
-- [ ] The Library page shows what a declaration uses, what uses it, its scenes and its concepts
-- [ ] The IDE finds sources for a question, and shows what the open scene is related to
+- [x] The Library page shows what a declaration uses, what uses it, its scenes and its topics, and lists the topics
+- [x] The stage finds sources for a question, and says what to open after the scene at hand
 
 **Acceptance.** Browser test and `cargo test -p gp_stage` cover both. Every shown link opens its source.
+
+## Phase 12. Faster engine
+
+- [ ] NEON kernels for Apple silicon, tested on a hosted Mac
+- [ ] The looped architecture of Nanbeige4.3 3B
+- [ ] GPU kernels with a tested CPU fallback
 
 ## Later
 

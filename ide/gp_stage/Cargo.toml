@@ -21,6 +21,7 @@ extension.workspace = true
 futures.workspace = true
 gp-agent = { path = "../../crates/gp-agent" }
 gp-ai = { path = "../../crates/gp-ai" }
+gp-know = { path = "../../crates/gp-know" }
 gp-local = { path = "../../crates/gp-local" }
 gp-mcp = { path = "../../crates/gp-mcp" }
 gp-scene = { path = "../../crates/gp-scene" }
@@ -29,6 +30,7 @@ gpui.workspace = true
 language.workspace = true
 log.workspace = true
 lsp.workspace = true
+menu.workspace = true
 multi_buffer.workspace = true
 project.workspace = true
 serde.workspace = true

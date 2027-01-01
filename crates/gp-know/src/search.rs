@@ -188,8 +188,9 @@ impl Search {
         };
         let mut library = join(&[Kind::Declaration, Kind::Doc, Kind::Concept]);
         let mut scenes = join(&[Kind::Scene]);
-        if let Some(open) = scene {
-            // "This" in a question means what is on the stage.
+        // "This" in a question means what is on the stage. Any other question may be about another scene.
+        let meant = scene.filter(|_| on_stage || topic.is_empty());
+        if let Some(open) = meant {
             let high = scenes.values().copied().fold(1.0, f32::max);
             scenes.insert(open, high * 1.01);
         }
@@ -204,7 +205,7 @@ impl Search {
             let best = scenes.first().map_or(1.0, |s| s.1);
             for &(n, s) in scenes.iter().take(3) {
                 // A scene that shares one common word with the question must not speak for it.
-                let sure = self.cover(n, &topic).max(if Some(n) == scene { 0.5 } else { 0.0 });
+                let sure = self.cover(n, &topic).max(if Some(n) == meant { 0.5 } else { 0.0 });
                 for (other, ..) in graph.around(n).filter(|l| l.1.relation.is_cited()) {
                     let own = near.as_ref().map_or(0.0, |v| v[other as usize]).max(0.0);
                     *library.entry(other).or_default() += high * set.hub * sure * (s / best) * (0.5 + own);
@@ -220,7 +221,12 @@ impl Search {
             let cited = graph.around(scene).filter(|l| set.links && l.1.relation.is_cited()).map(|l| l.0);
             cited.max_by(|a, b| fit(*a).total_cmp(&fit(*b)).then(b.cmp(a)))
         };
-        merge(library, scenes, intent, partner)
+        // A question that is the title of a scene wants that scene. One that only contains it asks for more.
+        let titled = scenes.first().is_some_and(|&(n, _)| {
+            let title = terms.of(&graph.nodes[n as usize].title);
+            title.len() > 1 && title.iter().all(|t| topic.contains(t)) && topic.iter().all(|t| title.contains(t))
+        });
+        merge(library, scenes, intent, titled, partner)
     }
 }
 
@@ -239,12 +245,13 @@ fn merge(
     library: Vec<(u32, f32)>,
     scenes: Vec<(u32, f32)>,
     intent: Intent,
+    titled: bool,
     partner: impl Fn(u32) -> Option<u32>,
 ) -> Vec<(u32, f32)> {
     let (every, at, count) = match intent {
         Intent { scene: true, theorem: false } => (1, 0, 4),
         Intent { scene: true, theorem: true } => (4, 2, 4),
-        _ => (6, 2, 2),
+        _ => (6, if titled { 0 } else { 2 }, 2),
     };
     let mut out: Vec<(u32, f32)> = vec![];
     let mut scenes = scenes.into_iter().take(count);

@@ -1,5 +1,6 @@
 use crate::paint::{self, Palette, number};
-use crate::{Open, OpenToTheSide, Restart, TogglePlay};
+use crate::sources::{Go, Sources};
+use crate::{AskLibrary, Open, OpenToTheSide, Restart, TogglePlay};
 use editor::Editor;
 use gp_mcp::Library;
 use gp_scene::{Chart, Domain, LawCheck, ParamSpec, Params, Role, SceneSpec, Verdict};
@@ -80,6 +81,9 @@ pub struct StageView {
     answer: Option<(usize, Verdict)>,
     error: Option<SharedString>,
     library: Arc<Library>,
+    sources: Entity<Sources>,
+    /// The question field gets the cursor when the stage does.
+    asking: bool,
     playing: bool,
     t: f64,
     last_frame: Option<Instant>,
@@ -94,6 +98,7 @@ pub struct StageView {
     _kept: Task<()>,
     _library: Task<()>,
     _buffer: Option<Subscription>,
+    _sources: Subscription,
 }
 
 impl StageView {
@@ -108,6 +113,10 @@ impl StageView {
             let origin = workspace.active_pane().clone();
             let pane = workspace.adjacent_pane_of(&origin, window, cx);
             Self::show(workspace, pane, source, false, window, cx);
+        });
+        workspace.register_action(|workspace, _: &AskLibrary, window, cx| {
+            let pane = workspace.active_pane().clone();
+            Self::show(workspace, pane, Wanted::Question, true, window, cx);
         });
     }
 
@@ -143,31 +152,26 @@ impl StageView {
         window: &mut Window,
         cx: &mut Context<Workspace>,
     ) {
-        let existing = pane.read(cx).items_of_type::<Self>().next();
-        let view = match existing {
-            Some(view) => {
-                if let Some(index) = pane.read(cx).index_for_item(&view) {
-                    pane.update(cx, |pane, cx| pane.activate_item(index, focus, focus, window, cx));
-                }
-                view
-            }
-            None => {
-                let handle = workspace.weak_handle();
-                let folders: Vec<PathBuf> = workspace
-                    .project()
-                    .read(cx)
-                    .visible_worktrees(cx)
-                    .map(|w| w.read(cx).abs_path().to_path_buf())
-                    .collect();
-                let view = cx.new(|cx| Self::new(handle, folders, cx));
-                pane.update(cx, |pane, cx| pane.add_item(Box::new(view.clone()), focus, focus, None, window, cx));
-                view
-            }
-        };
+        let index = pane.read(cx).items_of_type::<Self>().next();
+        let index = index.and_then(|view| Some((pane.read(cx).index_for_item(&view)?, view)));
+        if let Some((index, view)) = index {
+            view.update(cx, |view, cx| view.want(wanted, cx));
+            return pane.update(cx, |pane, cx| pane.activate_item(index, focus, focus, window, cx));
+        }
+        let handle = workspace.weak_handle();
+        let folders: Vec<PathBuf> =
+            workspace.project().read(cx).visible_worktrees(cx).map(|w| w.read(cx).abs_path().to_path_buf()).collect();
+        let view = cx.new(|cx| Self::new(handle, folders, window, cx));
         view.update(cx, |view, cx| view.want(wanted, cx));
+        pane.update(cx, |pane, cx| pane.add_item(Box::new(view), focus, focus, None, window, cx));
     }
 
-    fn new(workspace: WeakEntity<Workspace>, folders: Vec<PathBuf>, cx: &mut Context<Self>) -> Self {
+    fn new(
+        workspace: WeakEntity<Workspace>,
+        folders: Vec<PathBuf>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let catalog = gp_sim::catalog();
         let first = catalog.first().map(|s| s.id.clone()).unwrap_or_default();
         let index = cx.background_spawn(async move { Library::load(&folders) });
@@ -175,9 +179,17 @@ impl StageView {
             let library = index.await;
             this.update(cx, |this, cx| {
                 this.library = Arc::new(library);
+                this.sources.update(cx, |sources, cx| sources.load(this.library.clone(), cx));
                 cx.notify();
             })
             .ok();
+        });
+        let sources = cx.new(|cx| Sources::new(window, cx));
+        let _sources = cx.subscribe_in(&sources, window, |this, _, go: &Go, window, cx| match go {
+            Go::Scene(id) => this.select(Source::BuiltIn(id.clone()), cx),
+            Go::Declaration(name) => this.reveal(name, window, cx),
+            Go::File(path, line) => this.reveal_file(path, *line, window, cx),
+            Go::Address(url) => cx.open_url(url),
         });
         let mut this = Self {
             focus: cx.focus_handle(),
@@ -190,6 +202,8 @@ impl StageView {
             answer: None,
             error: None,
             library: Default::default(),
+            sources,
+            asking: false,
             playing: true,
             t: 0.0,
             last_frame: None,
@@ -202,9 +216,11 @@ impl StageView {
             _kept: Task::ready(()),
             _library: library_task,
             _buffer: None,
+            _sources,
         };
         this.tell_assistant();
         cx.on_release(|_, _| gp_agent::acp::OpenScene::tell(&gp_local::store::home(), None)).detach();
+        this.follow(cx);
         this.reload(cx);
         this
     }
@@ -216,8 +232,9 @@ impl StageView {
     }
 
     fn want(&mut self, wanted: Wanted, cx: &mut Context<Self>) {
+        self.asking = matches!(wanted, Wanted::Question);
         match wanted {
-            Wanted::Anything => {}
+            Wanted::Anything | Wanted::Question => {}
             Wanted::Buffer(buffer) => {
                 self._buffer = Some(cx.subscribe(&buffer, |this, _, event: &BufferEvent, cx| {
                     if matches!(event, BufferEvent::Edited { .. } | BufferEvent::Reloaded) {
@@ -248,11 +265,21 @@ impl StageView {
         }
         self.source = source;
         self.tell_assistant();
+        self.follow(cx);
         self.list_open = false;
         self.params.clear();
         self.release();
         self.t = 0.0;
         self.reload(cx);
+    }
+
+    /// Tells the question field which scene is open.
+    fn follow(&self, cx: &mut Context<Self>) {
+        let scene = match &self.source {
+            Source::BuiltIn(id) => Some(id.clone()),
+            Source::File(_) => None,
+        };
+        self.sources.update(cx, |sources, cx| sources.set_scene(scene, cx));
     }
 
     fn source(&self, cx: &App) -> (Option<String>, Option<String>) {
@@ -378,8 +405,19 @@ impl StageView {
 
     fn reveal(&self, name: &str, window: &mut Window, cx: &mut Context<Self>) {
         let Some((dir, entry, decl)) = self.library.find(name) else { return };
-        let (dir, path) = (dir.to_path_buf(), dir.join(&entry.path));
-        let position = Point::new(decl.line.saturating_sub(1), 0);
+        self.reveal_at(dir.to_path_buf(), dir.join(&entry.path), decl.line, window, cx);
+    }
+
+    /// Opens a file that a library holds at this path.
+    fn reveal_file(&self, path: &str, line: u32, window: &mut Window, cx: &mut Context<Self>) {
+        let found = self.library.repos().map(|(dir, _)| (dir.to_path_buf(), dir.join(path))).find(|(_, p)| p.is_file());
+        if let Some((dir, path)) = found {
+            self.reveal_at(dir, path, line, window, cx);
+        }
+    }
+
+    fn reveal_at(&self, dir: PathBuf, path: PathBuf, line: u32, window: &mut Window, cx: &mut Context<Self>) {
+        let position = Point::new(line.saturating_sub(1), 0);
         let workspace = self.workspace.clone();
         window
             .spawn(cx, async move |cx| {
@@ -777,6 +815,7 @@ impl StageView {
             .overflow_y_scroll()
             .p_3()
             .gap_1p5()
+            .child(self.sources.clone())
             .children(sliders)
             .child(heading("Now"))
             .children(readouts)
@@ -796,6 +835,7 @@ impl StageView {
                 }))
                 .children(refs)
             })
+            .children(Sources::render_next(&self.sources, cx))
             .into_any_element()
     }
 
@@ -812,6 +852,8 @@ impl StageView {
 
 enum Wanted {
     Anything,
+    /// Whatever is on the stage, with the cursor in the question field.
+    Question,
     Buffer(Entity<Buffer>),
     SceneFor(PathBuf),
 }
@@ -910,8 +952,8 @@ impl Render for StageView {
 }
 
 impl Focusable for StageView {
-    fn focus_handle(&self, _: &App) -> FocusHandle {
-        self.focus.clone()
+    fn focus_handle(&self, cx: &App) -> FocusHandle {
+        if self.asking { self.sources.focus_handle(cx) } else { self.focus.clone() }
     }
 }
 

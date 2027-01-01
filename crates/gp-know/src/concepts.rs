@@ -3,7 +3,7 @@
 //! The names, their other names and their order from broad to narrow were written by physicists, so the graph does not
 //! rest on a list of our own. A concept is linked to a text only where the text contains one of its names.
 
-use crate::terms::{Terms, words};
+use crate::terms::{plain, words};
 use std::collections::HashMap;
 
 pub struct Concept {
@@ -14,6 +14,11 @@ pub struct Concept {
     pub broader: Vec<u32>,
     pub related: Vec<u32>,
 }
+
+/// One-word names that mean something else in mathematics or in a library of code, in the singular.
+const OTHER_MEANING: &str = "cell cluster composition cycle device diamond domain fiber fibre folding growth heart interface junction leaf \
+    leave localization material memory nesting paint path promoter regeneration star surface synthesis target \
+    telescope touch translation unfolding";
 
 static TABLE: &str = include_str!("../data/physh.tsv");
 
@@ -40,47 +45,75 @@ pub struct Mention {
     pub end: usize,
 }
 
-/// Finds the names of concepts in text, longest first, by their stems.
+/// The words of a name in the singular. Stems would find `Betweenness` in every `between`, and `Integral equations`
+/// wherever somebody integrates an equation.
+struct Name {
+    words: Vec<String>,
+    /// A short name that leaves `quantum` out, as `harmonic oscillator`, is the concept only where the text says it.
+    quantum: bool,
+    concept: u32,
+}
+
+/// Finds the names of concepts in text, longest first.
 pub struct Finder {
-    by_first: HashMap<String, Vec<(Vec<String>, u32)>>,
+    by_first: HashMap<String, Vec<Name>>,
+}
+
+fn singular(word: &str) -> String {
+    let w: String = word.to_lowercase().chars().map(plain).collect();
+    let w = w.strip_suffix("'s").unwrap_or(&w);
+    match w.strip_suffix("ies") {
+        Some(w) => format!("{w}y"),
+        None if ["ss", "us", "is"].iter().any(|end| w.ends_with(end)) => w.to_owned(),
+        None => w.strip_suffix('s').unwrap_or(w).to_owned(),
+    }
 }
 
 impl Finder {
-    pub fn new(concepts: &[Concept], terms: &Terms) -> Self {
-        let mut by_first: HashMap<String, Vec<(Vec<String>, u32)>> = HashMap::new();
-        for (c, id) in concepts.iter().zip(0..) {
+    pub fn new(concepts: &[Concept]) -> Self {
+        let mut by_first: HashMap<String, Vec<Name>> = HashMap::new();
+        for (c, concept) in concepts.iter().zip(0..) {
             for name in std::iter::once(&c.label).chain(&c.other) {
-                let stems: Vec<String> = words(name).iter().map(|(_, w)| terms.stem(w)).collect();
-                // Short names such as `SANS` or `TEM` are everyday words or code when case is lost.
-                let short = stems.len() == 1 && stems[0].chars().count() < 4;
-                if let (Some(first), false) = (stems.first(), short) {
-                    by_first.entry(first.clone()).or_default().push((stems, id));
+                let says = |n: &str| n.to_lowercase().contains("quantum");
+                let quantum = says(c.label) && !says(name) && c.label.to_lowercase().contains(&name.to_lowercase());
+                let words: Vec<String> = words(name).iter().map(|(_, w)| singular(w)).collect();
+                let unclear = match &words[..] {
+                    // Short names such as `SANS` or `TEM` are everyday words or code when case is lost.
+                    [one] => one.chars().count() < 4 || OTHER_MEANING.split(' ').any(|w| w == one),
+                    // `A = 5` names a nucleus there and a value here.
+                    all => all.iter().any(|w| w.chars().count() == 1 && w.chars().all(char::is_alphabetic)),
+                };
+                if let (Some(first), false) = (words.first(), unclear) {
+                    by_first.entry(first.clone()).or_default().push(Name { words, quantum, concept });
                 }
             }
         }
-        by_first.values_mut().for_each(|v| v.sort_by_key(|(s, id)| (std::cmp::Reverse(s.len()), *id)));
+        by_first.values_mut().for_each(|v| v.sort_by_key(|n| (std::cmp::Reverse(n.words.len()), n.concept)));
         Self { by_first }
     }
 
-    pub fn find(&self, text: &str, terms: &Terms) -> Vec<Mention> {
+    pub fn find(&self, text: &str) -> Vec<Mention> {
         let found: Vec<(usize, usize, String)> =
-            words(text).into_iter().map(|(at, w)| (at, at + w.len(), terms.stem(w))).collect();
+            words(text).into_iter().map(|(at, w)| (at, at + w.len(), singular(w))).collect();
+        let quantum = found.iter().any(|f| f.2 == "quantum");
         let mut out: Vec<Mention> = vec![];
         let mut i = 0;
         while i < found.len() {
-            let fits = |stems: &[String]| {
-                i + stems.len() <= found.len() && stems.iter().zip(&found[i..]).all(|(a, b)| *a == b.2)
+            let fits = |n: &&Name| {
+                (quantum || !n.quantum)
+                    && i + n.words.len() <= found.len()
+                    && n.words.iter().zip(&found[i..]).all(|(a, b)| *a == b.2)
             };
-            let hit = self.by_first.get(&found[i].2).and_then(|v| v.iter().find(|(s, _)| fits(s)));
-            let Some((stems, concept)) = hit else {
+            let hit = self.by_first.get(&found[i].2).and_then(|v| v.iter().find(fits));
+            let Some(Name { words, concept, .. }) = hit else {
                 i += 1;
                 continue;
             };
-            let m = Mention { concept: *concept, start: found[i].0, end: found[i + stems.len() - 1].1 };
+            let m = Mention { concept: *concept, start: found[i].0, end: found[i + words.len() - 1].1 };
             if !out.iter().any(|o| o.concept == m.concept) {
                 out.push(m);
             }
-            i += stems.len();
+            i += words.len();
         }
         out
     }
@@ -92,13 +125,33 @@ mod tests {
 
     #[test]
     fn a_concept_is_found_by_any_of_its_names() {
-        let (all, terms) = (all(), Terms::default());
-        let f = Finder::new(&all, &terms);
+        let all = all();
+        let f = Finder::new(&all);
         let text = "In FLRW models a harmonicOscillator meets Kerr microscopy and tests of Bell inequalities.";
         let names: Vec<_> =
-            f.find(text, &terms).iter().map(|m| (all[m.concept as usize].label, &text[m.start..m.end])).collect();
+            f.find(text).iter().map(|m| (all[m.concept as usize].label, &text[m.start..m.end])).collect();
         assert!(names.contains(&("Kerr effect", "Kerr microscopy")), "{names:?}");
         assert!(names.contains(&("Nonlocality", "Bell inequalities")), "{names:?}");
+    }
+
+    #[test]
+    fn a_name_of_one_word_is_not_found_in_its_relatives() {
+        let all = all();
+        let f = Finder::new(&all);
+        assert_eq!(
+            f.find(
+                "The angle between two polar crystals, with the star of a compact domain. We integrate the equation."
+            ),
+            []
+        );
+        let oscillator =
+            |text| f.find(text).iter().any(|m| all[m.concept as usize].label == "Quantum harmonic oscillator");
+        assert!(
+            oscillator("QuantumMechanics.HarmonicOscillator") && !oscillator("ClassicalMechanics.HarmonicOscillator")
+        );
+        let found = f.find("Symmetry, leptons and entropies");
+        let labels: Vec<_> = found.iter().map(|m| all[m.concept as usize].label).collect();
+        assert_eq!(labels, ["Symmetries", "Leptons", "Entropy"]);
     }
 
     #[test]

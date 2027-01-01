@@ -320,10 +320,6 @@ Every failure has a sentence on what happened and one on what the user can do ne
 
 `gp ask`, and `gp ai models`, `download`, `verify`, `remove`, `status`, `use` and `key set|test|remove`.
 
-## 17. Roadmap
-
-[ROADMAP.md](ROADMAP.md) lists the phases, their state and the test that ends each one.
-
 ## 17. Knowledge
 
 `gp-know` builds a graph from the cloned libraries, the scenes and the Physics Subject Headings, and finds passages in it. [docs/knowledge.md](docs/knowledge.md) has the design, the measurements and the limits.
@@ -333,6 +329,11 @@ Every failure has a sentence on what happened and one on what the user can do ne
 - **Ids.** `decl:<name>`, `doc:<module>#<heading>`, `scene:<id>` and `concept:<label>` must stay the same as long as the thing keeps its name, so that an answer can cite them.
 - **Interface.** `Knowledge::search` takes a question, the open scene, a count and a number of characters. The characters of all passages together must never exceed that number.
 - **Reasons.** Each passage must say in one line why it was found.
+- **Next steps.** `Knowledge::next` must follow links only, and name the link that leads to each thing.
 - **Open proofs.** A passage about a declaration whose proof contains `sorry` must say so first.
 - **Local.** Search must work without a model, a network or a graphics card, and answer in less than 20 ms at the 32,684 declarations of the pinned libraries.
 - **Quality.** On `crates/gp-know/eval/questions.json` a right source must be among the first five for at least 65 % of the questions. CI runs this. Questions may be added. A question may not be removed or reworded because it fails.
+
+## 18. Roadmap
+
+[ROADMAP.md](ROADMAP.md) lists the phases, their state and the test that ends each one.

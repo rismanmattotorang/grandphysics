@@ -445,7 +445,8 @@ fn export(root: &Path, dir: &Path) -> Result<()> {
         })
         .collect();
     std::fs::create_dir_all(dir)?;
-    library::write(dir, &library::areas(&indexes, &catalog), |repo, path| read_source(root, repo, path))?;
+    let know = gp_know::Knowledge::open(root)?;
+    library::write(dir, &library::areas(&indexes, &catalog), &know, |repo, path| read_source(root, repo, path))?;
     std::fs::write(dir.join("catalog.json"), serde_json::to_string(&catalog)?)?;
     std::fs::write(
         dir.join("bindings.json"),

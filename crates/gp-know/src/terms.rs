@@ -78,7 +78,7 @@ impl Terms {
 }
 
 /// Letters with accents match the plain ones, so that `Schrodinger` finds `Schrödinger`.
-fn plain(c: char) -> char {
+pub fn plain(c: char) -> char {
     match c {
         'à'..='å' => 'a',
         'ç' => 'c',

@@ -5,7 +5,6 @@
 use crate::Library;
 use crate::concepts::{self, Concept, Finder};
 use crate::links::{Names, of_file};
-use crate::terms::Terms;
 use gp_scene::{Role, SceneSpec};
 use rayon::prelude::*;
 use serde::Serialize;
@@ -165,7 +164,7 @@ pub fn squash(s: &str) -> String {
 }
 
 impl Graph {
-    pub fn build(library: &Library, scenes: &[SceneSpec], finder: &Finder, terms: &Terms) -> Self {
+    pub fn build(library: &Library, scenes: &[SceneSpec], finder: &Finder) -> Self {
         let mut g = Self::default();
         let modules: Vec<(&Path, &str, &gp_lean::ModuleEntry)> =
             library.repos().flat_map(|(dir, ix)| ix.modules.iter().map(move |(m, e)| (dir, m.as_str(), e))).collect();
@@ -298,7 +297,7 @@ impl Graph {
             // A scene is found by the words of the theorems that it stands on.
             g.nodes[id as usize].place = cited.join("\n");
         }
-        g.add_concepts(&concepts::all(), finder, terms);
+        g.add_concepts(&concepts::all(), finder);
         g.finish();
         g
     }
@@ -311,14 +310,14 @@ impl Graph {
     }
 
     /// Adds the concepts that some text names, and the wider ones above them.
-    fn add_concepts(&mut self, all: &[Concept], finder: &Finder, terms: &Terms) {
+    fn add_concepts(&mut self, all: &[Concept], finder: &Finder) {
         // A statement names concepts only by accident, such as a variable called `field`, so it is left out.
         let found: Vec<Vec<u32>> = self
             .nodes
             .par_iter()
             .map(|n| {
                 let text = format!("{}\n{}\n{}", n.title, n.text, if n.kind == Kind::Scene { &n.detail } else { "" });
-                finder.find(&text, terms).into_iter().map(|m| m.concept).collect()
+                finder.find(&text).into_iter().map(|m| m.concept).collect()
             })
             .collect();
         let mut count = vec![0usize; all.len()];
