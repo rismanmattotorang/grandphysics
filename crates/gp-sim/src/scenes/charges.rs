@@ -29,7 +29,7 @@ pub fn spec() -> SceneSpec {
         ],
         vec![
             defines(NS, "One point charge. The scene adds two of them, in units with ε₀ = 1."),
-            defines(&format!("{NS}_electricField"), "The field falls with the square of the distance."),
+            checks(&format!("{NS}_electricField"), "The field falls with the square of the distance."),
             checks(&format!("{NS}_div_electricField"), "Field starts and ends only on charge."),
         ],
     )

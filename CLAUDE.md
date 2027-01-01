@@ -47,7 +47,7 @@ The agreement test covers the GPU only when a Vulkan, Metal or Direct3D 12 drive
 
 ## Rules
 
-1. **Cite real theorems.** Every `LeanRef` names a declaration that exists at the pinned PhysLib commit. Run `gp check` after you add one.
+1. **Cite real theorems.** Every `LeanRef` names a declaration that exists at the pinned PhysLib commit. Run `gp check --accept` after you add one and have read it. It stores the text that the scene was written from, and `gp check` fails when PhysLib changes that text.
 2. **Say what is proved.** Use `checks` only for a theorem and `defines` only for a definition. If PhysLib leaves a statement open, the law says so in its text, as in the simple pendulum.
 3. **Never widen a tolerance to make a check pass.** Find the numerical reason first.
 4. **Scenes are pure.** `frame(t)` depends on parameters and `t` only. Do the heavy work in `open`.
@@ -76,7 +76,7 @@ For an experiment, write a `.gpscene.json` file instead. `examples/` has one.
 
 ## Upgrade PhysLib
 
-`gp repo update physlib` moves the clone, names each scene whose cited theorem was restated or removed, and updates the commit in `grandphysics.repos.json`. Run `gp check`, and reread the scenes it named.
+`gp repo update physlib` moves the clone, names each scene whose cited theorem was restated or removed, and updates the commit in `grandphysics.repos.json`. Run `gp check`, which shows the old and the new text of every cited declaration that changed. Reread those scenes, correct them, and then run `gp check --accept`.
 
 ## Known traps
 

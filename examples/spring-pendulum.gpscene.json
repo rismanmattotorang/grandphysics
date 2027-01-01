@@ -17,7 +17,7 @@
     { "id": "x0", "symbol": "x₀", "label": "Start to the right", "unit": "m", "min": 0.05, "max": 1, "step": 0.05, "default": 0.3 }
   ],
   "lean": [
-    { "name": "ClassicalMechanics.HarmonicOscillator.force_eq_linear", "role": "defines", "note": "Hooke's law for the spring." }
+    { "name": "ClassicalMechanics.HarmonicOscillator.force_eq_linear", "role": "checks", "note": "Hooke's law for the spring." }
   ],
   "challenge": {
     "ask": "You hang a bob that is twice as heavy. How far does the spring stretch at the start?",
