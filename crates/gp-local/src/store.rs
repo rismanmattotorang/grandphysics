@@ -4,7 +4,7 @@ use crate::{Cancel, ModelSpec};
 use anyhow::{Context, Result, bail, ensure};
 use sha2::{Digest, Sha256};
 use std::fs::{File, OpenOptions};
-use std::io::{Read, Write};
+use std::io::{Read, Seek, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -87,7 +87,8 @@ impl Store {
         }
         std::fs::create_dir_all(&self.dir).with_context(|| format!("creating {}", self.dir.display()))?;
         let part = self.part(m);
-        let mut file = OpenOptions::new().create(true).read(true).append(true).open(&part)?;
+        // One handle for everything: on Windows the lock also keeps out other handles of this process.
+        let mut file = OpenOptions::new().create(true).truncate(false).read(true).write(true).open(&part)?;
         if file.try_lock().is_err() {
             bail!("another window is downloading {}", m.name);
         }
@@ -102,9 +103,8 @@ impl Store {
         }
         let mut hash = Sha256::new();
         let mut buf = vec![0u8; 1 << 18];
-        let mut old = File::open(&part)?;
         loop {
-            let n = old.read(&mut buf)?;
+            let n = file.read(&mut buf)?;
             if n == 0 {
                 break;
             }
@@ -165,7 +165,7 @@ impl Store {
             // The server ignored the range and sends everything.
             200 if *have == 0 => {}
             200 => {
-                file.set_len(0).map_err(|e| Broken::Final(e.into()))?;
+                file.set_len(0).and_then(|()| file.rewind()).map_err(|e| Broken::Final(e.into()))?;
                 *hash = Sha256::new();
                 *have = 0;
             }
