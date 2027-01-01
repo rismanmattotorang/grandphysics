@@ -16,6 +16,10 @@ Most scenes open with a question such as "You make the orbit four times as wide.
 
 The *Laws* tab lists each law with its measured error and its tolerance. The *Lean* tab shows the source that the scene cites. A reference is marked *defines* when the picture draws that definition, and *checks* when the law above is that theorem.
 
+## Read the library
+
+*Library* lists every definition and theorem of PhysLib and QuantumInfo by area of physics, with its statement, its documentation and a link to its source. A declaration that a scene draws links to that scene. Most of them have no scene, because a step of a proof has nothing to draw.
+
 ## Share
 
 The address holds the scene and the sliders. Copy it, and someone else sees the same state.
@@ -30,5 +34,6 @@ The address holds the scene and the sliders. Copy it, and someone else sees the 
 | `K` | Keep this run, or let it go |
 | `[` and `]` | Previous and next scene |
 | `G` | All scenes |
+| `L` | The library |
 | `/` | Search |
 | `?` | Show this list |

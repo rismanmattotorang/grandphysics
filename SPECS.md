@@ -121,6 +121,7 @@ Schema `grandphysics.index/1`:
 - `lean/GPExport.lean` writes the same schema from compiled modules, with elaborated types and a `uses` list. `gp index --against` compares the two.
 - In the scan, `sorry` means that the text of the declaration contains it. In the exporter's index it must also be true when a proof rests on another declaration of the project that is not proved.
 - `gp check --exact <file>` must fail when a cited name is missing from the exporter's index, or rests on `sorry` there. `.github/workflows/index.yml` runs it on all of PhysLib and keeps the index as an artifact.
+- `gp coverage` must place every declaration of every library in one area, named after its folder, and count for each area the declarations and the ones a scene cites. `gp export` writes `library.json` with the areas and `library/<area>.json` with their declarations.
 
 ## 8. Repositories
 
@@ -225,6 +226,7 @@ Actions: `stage::Open`, `stage::OpenToTheSide`, `stage::TogglePlay`, `stage::Res
 - The gallery shows every scene with a live preview and finds it by topic or by theorem.
 - A run can be kept. It then stays on the stage in grey and in the charts as dashed lines while the sliders move.
 - A sweep charts any reading against any slider with Nivo, and says whether every law held in every run.
+- The library page lists every declaration of every area and finds it by name. `#library`, `#library/<area>` and `#library/<declaration>` open it.
 - The address carries the scene and the sliders, so a link reproduces what is on screen. Pictures export as PNG and charts as CSV.
 - Every chart must have a table view. Every control must work from the keyboard. Motion must start paused when the system asks for reduced motion.
 - `gp serve` must bind to the local machine and refuse other host names.

@@ -10,6 +10,7 @@ Each phase rests on the one before it. A phase is **green** when every item in i
 | [3. Agents](#phase-3-agents) | AI that works with checked tools | Done |
 | [4. Platforms](#phase-4-platforms) | The IDE on macOS, built and tested on hosted machines | Done |
 | [5. Launch](#phase-5-launch) | Website, film, README and paper | Done |
+| [6. Coverage](#phase-6-coverage) | All of PhysLib and QuantumInfo can be read, and every area with something to draw has a scene | In review |
 | [Later](#later) | What needs people, hardware or time we do not have yet | Open |
 
 ## Phase 0. Foundation
@@ -78,7 +79,26 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 
 **Acceptance.** Every number and picture in the public texts comes from the released commit.
 
+## Phase 6. Coverage
+
+- [x] Every folder of PhysLib, QuantumInfo and PhyslibAlpha compared with the index. No declaration is missing.
+- [x] A library page where all 32,684 declarations can be read by area
+- [x] 19 new scenes, so 20 of the 23 areas have one. Mathematics, string theory and the tools for Lean have none.
+- [x] `gp coverage` prints the count for each area
+
+**Acceptance.** A test finds every declaration in exactly one area. Every new scene asks a question, and its laws hold at both ends of every slider.
+
+A scene cites 156 declarations. Most of the others are algebra or steps of a proof, and a picture of them would show nothing. Within Quantum information, the helper lemmas in `ForMathlib` have no scene for that reason.
+
 ## Later
+
+These were planned earlier and have not been started.
+
+| Item | State |
+|---|---|
+| Packages of the IDE for Windows and Linux | Linux builds from source. Windows has not been built. |
+| Scenes checked against the types of their Lean definitions | `gp check` compares names and proofs, and a person compares the formula |
+| A deeper trim of Zed | The patch stays small on purpose, so that Zed can be upgraded |
 
 These need something that development in the cloud cannot supply.
 

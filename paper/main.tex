@@ -38,7 +38,7 @@
 \maketitle
 
 \begin{abstract}
-Physics libraries for proof assistants state laws precisely, and animations make laws easy to see. Learners seldom get both in one place. GrandPhysics is an integrated development environment that puts a moving, adjustable picture beside the Lean definition it draws. It is built from the Zed editor at a pinned commit, with one added crate and a small patch. One Rust simulator feeds both the native view in the editor and a React player in the browser. Each picture checks its own physical law while it runs and names the theorem that states the law. We treated eight design decisions as mathematical problems and proved a proposition for each in Lean before building on it. Twenty scenes cite 68 declarations of PhysLib, and all 44 law checks pass. Each scene first asks for a prediction, and the simulator, not the author, decides which answer is right. Ten tools let a language model run scenes, search the library and submit proofs, and every result comes from the simulator or the Lean kernel. Frames take at most 0.24\,ms at the median on a cloud processor, and the whole of PhysLib, 2{,}024 modules, is indexed in 0.09\,s. A further path starts from Rust: functions translated to Lean by Charon and Aeneas, with five theorems about them. We also state what is not shown yet, above all whether learners learn more with it.
+Physics libraries for proof assistants state laws precisely, and animations make laws easy to see. Learners seldom get both in one place. GrandPhysics is an integrated development environment that puts a moving, adjustable picture beside the Lean definition it draws. It is built from the Zed editor at a pinned commit, with one added crate and a small patch. One Rust simulator feeds both the native view in the editor and a React player in the browser. Each picture checks its own physical law while it runs and names the theorem that states the law. We treated eight design decisions as mathematical problems and proved a proposition for each in Lean before building on it. Thirty-nine scenes cite 156 declarations of PhysLib, and all 99 law checks pass. Each scene first asks for a prediction, and the simulator, not the author, decides which answer is right. Ten tools let a language model run scenes, search the library and submit proofs, and every result comes from the simulator or the Lean kernel. Frames take at most 0.24\,ms at the median on a cloud processor, and the whole of PhysLib, 2{,}024 modules, is indexed in 0.09\,s. A further path starts from Rust: functions translated to Lean by Charon and Aeneas, with five theorems about them. We also state what is not shown yet, above all whether learners learn more with it.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -212,7 +212,7 @@ PhysLib is the first repository and not a special case. \code{gp repo add} regis
 \end{figure}
 A beautiful animation can be wrong. We therefore separate three levels of evidence and label them on screen (Fig.~\ref{fig:trust}). A theorem in Lean is \emph{proved}, for real numbers and under its hypotheses. A law is \emph{checked} when the simulator evaluates its residual along the run and compares it with a tolerance that the scene states. Everything else is \emph{drawn}.
 
-The twenty built-in scenes cover mechanics, waves, electromagnetism, quantum mechanics, heat, relativity, condensed matter and the Higgs field (Table~\ref{tab:scenes} in the Appendix). Four show how the levels interact:
+The 39 built-in scenes cover 20 of the 23 areas of PhysLib, from mechanics to quantum information and particle physics (Table~\ref{tab:scenes} in the Appendix). Four show how the levels interact:
 \begin{itemize}
   \item \textbf{Simple pendulum.} PhysLib defines the exact period as an elliptic integral and leaves its link to the motion as an open task. The scene measures the period of the simulated swing and finds the formula to within $2.5\times10^{-7}$. That is evidence for an open statement and is labeled as evidence.
   \item \textbf{Quantum tunnelling.} A wave packet meets a barrier. The solver uses the Crank--Nicolson form, which is unitary, and the total probability stays at one to $6\times10^{-14}$.
@@ -299,7 +299,7 @@ Index again, no changes & 21\,ms & \\
 \end{tabularx}
 \end{table}
 
-\textbf{Speed.} At 60 frames per second a frame has 16.7\,ms. Computing one takes at most 2\% of that (Table~\ref{tab:perf}). Opening a scene runs the whole simulation once, which the mailbox of Section~\ref{sec:design} moves off the interface thread. The galaxies are the slow exception, since they integrate an $n$-body system in advance. The web player held 61 frames per second in headless Chromium with the double pendulum, from a WebAssembly module of 815\,KB.
+\textbf{Speed.} At 60 frames per second a frame has 16.7\,ms. Computing one takes at most 2\% of that (Table~\ref{tab:perf}). Opening a scene runs the whole simulation once, which the mailbox of Section~\ref{sec:design} moves off the interface thread. The galaxies are the slow exception, since they integrate an $n$-body system in advance. The web player held 61 frames per second in headless Chromium with the double pendulum, from a WebAssembly module of 1.1\,MB.
 
 \begin{figure}[t]
 \centering\input{figures/forces}
@@ -307,13 +307,14 @@ Index again, no changes & 21\,ms & \\
 \end{figure}
 \textbf{Devices.} Fig.~\ref{fig:forces} compares force kernels for gravity with $n$ bodies, the standard all-pairs method~\cite{nyland2007}. Four threads gain a factor of 3.1 at 8{,}192 bodies. We had no GPU to measure. CPU and GPU backends exist, the latter through wgpu on Vulkan, Metal and Direct3D~12. TPUs and other accelerators are an interface without an implementation. The kernel is available to the library and the benchmark and is not yet used by a built-in scene.
 
-\textbf{Correctness.} All 44 law checks pass, and all 68 cited names resolve at the pinned commit. All 68 are compiled, and none rests on \code{sorry}. Each of the 20 questions has exactly one right option. A browser test answers every question, sweeps a slider, and uses the player by keyboard alone and at the width of a phone. The check earned its place during development, when it found two citations with a wrong namespace.
+\textbf{Correctness.} All 99 law checks pass, and all 156 cited names resolve at the pinned commit. All 156 are compiled, and none rests on \code{sorry}. Each of the 39 questions has exactly one right option. A browser test answers every question, sweeps a slider, and uses the player by keyboard alone and at the width of a phone. The check earned its place during development, when it found two citations with a wrong namespace.
 
 \textbf{Editor.} We built and ran the IDE on Linux and exercised the Stage, the sliders, live scene files, the goals panel, the agent tools and the jump from a scene to its Lean source. A clean build of Zed took 12.5 minutes on the same machine, and a rebuild after a change to our crate about 15 seconds.
 
 \section{Limitations}\label{sec:limits}
 \begin{itemize}
   \item \textbf{No learner study.} The studies we cite concern other tools. Whether GrandPhysics helps anyone learn is open.
+  \item \textbf{Coverage.} Scenes cite 156 of 32{,}684 declarations. The player lists the rest as text. Most are algebra or steps of a proof.
   \item \textbf{Transcription.} The step from a Lean definition to Rust is made by a person and supported by checks, not by a proof.
   \item \textbf{Meaning.} A scene that conserves its stated quantities can still model the wrong system, and a proved theorem can say less than its reader believes. The tools show both, and a person has to read them.
   \item \textbf{Platforms.} We developed and tested the IDE on Linux. The macOS builds for Intel and Apple silicon pass the same tests and play a scene on hosted machines. They are not signed by Apple, and nobody has used them for a working day. Windows has not been built.

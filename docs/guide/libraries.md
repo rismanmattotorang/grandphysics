@@ -7,6 +7,7 @@ gp repo add https://github.com/owner/lean-project.git
 gp repo list
 gp repo update            # all of them, or name one
 gp search vis viva
+gp coverage               # for each area: declarations, and how many a scene cites
 ```
 
 The index reads source text, so a fresh clone is searchable at once, without building Mathlib.
