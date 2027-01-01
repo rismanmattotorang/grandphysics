@@ -83,12 +83,12 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 
 - [x] Every folder of PhysLib, QuantumInfo and PhyslibAlpha compared with the index. No declaration is missing.
 - [x] A library page where all 32,684 declarations can be read by area
-- [x] 19 new scenes, so 20 of the 23 areas have one. Mathematics, string theory and the tools for Lean have none.
+- [x] 26 new scenes, so every area of physics has one. Only the tools for Lean have none.
 - [x] `gp coverage` prints the count for each area
 
 **Acceptance.** A test finds every declaration in exactly one area. Every new scene asks a question, and its laws hold at both ends of every slider.
 
-A scene cites 156 declarations. Most of the others are algebra or steps of a proof, and a picture of them would show nothing. Within Quantum information, the helper lemmas in `ForMathlib` have no scene for that reason.
+Scenes cite 189 declarations. Most of the others are algebra or steps of a proof, and a picture of them would show nothing. Within Quantum information, the helper lemmas in `ForMathlib` have no scene for that reason.
 
 ## Later
 

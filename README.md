@@ -35,7 +35,7 @@ It is built from the [Zed](https://zed.dev) editor, and it starts with [PhysLib]
 ## Three things to do first
 
 <table>
-<tr><td width="50%"><img src="docs/images/player-question.jpg" alt="A question about the year of a planet, with both orbits drawn over each other"></td><td><h3>Guess, then look</h3>Each of the 39 scenes opens with a question. Pick an answer, and both cases run over each other. Nobody marked the right option: the simulator measures it.</td></tr>
+<tr><td width="50%"><img src="docs/images/player-question.jpg" alt="A question about the year of a planet, with both orbits drawn over each other"></td><td><h3>Guess, then look</h3>Each of the 46 scenes opens with a question. Pick an answer, and both cases run over each other. Nobody marked the right option: the simulator measures it.</td></tr>
 <tr><td><h3>Find the pattern</h3>Sweep any slider against any reading. Period against orbit size gives Kepler's third law, and the chart says whether every law held in every run.</td><td><img src="docs/images/player-sweep.jpg" alt="Orbital period against semi-major axis"></td></tr>
 <tr><td><img src="docs/images/ide-goals.jpg" alt="The IDE with a Lean proof, a spiralling oscillator and the open proof goal"></td><td><h3>Break it, and read why</h3>Switch the oscillator to <i>Explicit Euler</i>. Energy climbs and the check turns red. The theorem beside it says exactly how fast: a factor of 1 + h² at every step.</td></tr>
 </table>
@@ -98,13 +98,13 @@ A language model can write a convincing animation of something false. Here it pr
 
 For research, these chain together: sweep a parameter, guess a conserved quantity, try to break it over the whole range, then prove it. The path is built and its parts are tested. It has not discovered anything yet.
 
-## 39 scenes, and a library you can read
+## 46 scenes, and a library you can read
 
 <img src="docs/images/player-field.jpg" alt="Two charges with field lines, a potential map and a sphere that counts the flux" width="100%">
 
-They run from pendulums, orbits and colliding galaxies through light, plasma, hydrogen, qubits and entanglement to an expanding universe, lattice gauge theory and the quark triangle. They cite 156 declarations of PhysLib and QuantumInfo and measure 99 laws.
+They run from pendulums, orbits and colliding galaxies through light, plasma, hydrogen, qubits and entanglement to an expanding universe, lattice gauge theory and families in string theory. They cite 189 declarations of PhysLib and QuantumInfo and measure 122 laws.
 
-Every one of the 32,684 declarations in PhysLib, QuantumInfo and PhyslibAlpha can be read in the player, sorted by area, with a link to its source. 20 of the 23 areas have a scene. The other three are mathematics, string theory and tools for Lean. Most declarations are algebra or steps of a proof and have nothing to draw. `gp coverage` prints the count for each area.
+Every one of the 32,684 declarations in PhysLib, QuantumInfo and PhyslibAlpha can be read in the player, sorted by area, with a link to its source. Every area of physics has a scene, and only the tools for Lean have none. Most declarations are algebra or steps of a proof and have nothing to draw. `gp coverage` prints the count for each area.
 
 A scene can also be one JSON file with formulas. It reloads as you type, and it cannot run code, so files from other people are safe to open. [Write one](docs/guide/scene-files.md).
 

@@ -151,9 +151,9 @@ impl Scene for Curves {
             let (a, b) = (c % 49, c / 49);
             let f = [[a % 7 - 2, a / 7 - 3], [b % 7 - 2, b / 7 - 3]];
             let sums = [0, 1].map(|k| f.iter().map(|x| counts(*x)[k]).sum::<i32>());
-            for k in 0..2 {
+            for (k, sum) in sums.iter().enumerate() {
                 let [chiral, mirror] = total(&f, k);
-                split = split.max((chiral - (sums[k] - mirror)).abs());
+                split = split.max((chiral - (sum - mirror)).abs());
             }
             if no_exotics(&f) {
                 three = three.max((sums[0] - 3).abs());

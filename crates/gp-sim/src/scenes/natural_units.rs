@@ -1,5 +1,5 @@
 use crate::{Scene, sketch::*};
-use gp_scene::{Chart, Domain, Frame, Ink, LawCheck, Params, SceneSpec};
+use gp_scene::{Chart, Domain, Frame, Ink, LawCheck, Panel, Params, SceneSpec};
 
 const LAST: f64 = 10.0;
 /// Speed of light, gravitational constant, Boltzmann constant as PhysLib has them, and ħ, in SI.
@@ -64,22 +64,10 @@ pub fn open(p: &Params, _: f64) -> Box<dyn Scene> {
 type Column = (&'static str, [f64; 2], &'static [(f64, &'static str)]);
 
 const COLUMNS: [Column; 4] = [
-    (
-        "length, m",
-        [-36.0, 13.0],
-        &[(-15.0, "proton"), (-10.0, "atom"), (0.2, "person"), (6.8, "Earth"), (11.2, "to the Sun")],
-    ),
-    (
-        "time, s",
-        [-44.5, 4.5],
-        &[(-24.0, "light past a proton"), (-9.0, "computer step"), (0.0, "heartbeat"), (2.7, "light from the Sun")],
-    ),
-    (
-        "mass, kg",
-        [-9.0, 40.0],
-        &[(-7.7, "Planck mass"), (1.8, "person"), (24.8, "Earth"), (30.3, "Sun"), (36.9, "heart of the Milky Way")],
-    ),
-    ("temperature, K", [31.0, 80.0], &[(32.2, "Planck temperature")]),
+    ("length", [-36.0, 13.0], &[(-15.0, "proton"), (-10.0, "atom"), (0.2, "person"), (6.8, "Earth")]),
+    ("time", [-44.5, 4.5], &[(-9.0, "chip step"), (0.0, "heartbeat")]),
+    ("mass", [-9.0, 40.0], &[(-7.7, "Planck"), (1.8, "person"), (24.8, "Earth"), (30.3, "Sun"), (36.9, "galaxy core")]),
+    ("temperature", [31.0, 80.0], &[(32.2, "Planck")]),
 ];
 
 impl Scene for Natural {
@@ -102,26 +90,30 @@ impl Scene for Natural {
             let left = k as f64;
             let high = |p: f64| (p - lo) / (hi - lo);
             ladder.push(line(vec![[left + 0.08, 0.0], [left + 0.08, 1.0]], Ink::Muted, 1.5));
-            ladder.push(label([left + 0.42, 1.07], *name, Ink::Text));
+            ladder.push(label([left + 0.5, 1.07], *name, Ink::Text));
             for (p, what) in *marks {
                 ladder.push(line(vec![[left + 0.04, high(*p)], [left + 0.12, high(*p)]], Ink::Muted, 1.5));
                 ladder.push(label([left + 0.5, high(*p)], *what, Ink::Muted));
             }
-            let p = self.units[k].log10();
-            ladder.push(disc([left + 0.08, high(p)], 7.0, Ink::Primary));
-            ladder.push(label([left + 0.08, high(p) + 0.045], format!("10^{p:.1}"), Ink::Primary));
+            ladder.push(disc([left + 0.08, high(self.units[k].log10())], 7.0, Ink::Primary));
         }
         let number = |k: usize| CONSTANTS[k].0 * scale(self.units, CONSTANTS[k].1);
         Frame {
             t,
             panels: vec![
-                graph("Light covers one length in one time", [-0.3, -0.6, 5.3, 0.6], ["", ""], race),
-                graph(
-                    "The units that belong together",
-                    [-0.15, -0.05, 4.0, 1.15],
-                    ["", "one step of ten is equally high everywhere"],
-                    ladder,
-                ),
+                Panel {
+                    axes: None,
+                    ..graph("Light covers one length in one time", [-0.3, -0.6, 5.3, 0.6], ["", ""], race)
+                },
+                Panel {
+                    axes: None,
+                    ..graph(
+                        "The units that belong together, in powers of ten",
+                        [-0.15, -0.05, 4.0, 1.15],
+                        ["", ""],
+                        ladder,
+                    )
+                },
             ],
             readouts: vec![
                 readout("Unit of time", self.units[1].log10(), "log₁₀ s"),

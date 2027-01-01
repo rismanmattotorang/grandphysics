@@ -47,7 +47,7 @@ export const SHOTS: Record<string, Shot> = {
       [9.8, "Prover", "theorem shadow: symplectic Euler keeps q² + p² − h·q·p", "Accepted by the Lean kernel", true],
     ],
   },
-  scenes: { length: 8.5, grid: true, words: [[0.2, 8.3, "Thirty-nine scenes.\nA pendulum to the Higgs field.", "top"]] },
+  scenes: { length: 8.5, grid: true, words: [[0.2, 8.3, "Forty-six scenes.\nA pendulum to the Higgs field.", "top"]] },
   end: {
     length: 8,
     end: 2,
@@ -126,7 +126,7 @@ export function seek(name: string, t: number) {
     catalog.forEach((s, i) => {
       const card = $("grid").children[i] as HTMLElement;
       card.style.opacity = `${ease((t - 0.3 - i * 0.04) / 0.5)}`;
-      draw(card.querySelector("canvas") as HTMLCanvasElement, { id: s.id, from: 0.3 * s.duration, speed: s.duration > 30 ? 2 : 1 }, t, 200, 110);
+      draw(card.querySelector("canvas") as HTMLCanvasElement, { id: s.id, from: 0.3 * s.duration, speed: s.duration > 30 ? 2 : 1 }, t, 200, 84);
     });
   if (shot.log) {
     $("log").replaceChildren(
