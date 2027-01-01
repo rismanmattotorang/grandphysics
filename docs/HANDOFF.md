@@ -15,12 +15,10 @@ Tested so far on this branch: the unit tests of `gp-sim`, `gp-lean` and `gp-cli`
 
 ## In progress
 
-- [x] The paper (10 pages) and the film show 46 scenes, 122 laws and 189 cited declarations. This was done on `claude/project-thread-kmhw1c`, which contains pull request 4 up to commit `f1084ec`. Merge that branch instead of redoing either.
-- [x] Every new scene looked at in light and dark
+- [x] Every new scene looked at in light and dark, and the public texts and film at 46 scenes
+- [x] The paper at 46 scenes, 122 laws and 189 cited declarations, still 10 pages. This was done on `claude/project-thread-kmhw1c`, which contains pull request 4 up to commit `d6e5ac3` and passes lint, the unit tests and the browser test. Merge that branch into the pull request instead of redoing the paper.
 - [ ] `cargo test -p gp_stage` in `zed/` with the new scenes
 - [ ] Full sweep and green checks. The owner approves each merge.
-
-When a scene is added, the counts change in `README.md`, `ROADMAP.md`, `site/index.html`, `site/check.mjs`, `site/film/film.ts`, `site/public/media/film.vtt`, `paper/main.tex` and the table in `paper/appendix.tex`.
 
 ## Next
 
