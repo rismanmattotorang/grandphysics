@@ -1,0 +1,40 @@
+name: Check an existing Mac build
+# Temporary: starts the applications that run 53106947944 built, without building them again.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/mac-check.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, arch: arm64 }
+          - { runner: macos-15-intel, arch: x86_64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: grandphysics-macos-${{ matrix.arch }}
+          run-id: 53106947944
+          github-token: ${{ github.token }}
+          path: got
+      - name: The earlier failure
+        run: cat got/app.log
+      - name: The window opens
+        run: |
+          ditto -x -k got/dist/*.zip app
+          app/GrandPhysics.app/Contents/MacOS/grandphysics examples/spring-pendulum.gpscene.json > app.log 2>&1 &
+          app=$!
+          sleep 40
+          alive=0; kill -0 $app && alive=1
+          screencapture -x window.png || true
+          head -c 6000 app.log
+          sips -Z 1000 -s format jpeg -s formatOptions 45 window.png --out window.jpg > /dev/null && { echo "PICTURE"; base64 -i window.jpg | fold -w 1000; echo "END"; }
+          [ $alive = 1 ]
