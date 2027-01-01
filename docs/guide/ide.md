@@ -8,9 +8,16 @@ Open the command palette and run `stage: open`, or press the play button above a
 |---|---|
 | `stage: open` | Opens the Stage |
 | `stage: open to the side` | Opens it next to the current file |
+| `stage: ask library` | Opens the Stage with the cursor in the question field |
 | `stage: toggle play` | Plays or pauses |
 | `stage: restart` | Goes back to the start |
 | `stage: toggle goals` | Shows or hides the Lean goals |
+
+## Ask the library
+
+Type a question into the field at the top right of the Stage, such as "why does a big swing take longer". Theorems, notes and scenes appear as you type. Hold the pointer over one to see its file, its line and why it was found. Click it to open it, or press Enter for the first one. Escape clears the field. This search runs on your computer and needs no AI model.
+
+*Go on from here*, at the end of the same column, lists scenes and theorems that are linked to the scene you see, and names the link.
 
 ## Lean goals
 

@@ -28,7 +28,7 @@ Each role is a prompt that sets a way of working.
 | `experimenter` | "How does the pendulum's period depend on its release angle near 180°?" |
 | `referee` | "Here are five claims from a lecture. Which are proved, which are only measured?" |
 
-## Ten tools
+## Twelve tools
 
 | Tool | What it does |
 |---|---|
@@ -36,7 +36,9 @@ Each role is a prompt that sets a way of working.
 | `run_scene` | Returns readings at a time and the error of every law |
 | `sweep` | Measures one reading against one slider |
 | `judge_challenge` | Gives the answer to a question after the learner has chosen |
-| `search_declarations`, `read_declaration` | Find and read Lean source |
+| `find_knowledge` | Takes a question in plain words and returns theorems, explanations and scenes, with sources to cite |
+| `related` | Follows the links of a result: what it uses, what uses it, which scene shows it |
+| `search_declarations`, `read_declaration` | Find a declaration by part of its name, and read its source |
 | `scene_format` | Explains scene files |
 | `check_scene` | Runs a draft at its defaults and at both ends of every slider |
 | `save_scene` | Saves a checked scene in `scenes/`, and never replaces a file |
@@ -48,6 +50,15 @@ Each role is a prompt that sets a way of working.
 - A theorem that passes is true as stated. The statement may not say what you meant. Read it, too.
 - `check_lean` refuses imports that can run programs, but it is not a sandbox. A draft runs with your rights.
 - We have tested the tools with scripted clients and the official protocol library. We have not measured how often a given model succeeds.
+
+## Ask the library yourself
+
+```sh
+gp know ask "why does a damped oscillator never gain energy"
+gp know related ClassicalMechanics.DampedHarmonicOscillator.energy_antitone
+```
+
+Each result has an id, a file with a line, and the reason why it was found. The search runs on your machine, without a model and without network. When nothing fits, use the terms of the field instead of everyday words.
 
 ## From the command line
 

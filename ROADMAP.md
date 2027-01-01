@@ -14,6 +14,8 @@ Each phase rests on the one before it. A phase is **green** when every item in i
 | [7. Local AI](#phase-7-local-ai) | Strong small models run on the learner's own machine | Done |
 | [8. Cloud AI and settings](#phase-8-cloud-ai-and-settings) | Cloud providers as an option, keys in the keychain, one page of settings | Next |
 | [9. Agents](#phase-9-agents) | An assistant that works the same with a local and a cloud model | Open |
+| [10. Knowledge graph](#phase-10-knowledge-graph) | The assistant finds what is proved, with a source for every link | Done |
+| [11. Knowledge on screen](#phase-11-knowledge-on-screen) | A learner sees sources for a question, and what to open next | Done |
 | [12. Faster engine](#phase-12-faster-engine) | Apple silicon, new model architectures, GPU | Open |
 | [Later](#later) | What needs people, hardware or time we do not have yet | Open |
 
@@ -128,6 +130,23 @@ The research is in [`docs/research/hybrid-ai.md`](docs/research/hybrid-ai.md).
 - [ ] A set of physics questions with known answers, and the measured gap between setups
 
 **Acceptance.** The report states what was measured with real models and what with mocks.
+
+## Phase 10. Knowledge graph
+
+- [x] Study of Nafs-Aql and of current work on graph retrieval, with reasons for what is taken and what is left
+- [x] 149 questions with expected sources, written before the search
+- [x] Graph of declarations, sections, scenes and PhySH concepts, with the source of every link
+- [x] Search by words, meaning and links, on a CPU and offline, within a fixed number of characters
+- [x] `gp know ask`, `related` and `check`, and the tools `find_knowledge` and `related` for agents
+
+**Acceptance.** `gp know check` finds every link again. A right source is among the first five for at least 65 % of the questions. [docs/knowledge.md](docs/knowledge.md) reports also what did not help.
+
+## Phase 11. Knowledge on screen
+
+- [x] The Library page shows what a declaration uses, what uses it, its scenes and its topics, and lists the topics
+- [x] The stage finds sources for a question, and says what to open after the scene at hand
+
+**Acceptance.** Browser test and `cargo test -p gp_stage` cover both. Every shown link opens its source.
 
 ## Phase 12. Faster engine
 

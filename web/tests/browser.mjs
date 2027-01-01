@@ -81,7 +81,7 @@ try {
   await page.locator(".card").first().waitFor();
   await page.keyboard.press("l");
   await page.locator(".areas li").first().waitFor();
-  const listed = await page.$$eval(".areas small", (a) => a.reduce((n, s) => n + parseInt(s.textContent.replaceAll(",", "")), 0));
+  const listed = await page.$$eval(".areas:not(.topics) small", (a) => a.reduce((n, s) => n + parseInt(s.textContent.replaceAll(",", "")), 0));
   const { libraries } = await (await fetch(`${url}data/bindings.json`)).json();
   assert.equal(listed, libraries.reduce((n, l) => n + l.stats.declarations, 0), "the areas hold every declaration");
   await page.keyboard.press("/");
@@ -94,6 +94,15 @@ try {
   await page.locator(".lean pre", { hasText: "Real.log" }).first().waitFor();
   await page.locator(".lean h4", { hasText: "Explanation" }).waitFor();
   await page.locator(".source pre", { hasText: ":=" }).first().waitFor({ state: "attached" });
+  // A theorem leads to what uses it, and to its topics. A topic leads to its theorems and its scenes.
+  await page.goto(`${url}#library/${encodeURIComponent("CondensedMatter.TightBindingChain")}`);
+  await page.locator(".uses", { hasText: /^Used by .* and \d+ more$/ }).waitFor();
+  await page.locator(".uses a", { hasText: "Tight-binding model" }).click();
+  await page.locator("h2", { hasText: "Tight-binding model" }).waitFor();
+  await page.locator(".uses a", { hasText: "See it move" }).first().waitFor();
+  const topics = await (await fetch(`${url}data/topics.json`)).json();
+  const topic = topics.find((t) => t.id === "tight-binding-model");
+  await page.locator(".muted", { hasText: topic.names.length.toLocaleString("en") }).first().waitFor();
   // Every declaration of every area has a statement, its source, and the section or file it stands in.
   const list = await (await fetch(`${url}data/library.json`)).json();
   let bare = 0;
@@ -112,7 +121,7 @@ try {
     }
   }
   console.log(`${bare} declarations have no note of any kind in the source.`);
-  const areas = await page.goto(`${url}#library`).then(() => page.locator(".areas a").first().waitFor()).then(() => page.$$eval(".areas a", (a) => a.map((l) => l.getAttribute("href"))));
+  const areas = await page.goto(`${url}#library`).then(() => page.locator(".areas:not(.topics) a").first().waitFor()).then(() => page.$$eval(".areas:not(.topics) a", (a) => a.map((l) => l.getAttribute("href"))));
   for (const area of areas) {
     await page.goto(url + area);
     await page.locator(".lean summary").first().click();

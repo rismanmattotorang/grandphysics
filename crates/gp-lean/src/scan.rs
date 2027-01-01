@@ -278,6 +278,7 @@ pub fn extract(src: &str) -> Vec<Decl> {
             end: line_starts.partition_point(|&s| s < head.name_end + text.trim_end().len()) as u32,
             sorry: has_word(body, "sorry"),
             private: head.private,
+            uses: vec![],
         });
         n = m.max(n);
     }

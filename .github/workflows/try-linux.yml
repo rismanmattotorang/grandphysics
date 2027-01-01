@@ -1,0 +1,30 @@
+name: Try the Linux package
+# Temporary. Starts the package of an earlier run, without building it again.
+on:
+  push:
+    branches: [claude/project-thread-0qnphv]
+    paths: [".github/workflows/try-linux.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: grandphysics-linux-x86_64, path: got, run-id: 53195220806, github-token: "${{ github.token }}" }
+      - run: |
+          mkdir app && tar -xzf got/*.tar.gz -C app
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb xdotool imagemagick openbox mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0
+      - run: xvfb-run -a -s "-screen 0 1440x900x24" ./ide/open-stage-linux.sh app/GrandPhysics/bin/grandphysics window.png
+      - if: always()
+        run: |
+          convert window.png -resize 900 -quality 60 small.jpg
+          echo "PICTURE $(base64 -w0 small.jpg)"

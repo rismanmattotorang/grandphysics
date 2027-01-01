@@ -21,6 +21,7 @@ serde_json = "1"
 sha2 = "0.10"
 gp-ai = { path = "crates/gp-ai" }
 gp-compute = { path = "crates/gp-compute" }
+gp-know = { path = "crates/gp-know" }
 gp-lean = { path = "crates/gp-lean" }
 gp-local = { path = "crates/gp-local" }
 gp-mcp = { path = "crates/gp-mcp" }
