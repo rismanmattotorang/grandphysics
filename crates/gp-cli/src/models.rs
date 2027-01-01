@@ -33,7 +33,8 @@ pub fn ready(id: Option<&str>) -> Result<(&'static ModelSpec, std::path::PathBuf
 
 pub fn list() {
     let (machine, store) = (Machine::detect(), Store::default());
-    println!("{}\n", machine.summary());
+    println!("{}", machine.summary());
+    println!("Memory is read at {:.0} GB/s. The engine uses {}.\n", machine.bandwidth / 1e9, machine.kernels);
     let default = catalog::default_for(&machine).map(|m| &m.id);
     for m in catalog::all() {
         let state = match store.state(m) {

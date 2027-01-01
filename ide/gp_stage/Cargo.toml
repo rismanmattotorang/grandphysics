@@ -19,6 +19,8 @@ context_server.workspace = true
 editor.workspace = true
 extension.workspace = true
 futures.workspace = true
+gp-ai = { path = "../../crates/gp-ai" }
+gp-local = { path = "../../crates/gp-local" }
 gp-mcp = { path = "../../crates/gp-mcp" }
 gp-scene = { path = "../../crates/gp-scene" }
 gp-sim = { path = "../../crates/gp-sim" }
@@ -34,6 +36,7 @@ text.workspace = true
 theme.workspace = true
 tree-sitter-lean = { git = "https://github.com/Julian/tree-sitter-lean", rev = "c7642ea8d749a4b03c836afeb339601426c9ab0b" }
 ui.workspace = true
+ui_input.workspace = true
 util.workspace = true
 workspace.workspace = true
 
