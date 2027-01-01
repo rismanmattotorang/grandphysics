@@ -62,8 +62,9 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 
 ## Phase 4. Platforms
 
-- [ ] IDE build for macOS, on Intel and Apple silicon, in CI
-- [ ] The IDE starts on macOS and its tests pass there
+- [x] IDE build for macOS, on Intel and Apple silicon, in CI
+- [x] The IDE starts on macOS, and the Stage plays a scene there
+- [ ] The IDE's tests pass on macOS
 
 **Acceptance.** The CI run leaves a downloadable application.
 

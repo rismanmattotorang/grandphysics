@@ -1,5 +1,5 @@
 name: IDE for macOS
-# Builds the whole editor, which takes more than an hour, so only changes to the IDE start it.
+# Builds the whole editor, which takes an hour or more, so only changes to the IDE start it.
 on:
   push:
     branches: [main]
@@ -13,21 +13,22 @@ concurrency:
   group: ide-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_RELEASE_FAST_DEBUG: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_DEV_BUILD_OVERRIDE_DEBUG: 0
+
 jobs:
-  macos:
+  build:
     strategy:
       fail-fast: false
       matrix:
-        include:
+        include: &macs
           - { runner: macos-15, arch: arm64 }
           - { runner: macos-15-intel, arch: x86_64 }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 350
-    env:
-      CARGO_INCREMENTAL: 0
-      CARGO_PROFILE_RELEASE_FAST_DEBUG: 0
-      CARGO_PROFILE_DEV_DEBUG: 0
-      CARGO_PROFILE_DEV_BUILD_OVERRIDE_DEBUG: 0
     steps:
       - uses: actions/checkout@v4
       - run: ./ide/apply.sh
@@ -37,26 +38,56 @@ jobs:
         run: cargo build --profile release-fast -p zed
       - name: Package
         run: ./ide/bundle-macos.sh zed/target/release-fast/grandphysics
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grandphysics-macos-${{ matrix.arch }}
+          path: dist/*.zip
+
+  # Apart from the build, so that a mistake here costs minutes and not hours.
+  start:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include: *macs
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: "grandphysics-macos-${{ matrix.arch }}", path: got }
+      - run: ditto -x -k got/*.zip app
       - name: The tool server answers
         run: |
           echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"run_scene","arguments":{"scene":"orbit"}}}' |
-            dist/GrandPhysics.app/Contents/MacOS/grandphysics --gp-mcp . | tee /dev/stderr | grep -q '"holds":true'
-      - name: The window opens
+            app/GrandPhysics.app/Contents/MacOS/grandphysics --gp-mcp . | tee /dev/stderr | grep -q '"holds":true'
+      - name: The Stage opens
         run: |
-          dist/GrandPhysics.app/Contents/MacOS/grandphysics --foreground examples/spring-pendulum.gpscene.json > app.log 2>&1 &
+          mkdir -p data/config
+          echo '{"session":{"trust_all_worktrees":true}}' > data/config/settings.json
+          app/GrandPhysics.app/Contents/MacOS/grandphysics --user-data-dir "$PWD/data" examples/spring-pendulum.gpscene.json > app.log 2>&1 &
           app=$!
-          sleep 45
-          screencapture -x dist/window.png || true
-          kill -0 $app
-          kill $app
+          sleep 25
+          osascript -e 'tell application "System Events"' -e "set frontmost of (first process whose unix id is $app) to true" -e 'delay 1' \
+            -e 'keystroke "p" using {command down, shift down}' -e 'delay 2' -e 'keystroke "stage: open to the side"' -e 'delay 2' -e 'key code 36' -e 'end tell'
+          sleep 8
+          screencapture -x window.png
+          cat app.log
+          kill $app   # fails when the application has stopped by itself
       - uses: actions/upload-artifact@v4
         if: always()
-        with:
-          name: grandphysics-macos-${{ matrix.arch }}
-          path: |
-            dist/*.zip
-            dist/window.png
-            app.log
-      - name: Tests
-        working-directory: zed
+        with: { name: "window-${{ matrix.arch }}", path: window.png }
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include: *macs
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./ide/apply.sh
+      - run: brew list cmake > /dev/null 2>&1 || brew install cmake
+      - working-directory: zed
         run: cargo test -p gp_stage

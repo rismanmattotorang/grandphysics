@@ -34,7 +34,11 @@ cd zed && cargo run --release -p zed
 
 If Zed's repository is already on your disk, `./ide/apply.sh ../zed` copies from it and leaves your clone alone.
 
-On a Mac, `./ide/bundle-macos.sh` turns the compiled binary into an application. It is not signed by Apple, so open it the first time with a right-click and *Open*.
+On a Mac you can skip the build. Every successful [IDE for macOS](https://github.com/rismanmattotorang/grandphysics/actions/workflows/ide.yml) run on GitHub offers an application for Intel (`x86_64`) and for Apple silicon (`arm64`) under *Artifacts*. You need to be signed in to GitHub.
+
+After your own build, `./ide/bundle-macos.sh` turns the compiled binary into an application. Neither is signed by Apple, so macOS blocks the first start. Allow it under *System Settings > Privacy & Security > Open Anyway*.
+
+The first time you open a folder, the IDE asks whether you trust it. Scenes play either way. Lean and the GrandPhysics tools for agents start only after you choose *Trust and Continue*.
 
 ## Turn on Lean
 
