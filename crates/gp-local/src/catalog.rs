@@ -22,12 +22,19 @@ pub struct ModelSpec {
     pub sha256: String,
     pub license: String,
     pub parameters: String,
+    /// How often the model runs its layers for one token.
+    #[serde(default = "once")]
+    pub passes: u32,
     pub kv_bytes_per_token: u64,
     /// Whether it was trained to call tools.
     pub tools: bool,
     /// Percentages that the maker published for the full-precision model.
     pub scores: Vec<(String, f64)>,
     pub source: String,
+}
+
+fn once() -> u32 {
+    1
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -45,10 +52,10 @@ impl ModelSpec {
         self.bytes + 2 * self.kv_bytes_per_token * context as u64 + 300_000_000
     }
 
-    /// Tokens written per second. Every token reads all weights once, and the engine
+    /// Tokens written per second. Every token reads all weights once in each pass, and the engine
     /// reaches about 70% of the bandwidth that the probe measures.
     pub fn speed(&self, m: &Machine) -> f64 {
-        0.7 * m.bandwidth / self.bytes as f64
+        0.7 * m.bandwidth / (self.bytes * u64::from(self.passes)) as f64
     }
 
     pub fn fit(&self, m: &Machine) -> Fit {

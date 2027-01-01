@@ -98,19 +98,32 @@ impl QuantAct {
         {
             if crate::simd::have_avx2() {
                 // SAFETY: AVX2 checked above.
-                unsafe { self.fill_avx2(x) };
+                unsafe { self.fill_vector(x) };
                 return;
             }
         }
+        // grandphysics: NEON, which every 64-bit ARM system has.
+        #[cfg(target_arch = "aarch64")]
+        {
+            // SAFETY: NEON is part of the base instruction set.
+            unsafe { self.fill_vector(x) };
+        }
+        #[cfg(not(target_arch = "aarch64"))]
         self.fill_scalar(x);
     }
 
     /// The vector `fill`: the same scales from the same scalar arithmetic, the codes
     /// eight at a time. It runs four times per layer per token, serially, and was a
     /// tenth of a SmolLM2 decode step on four threads (round 13).
-    #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "avx2")]
-    unsafe fn fill_avx2(&mut self, x: &[f32]) {
+    // grandphysics: one body for both instruction sets; it was `fill_avx2`.
+    #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+    #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2"))]
+    #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+    unsafe fn fill_vector(&mut self, x: &[f32]) {
+        #[cfg(target_arch = "aarch64")]
+        use crate::neon as simd;
+        #[cfg(target_arch = "x86_64")]
+        use crate::simd;
         assert_eq!(
             x.len() % 32,
             0,
@@ -129,11 +142,11 @@ impl QuantAct {
         let mut codes = [0i8; 32];
         if x.len().is_multiple_of(256) {
             for blk in x.chunks_exact(256) {
-                let amax = crate::simd::absmax(blk);
+                let amax = simd::absmax(blk);
                 let d = if amax > 0.0 { amax / 127.0 } else { 0.0 };
                 let inv = if d > 0.0 { 1.0 / d } else { 0.0 };
                 for half in blk.chunks_exact(32) {
-                    crate::simd::quantize32(half.as_ptr(), inv, codes.as_mut_ptr());
+                    simd::quantize32(half.as_ptr(), inv, codes.as_mut_ptr());
                     self.qk.extend_from_slice(&codes);
                     for run in codes.chunks_exact(16) {
                         self.bsums.push(run.iter().map(|&q| q as i16).sum());
@@ -143,10 +156,10 @@ impl QuantAct {
             }
         }
         for blk in x.chunks_exact(32) {
-            let amax = crate::simd::absmax(blk);
+            let amax = simd::absmax(blk);
             let d = if amax > 0.0 { amax / 127.0 } else { 0.0 };
             let inv = if d > 0.0 { 1.0 / d } else { 0.0 };
-            crate::simd::quantize32(blk.as_ptr(), inv, codes.as_mut_ptr());
+            simd::quantize32(blk.as_ptr(), inv, codes.as_mut_ptr());
             self.q.extend_from_slice(&codes);
             for j in 0..8 {
                 self.lane_sums
@@ -448,7 +461,7 @@ pub fn quantize_row_q4_k(x: &[f32], out: &mut Vec<u8>) {
 /// `get_scale_min_k4` from `ggml-quants.c`: unpack the 6-bit scale and min for
 /// sub-block `j` of a k-quant super-block out of the 12 packed bytes.
 #[inline(always)]
-fn scale_min_k4(j: usize, q: &[u8]) -> (u8, u8) {
+pub(crate) fn scale_min_k4(j: usize, q: &[u8]) -> (u8, u8) {
     if j < 4 {
         (q[j] & 63, q[j + 4] & 63)
     } else {
@@ -456,6 +469,18 @@ fn scale_min_k4(j: usize, q: &[u8]) -> (u8, u8) {
             (q[j + 4] & 0x0F) | ((q[j - 4] >> 6) << 4),
             (q[j + 4] >> 4) | ((q[j] >> 6) << 4),
         )
+    }
+}
+
+// grandphysics: a Q5_K super-block is a Q4_K one with a fifth bit for each weight. The 32 bytes `qh` stand between the
+// scales and the nibbles, and sub-block `is` has its bits in bit `is` of them.
+#[inline(always)]
+fn k_code(fmt: Format, blk: &[u8], is: usize, l: usize) -> u8 {
+    let qs = if fmt == Format::Q5_K { 48 } else { 16 };
+    let low = (blk[qs + (is / 2) * 32 + l] >> (4 * (is % 2))) & 0x0F;
+    match fmt {
+        Format::Q5_K => low | (((blk[16 + l] >> is) & 1) << 4),
+        _ => low,
     }
 }
 
@@ -547,6 +572,18 @@ pub fn dequant_row(fmt: Format, w: &[u8], y: &mut [f32]) {
                 }
             }
         }
+        Format::Q5_K => {
+            for (blk, out) in w.chunks_exact(176).zip(y.chunks_exact_mut(256)) {
+                let (d, dmin) = (h(blk, 0), h(blk, 2));
+                for is in 0..8 {
+                    let (sc, m) = scale_min_k4(is, &blk[4..16]);
+                    for l in 0..32 {
+                        out[is * 32 + l] =
+                            d * sc as f32 * k_code(fmt, blk, is, l) as f32 - dmin * m as f32;
+                    }
+                }
+            }
+        }
         Format::Q6_K => {
             for (blk, out) in w.chunks_exact(210).zip(y.chunks_exact_mut(256)) {
                 let ql = &blk[0..128];
@@ -596,6 +633,15 @@ pub fn dot(fmt: Format, w: &[u8], a: &QuantAct) -> f32 {
             return unsafe { crate::simd::dot(fmt, w, a) };
         }
     }
+    #[cfg(target_arch = "aarch64")]
+    {
+        if crate::neon::have_dot() {
+            let mut o = [0.0f32];
+            // SAFETY: feature checked; the lengths are those that `dot_scalar` asserts on.
+            unsafe { crate::neon::dot_batch(fmt, w, std::slice::from_ref(a), &mut o) };
+            return o[0];
+        }
+    }
     dot_scalar(fmt, w, a)
 }
 
@@ -614,6 +660,13 @@ pub fn dot_batch(fmt: Format, w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
             // SAFETY: feature checked immediately above; the length preconditions are
             // the same ones `matmul` already guarantees for `dot`.
             return unsafe { crate::simd::dot_batch(fmt, w, acts, out) };
+        }
+    }
+    #[cfg(target_arch = "aarch64")]
+    {
+        if crate::neon::have_dot() {
+            // SAFETY: as above.
+            return unsafe { crate::neon::dot_batch(fmt, w, acts, out) };
         }
     }
     for (b, a) in acts.iter().enumerate() {
@@ -694,6 +747,28 @@ pub fn dot_scalar(fmt: Format, w: &[u8], a: &QuantAct) -> f32 {
                     summ += m as i32 * (bs[2 * is] as i32 + bs[2 * is + 1] as i32);
                 }
                 acc += a.dk[sb] * (d * sumi as f32 - dmin * summ as f32);
+            }
+            acc
+        }
+        Format::Q5_K => {
+            assert!(
+                !a.qk.is_empty(),
+                "a k-quant row needs a multiple-of-256 activation"
+            );
+            let mut acc = 0.0f32;
+            for (sb, blk) in w.chunks_exact(176).enumerate() {
+                let (mut sumi, mut summ) = (0i32, 0i32);
+                for is in 0..8 {
+                    let (sc, m) = scale_min_k4(is, &blk[4..16]);
+                    let act = &a.qk[sb * 256 + is * 32..][..32];
+                    let s: i32 = (0..32)
+                        .map(|l| k_code(fmt, blk, is, l) as i32 * act[l] as i32)
+                        .sum();
+                    sumi += sc as i32 * s;
+                    summ += m as i32
+                        * (a.bsums[sb * 16 + 2 * is] as i32 + a.bsums[sb * 16 + 2 * is + 1] as i32);
+                }
+                acc += a.dk[sb] * (h(blk, 0) * sumi as f32 - h(blk, 2) * summ as f32);
             }
             acc
         }
@@ -871,7 +946,7 @@ mod tests {
         for blk in w.chunks_exact_mut(sz) {
             match fmt {
                 Format::Q8_0 | Format::Q5_0 => fix(blk, 0),
-                Format::Q4_K => {
+                Format::Q4_K | Format::Q5_K => {
                     fix(blk, 0);
                     fix(blk, 2);
                 }
@@ -906,7 +981,7 @@ mod tests {
         // Reference: dot of the decoded weights against the *reconstructed*
         // activation, which is what the fused kernel actually computes — the
         // per-256 representation for the k-quants, the per-32 one otherwise.
-        let kq = matches!(fmt, Format::Q4_K | Format::Q6_K);
+        let kq = matches!(fmt, Format::Q4_K | Format::Q5_K | Format::Q6_K);
         let mut want = 0.0f64;
         for i in 0..n {
             let act = if kq {
@@ -970,6 +1045,11 @@ mod tests {
     #[test]
     fn fused_dot_matches_reference_decode_q4_k() {
         fused_equals_reference(Format::Q4_K, 2560);
+    }
+
+    #[test]
+    fn fused_dot_matches_reference_decode_q5_k() {
+        fused_equals_reference(Format::Q5_K, 2560);
     }
 
     #[test]

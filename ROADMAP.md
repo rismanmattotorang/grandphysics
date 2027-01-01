@@ -147,8 +147,8 @@ The research is in [`docs/research/hybrid-ai.md`](docs/research/hybrid-ai.md).
 
 ## Phase 12. Faster engine
 
-- [ ] NEON kernels for Apple silicon, tested on a hosted Mac
-- [ ] The looped architecture of Nanbeige4.3 3B
+- [x] NEON kernels for Apple silicon and other ARM machines, equal to the portable code to the last bit
+- [x] The looped architecture of Nanbeige4.3 3B, compared with llama.cpp
 - [ ] GPU kernels with a tested CPU fallback
 
 ## Later

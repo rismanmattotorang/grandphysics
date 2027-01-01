@@ -55,6 +55,8 @@ use std::collections::HashMap;
 /// matters here.
 const TYPE_CONTROL: i32 = 3;
 const TYPE_USER_DEFINED: i32 = 4;
+// grandphysics: a SentencePiece vocabulary has one token for each byte, for text that no piece covers.
+const TYPE_BYTE: i32 = 6;
 
 /// Which pre-tokenizer regex set the vocabulary was trained with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -68,6 +70,9 @@ pub enum PreType {
     // grandphysics: MiniCPM5. Two splits in sequence, as in its tokenizer.json and in llama.cpp: runs of up to three
     // digits are cut out first, then Llama 3's pattern applies to the text between them.
     MiniCpm5,
+    // grandphysics: no split at all. A SentencePiece vocabulary (`tokenizer.ggml.model = llama`, as in Nanbeige4.3)
+    // merges over the whole text by the scores of its pieces.
+    SentencePiece,
 }
 
 impl PreType {
@@ -86,6 +91,7 @@ impl PreType {
             PreType::Llama3 => "llama-bpe",
             PreType::Qwen2 => "qwen2",
             PreType::MiniCpm5 => "minicpm5",
+            PreType::SentencePiece => "sentencepiece",
         }
     }
 }
@@ -103,6 +109,11 @@ pub struct Tokenizer {
     specials: Vec<(String, u32)>,
     byte_enc: [char; 256],
     byte_dec: HashMap<char, u8>,
+    // grandphysics: SentencePiece only. The score of each piece, the token of each byte, and whether a text that
+    // starts without a special token gets a space in front.
+    scores: Vec<f32>,
+    byte_ids: Vec<(u32, u8)>,
+    space_prefix: bool,
     pub bos: u32,
     pub eos: u32,
     /// `tokenizer.ggml.add_bos_token`: whether a prompt starts with `bos`. Llama 3
@@ -137,19 +148,24 @@ fn byte_alphabet() -> ([char; 256], HashMap<char, u8>) {
 impl Tokenizer {
     pub fn from_gguf(g: &Gguf) -> Result<Tokenizer, String> {
         let model = g.str("tokenizer.ggml.model")?;
-        if model != "gpt2" {
+        let spm = model == "llama";
+        if model != "gpt2" && !spm {
             return Err(format!(
                 "tokenizer model {model:?} is not implemented — Smiley Core reads gpt2 \
-                 byte-level BPE vocabularies"
+                 byte-level BPE vocabularies and llama SentencePiece vocabularies"
             ));
         }
         let pre_name = g.str("tokenizer.ggml.pre").unwrap_or("smollm");
-        let pre = PreType::from_name(pre_name).ok_or_else(|| {
-            format!(
-                "pre-tokenizer {pre_name:?} is not implemented — Smiley Core reads {}",
-                PRE_TYPES.join(", ")
-            )
-        })?;
+        let pre = match PreType::from_name(pre_name) {
+            _ if spm => PreType::SentencePiece,
+            Some(p) => p,
+            None => {
+                return Err(format!(
+                    "pre-tokenizer {pre_name:?} is not implemented — Smiley Core reads {}",
+                    PRE_TYPES.join(", ")
+                ))
+            }
+        };
         let toks = g.arr_str("tokenizer.ggml.tokens")?;
         let types = g.arr_i32("tokenizer.ggml.token_type")?;
         if toks.len() != types.len() {
@@ -159,7 +175,46 @@ impl Tokenizer {
                 types.len()
             ));
         }
-        let merges = g.arr_str("tokenizer.ggml.merges")?;
+        let merges = if spm {
+            &[][..]
+        } else {
+            g.arr_str("tokenizer.ggml.merges")?
+        };
+        let (mut scores, mut byte_ids) = (Vec::new(), Vec::new());
+        if spm {
+            scores = g.arr_f32("tokenizer.ggml.scores")?.to_vec();
+            if scores.len() != toks.len() {
+                return Err(format!(
+                    "vocab has {} tokens but {} scores",
+                    toks.len(),
+                    scores.len()
+                ));
+            }
+            for (i, (t, _)) in toks
+                .iter()
+                .zip(types)
+                .enumerate()
+                .filter(|(_, (_, &ty))| ty == TYPE_BYTE)
+            {
+                let hex = t.strip_prefix("<0x").and_then(|t| t.strip_suffix('>'));
+                let b = hex.and_then(|h| u8::from_str_radix(h, 16).ok());
+                byte_ids.push((
+                    i as u32,
+                    b.ok_or_else(|| format!("byte token {t:?} names no byte"))?,
+                ));
+            }
+            byte_ids.sort_by_key(|&(_, b)| b);
+            if byte_ids.len() != 256
+                || byte_ids
+                    .iter()
+                    .enumerate()
+                    .any(|(i, &(_, b))| i != b as usize)
+            {
+                return Err(
+                    "the SentencePiece vocabulary does not have one token for each byte".into(),
+                );
+            }
+        }
 
         let pieces: Vec<String> = toks.to_vec();
         let mut ids = HashMap::with_capacity(pieces.len());
@@ -199,6 +254,9 @@ impl Tokenizer {
             specials,
             byte_enc,
             byte_dec,
+            scores,
+            byte_ids,
+            space_prefix: g.bool("tokenizer.ggml.add_space_prefix").unwrap_or(true),
             bos: g.u32("tokenizer.ggml.bos_token_id").unwrap_or(1),
             eos: g.u32("tokenizer.ggml.eos_token_id").unwrap_or(2),
             // llama.cpp turns `add_bos` on for `llama-bpe` whatever the file says
@@ -250,7 +308,12 @@ impl Tokenizer {
                     q += 1;
                 }
             }
-            self.encode_plain(&text[p..q], out);
+            // grandphysics: only the beginning of the text gets SentencePiece's extra space, not what follows a mark.
+            if self.pre == PreType::SentencePiece {
+                self.encode_spm(&text[p..q], p == 0 && self.space_prefix, out);
+            } else {
+                self.encode_plain(&text[p..q], out);
+            }
             p = q;
         }
     }
@@ -285,6 +348,86 @@ impl Tokenizer {
                 for piece in split_minicpm5(text) {
                     self.bpe(piece, out);
                 }
+            }
+            PreType::SentencePiece => self.encode_spm(text, false, out),
+        }
+    }
+
+    // grandphysics: SentencePiece's own algorithm, as in its `bpe_model.cc` and in llama.cpp. Spaces become `▁`, and the
+    // neighbours whose joined piece has the best score are merged until no joined piece is in the vocabulary. A
+    // question with its evidence is one text of several thousand characters, so the candidates wait in a heap.
+    fn encode_spm(&self, text: &str, prefix: bool, out: &mut Vec<u32>) {
+        let mut s = String::with_capacity(text.len() * 3 / 2);
+        if prefix {
+            s.push('▁');
+        }
+        s.extend(text.chars().map(|c| if c == ' ' { '▁' } else { c }));
+
+        // A symbol is a range of `s`. Its neighbours are linked by index, and an empty range is a merged one.
+        struct Sym {
+            at: usize,
+            len: usize,
+            prev: usize,
+            next: usize,
+        }
+        const NONE: usize = usize::MAX;
+        let mut syms: Vec<Sym> = s
+            .char_indices()
+            .enumerate()
+            .map(|(i, (at, c))| Sym {
+                at,
+                len: c.len_utf8(),
+                prev: i.wrapping_sub(1),
+                next: i + 1,
+            })
+            .collect();
+        if let Some(l) = syms.last_mut() {
+            l.next = NONE;
+        }
+        // Best score first, then the leftmost. Scores are finite, and the bits of an f32 order like the numbers
+        // once the negative ones are turned around.
+        let key = |f: f32| {
+            let b = f.to_bits() as i32;
+            b ^ (((b >> 31) as u32) >> 1) as i32
+        };
+        let mut heap = std::collections::BinaryHeap::new();
+        let push =
+            |heap: &mut std::collections::BinaryHeap<_>, syms: &[Sym], l: usize, r: usize| {
+                if l == NONE || r == NONE {
+                    return;
+                }
+                let len = syms[l].len + syms[r].len;
+                if let Some(&id) = self.ids.get(&s[syms[l].at..syms[l].at + len]) {
+                    heap.push((key(self.scores[id as usize]), std::cmp::Reverse(l), r, len));
+                }
+            };
+        for i in 1..syms.len() {
+            push(&mut heap, &syms, i - 1, i);
+        }
+        while let Some((_, std::cmp::Reverse(l), r, len)) = heap.pop() {
+            // An entry is out of date when one of its two symbols was merged since.
+            if syms[l].len == 0
+                || syms[r].len == 0
+                || syms[l].next != r
+                || syms[l].len + syms[r].len != len
+            {
+                continue;
+            }
+            syms[l].len = len;
+            syms[r].len = 0;
+            let next = syms[r].next;
+            syms[l].next = next;
+            if next != NONE {
+                syms[next].prev = l;
+            }
+            push(&mut heap, &syms, syms[l].prev, l);
+            push(&mut heap, &syms, l, next);
+        }
+        for sym in syms.iter().filter(|s| s.len > 0) {
+            let piece = &s[sym.at..sym.at + sym.len];
+            match self.ids.get(piece) {
+                Some(&id) => out.push(id),
+                None => out.extend(piece.bytes().map(|b| self.byte_ids[b as usize].0)),
             }
         }
     }
@@ -349,6 +492,12 @@ impl Tokenizer {
 
     /// Raw bytes of one token, before UTF-8 validation.
     pub fn token_bytes(&self, id: u32) -> Vec<u8> {
+        if self.pre == PreType::SentencePiece {
+            if let Some(&(_, b)) = self.byte_ids.iter().find(|(i, _)| *i == id) {
+                return vec![b];
+            }
+            return self.piece(id).replace('▁', " ").into_bytes();
+        }
         match self.pieces.get(id as usize) {
             Some(p) => p
                 .chars()

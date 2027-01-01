@@ -262,7 +262,12 @@ pub unsafe fn dot(fmt: Format, w: &[u8], a: &QuantAct) -> f32 {
         // accumulation across the super-block, one float scale per 256.
         Format::Q4_K => {
             let mut o = [0.0f32];
-            tile_q4_k::<1>(w, std::slice::from_ref(a), &mut o);
+            tile_k::<1, false>(w, std::slice::from_ref(a), &mut o);
+            o[0]
+        }
+        Format::Q5_K => {
+            let mut o = [0.0f32];
+            tile_k::<1, true>(w, std::slice::from_ref(a), &mut o);
             o[0]
         }
         Format::Q6_K => {
@@ -461,8 +466,20 @@ unsafe fn tile_q5_0<const T: usize>(w: &[u8], acts: &[QuantAct], out: &mut [f32]
     }
 }
 
+// grandphysics: Q5_K is Q4_K with a fifth bit for each code, so both formats share their kernels. The bits of
+// sub-block `is` are bit `is` of the 32 bytes behind the scales.
+#[inline(always)]
+unsafe fn q5k_high_bits(blk: &[u8], is: usize) -> __m256i {
+    let qh = _mm256_loadu_si256(blk.as_ptr().add(16) as *const __m256i);
+    let bit = _mm256_set1_epi8((1u8 << is) as i8);
+    _mm256_and_si256(
+        _mm256_cmpeq_epi8(_mm256_and_si256(qh, bit), bit),
+        _mm256_set1_epi8(0x10),
+    )
+}
+
 #[target_feature(enable = "avx2,fma,f16c")]
-unsafe fn tile_q4_k<const T: usize>(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
+unsafe fn tile_k<const T: usize, const Q5: bool>(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
     let pf = prefetch_distance();
     debug_assert!(
         acts.iter().all(|a| !a.qk.is_empty()),
@@ -470,11 +487,11 @@ unsafe fn tile_q4_k<const T: usize>(w: &[u8], acts: &[QuantAct], out: &mut [f32]
     );
     let lownib = _mm256_set1_epi8(0x0F);
     let mut acc = [_mm256_setzero_ps(); T];
-    for (sb, blk) in w.chunks_exact(144).enumerate() {
+    for (sb, blk) in w.chunks_exact(if Q5 { 176 } else { 144 }).enumerate() {
         prefetch_ahead(blk.as_ptr(), pf, 3);
         let dv = _mm256_set1_ps(f16_at(blk, 0));
         let dminv = _mm256_set1_ps(f16_at(blk, 2));
-        let qs = blk.as_ptr().add(16);
+        let qs = blk.as_ptr().add(if Q5 { 48 } else { 16 });
         let sm = unpack_q4k_scales(&blk[4..16]);
         let scv = q4k_scale_vecs(&sm);
         let mins16 = q4k_mins16(&sm[8..16]);
@@ -485,8 +502,12 @@ unsafe fn tile_q4_k<const T: usize>(w: &[u8], acts: &[QuantAct], out: &mut [f32]
         // integer domain until the super-block is done.
         for j in 0..4 {
             let raw = _mm256_loadu_si256(qs.add(j * 32) as *const __m256i);
-            let q4l = _mm256_and_si256(raw, lownib);
-            let q4h = _mm256_and_si256(_mm256_srli_epi16(raw, 4), lownib);
+            let mut q4l = _mm256_and_si256(raw, lownib);
+            let mut q4h = _mm256_and_si256(_mm256_srli_epi16(raw, 4), lownib);
+            if Q5 {
+                q4l = _mm256_or_si256(q4l, q5k_high_bits(blk, 2 * j));
+                q4h = _mm256_or_si256(q4h, q5k_high_bits(blk, 2 * j + 1));
+            }
             let (scl, sch) = (scv[2 * j], scv[2 * j + 1]);
             for t in 0..T {
                 let base = acts[t].qk.as_ptr().add(sb * 256 + j * 64);
@@ -642,17 +663,17 @@ unsafe fn q4k_acts<const T: usize>(
 /// accumulators live in a stack array (`MAX_WIDE` vectors), touched once per
 /// super-block, so register pressure is the tile's, not the batch's.
 #[target_feature(enable = "avx2,fma,f16c")]
-unsafe fn wide_q4_k(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
+unsafe fn wide_k<const Q5: bool>(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
     let pf = prefetch_distance();
     let n = acts.len();
     debug_assert!(n <= MAX_WIDE && acts.iter().all(|a| !a.qk.is_empty()));
     let lownib = _mm256_set1_epi8(0x0F);
     let mut acc = [_mm256_setzero_ps(); MAX_WIDE];
-    for (sb, blk) in w.chunks_exact(144).enumerate() {
+    for (sb, blk) in w.chunks_exact(if Q5 { 176 } else { 144 }).enumerate() {
         prefetch_ahead(blk.as_ptr(), pf, 3);
         let dv = _mm256_set1_ps(f16_at(blk, 0));
         let dminv = _mm256_set1_ps(f16_at(blk, 2));
-        let qs = blk.as_ptr().add(16);
+        let qs = blk.as_ptr().add(if Q5 { 48 } else { 16 });
         let sm = unpack_q4k_scales(&blk[4..16]);
         let mut sc = [0u8; 8];
         sc.copy_from_slice(&sm[0..8]);
@@ -663,6 +684,10 @@ unsafe fn wide_q4_k(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
             let raw = _mm256_loadu_si256(qs.add(j * 32) as *const __m256i);
             q4l[j] = _mm256_and_si256(raw, lownib);
             q4h[j] = _mm256_and_si256(_mm256_srli_epi16(raw, 4), lownib);
+            if Q5 {
+                q4l[j] = _mm256_or_si256(q4l[j], q5k_high_bits(blk, 2 * j));
+                q4h[j] = _mm256_or_si256(q4h[j], q5k_high_bits(blk, 2 * j + 1));
+            }
         }
         let mut t = 0;
         while t < n {
@@ -789,16 +814,16 @@ unsafe fn wide_q6_k(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
 /// `row_bytes(fmt, a.n)` long for every activation `a`, and `out.len() >= acts.len()`.
 pub unsafe fn dot_batch(fmt: Format, w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
     macro_rules! run {
-        ($f:ident) => {{
+        ($f:ident $(, $q5:literal)?) => {{
             let mut b = 0;
             while b + TILE <= acts.len() {
-                $f::<4>(w, &acts[b..b + 4], &mut out[b..b + 4]);
+                $f::<4 $(, $q5)?>(w, &acts[b..b + 4], &mut out[b..b + 4]);
                 b += TILE;
             }
             match acts.len() - b {
-                3 => $f::<3>(w, &acts[b..b + 3], &mut out[b..b + 3]),
-                2 => $f::<2>(w, &acts[b..b + 2], &mut out[b..b + 2]),
-                1 => $f::<1>(w, &acts[b..b + 1], &mut out[b..b + 1]),
+                3 => $f::<3 $(, $q5)?>(w, &acts[b..b + 3], &mut out[b..b + 3]),
+                2 => $f::<2 $(, $q5)?>(w, &acts[b..b + 2], &mut out[b..b + 2]),
+                1 => $f::<1 $(, $q5)?>(w, &acts[b..b + 1], &mut out[b..b + 1]),
                 _ => {}
             }
         }};
@@ -809,12 +834,16 @@ pub unsafe fn dot_batch(fmt: Format, w: &[u8], acts: &[QuantAct], out: &mut [f32
         // A prompt-sized batch decodes the row once for all of it; decode and the
         // speculative block (≤ 4) keep the tiled kernels, so their figures are unchanged.
         Format::Q4_K if acts.len() > TILE && acts.len() <= MAX_WIDE && wide_enabled() => {
-            wide_q4_k(w, acts, out)
+            wide_k::<false>(w, acts, out)
+        }
+        Format::Q5_K if acts.len() > TILE && acts.len() <= MAX_WIDE && wide_enabled() => {
+            wide_k::<true>(w, acts, out)
         }
         Format::Q6_K if acts.len() > TILE && acts.len() <= MAX_WIDE && wide_enabled() => {
             wide_q6_k(w, acts, out)
         }
-        Format::Q4_K => run!(tile_q4_k),
+        Format::Q4_K => run!(tile_k, false),
+        Format::Q5_K => run!(tile_k, true),
         Format::Q6_K => run!(tile_q6_k),
         Format::F32 | Format::F16 => {
             for (b, a) in acts.iter().enumerate() {
@@ -1036,6 +1065,51 @@ mod tests {
             for i in 0..32 {
                 let want = if (qh >> i) & 1 == 1 { 0x10 } else { 0x00 };
                 assert_eq!(got[i], want, "qh={qh:#010x} bit {i}");
+            }
+        }
+    }
+
+    // grandphysics: the tiled and the wide kernels of both formats against the scalar specification.
+    #[test]
+    fn q4_k_and_q5_k_kernels_agree_with_the_scalar_path() {
+        if !have_batched() {
+            return;
+        }
+        let (n, mut s) = (1024, 77u64);
+        let mut r = || {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            s
+        };
+        let acts: Vec<QuantAct> = (0..37)
+            .map(|_| {
+                let x: Vec<f32> = (0..n)
+                    .map(|_| ((r() >> 40) as f32 / (1u64 << 24) as f32 - 0.5) * 6.0)
+                    .collect();
+                let mut a = QuantAct::with_capacity(n);
+                a.fill(&x);
+                a
+            })
+            .collect();
+        for fmt in [Format::Q4_K, Format::Q5_K] {
+            let mut w: Vec<u8> = (0..crate::quant::row_bytes(fmt, n))
+                .map(|_| (r() >> 24) as u8)
+                .collect();
+            for b in w.chunks_exact_mut(fmt.block_bytes()) {
+                // Random bits make infinite scales. Keep the exponents of real ones.
+                [1, 3].iter().for_each(|&i| b[i] = (b[i] & 0x0F) | 0x30);
+            }
+            for many in [1, 2, 3, 4, 37] {
+                let mut out = vec![f32::NAN; many];
+                unsafe { dot_batch(fmt, &w, &acts[..many], &mut out) };
+                for (o, a) in out.iter().zip(&acts) {
+                    let want = crate::quant::dot_scalar(fmt, &w, a);
+                    assert!(
+                        (o - want).abs() <= want.abs().max(1.0) * 1e-4,
+                        "{fmt:?} x{many}: {o} against {want}"
+                    );
+                }
             }
         }
     }

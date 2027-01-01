@@ -41,6 +41,9 @@ pub enum Arch {
     /// heads of 128 over a 2560-wide residual). The targets DeepSeek's DSpark
     /// drafters were trained against.
     Qwen3,
+    // grandphysics: Nanbeige4.3. A llama that runs its layers several times. Each pass has its own KV cache, and the
+    // final norm also stands between two passes.
+    Nanbeige,
 }
 
 impl Arch {
@@ -49,6 +52,7 @@ impl Arch {
             "llama" => Arch::Llama,
             "qwen2" => Arch::Qwen2,
             "qwen3" => Arch::Qwen3,
+            "nanbeige" => Arch::Nanbeige,
             _ => return None,
         })
     }
@@ -58,12 +62,13 @@ impl Arch {
             Arch::Llama => "llama",
             Arch::Qwen2 => "qwen2",
             Arch::Qwen3 => "qwen3",
+            Arch::Nanbeige => "nanbeige",
         }
     }
 }
 
 /// Architecture names this crate implements, for the compatibility probe's message.
-pub const ARCHS: &[&str] = &["llama", "qwen2", "qwen3"];
+pub const ARCHS: &[&str] = &["llama", "qwen2", "qwen3", "nanbeige"];
 
 #[derive(Debug, Clone, Copy)]
 pub struct Config {
@@ -202,7 +207,10 @@ pub struct Model {
     /// Llama 3.x's per-frequency rotary factors (`rope_freqs.weight`, `rope_dim/2`
     /// floats): each angle is divided by its factor. Absent on every other model.
     pub rope_factors: Option<Vec<f32>>,
+    /// The layers of the file. With `cfg.n_layer` larger than this, they run again.
     layers: Vec<Layer>,
+    // grandphysics: whether the final norm also runs between two passes over the layers.
+    loop_norm: bool,
 }
 
 /// Reusable scratch. Allocated once per session so a decode step does no allocation.
@@ -540,6 +548,15 @@ impl Model {
         })?;
         let k = |suffix: &str| format!("{}.{suffix}", arch.key_prefix());
         let n_layer = g.u32(&k("block_count"))? as usize;
+        // grandphysics: how often the layers run. `cfg.n_layer` counts every pass, so that every cache is large enough.
+        let loops = match arch {
+            Arch::Nanbeige => g.u32(&k("num_loops")).unwrap_or(1) as usize,
+            _ => 1,
+        };
+        if !(1..=8).contains(&loops) {
+            return Err(format!("implausible number of loops: {loops}"));
+        }
+        let loop_norm = !g.bool(&k("skip_loop_final_norm")).unwrap_or(false);
         let d_model = g.u32(&k("embedding_length"))? as usize;
         let n_head = g.u32(&k("attention.head_count"))? as usize;
         let n_kv_head = g
@@ -564,7 +581,7 @@ impl Model {
             .unwrap_or(d_model / n_head);
         // Qwen3 decouples the head width from the model width; the others must match.
         // grandphysics: MiniCPM5-1B is a llama with wider heads, which the projections already handle.
-        if !matches!(arch, Arch::Qwen3 | Arch::Llama) && head_dim * n_head != d_model {
+        if arch == Arch::Qwen2 && head_dim * n_head != d_model {
             return Err(format!(
                 "head dim {head_dim} × {n_head} heads ≠ embedding length {d_model}"
             ));
@@ -597,8 +614,8 @@ impl Model {
             .map(|f| 1.0 / f);
         let cfg = Config {
             arch,
-            rope_neox: arch != Arch::Llama,
-            n_layer,
+            rope_neox: !matches!(arch, Arch::Llama | Arch::Nanbeige),
+            n_layer: n_layer * loops,
             n_head,
             n_kv_head,
             head_dim,
@@ -638,7 +655,7 @@ impl Model {
         // dequantising a 128-float row per layer per step.
         let bias = |n: &str| -> Result<Option<Vec<f32>>, String> {
             match arch {
-                Arch::Llama | Arch::Qwen3 => Ok(None),
+                Arch::Llama | Arch::Qwen3 | Arch::Nanbeige => Ok(None),
                 Arch::Qwen2 => {
                     let t = get(n)?;
                     let mut v = vec![0.0f32; t.numel() as usize];
@@ -756,6 +773,7 @@ impl Model {
             lb_count: 0,
             rope_factors,
             layers,
+            loop_norm,
         })
     }
 
@@ -1595,7 +1613,16 @@ impl Model {
         }
 
         let kvd = c.kv_dim();
-        for (li, l) in self.layers.iter().enumerate() {
+        for li in 0..c.n_layer {
+            // grandphysics: a looped model runs the same weights again, with the cache of its own pass.
+            let l = &self.layers[li % self.layers.len()];
+            if li > 0 && li % self.layers.len() == 0 && self.loop_norm {
+                for b in 0..nb {
+                    let (s, e) = (b * c.d_model, (b + 1) * c.d_model);
+                    self.rmsnorm(&st8.x[s..e], &self.out_norm, &mut st8.xb[s..e], stats);
+                    st8.x[s..e].copy_from_slice(&st8.xb[s..e]);
+                }
+            }
             // ---- attention ----
             self.norm_rows(st8, &l.attn_norm, nb, pool, stats);
             {
