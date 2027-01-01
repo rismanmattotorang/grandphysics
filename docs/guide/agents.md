@@ -63,9 +63,28 @@ Each result has an id, a file with a line, and the reason why it was found. The 
 ## From the command line
 
 ```sh
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-gp ai scene "two coupled pendulums" -o coupled.gpscene.json
-gp ai lean "the sum of two even numbers is even" -o Even.lean
+gp ai scene "two coupled pendulums" -o coupled.gpscene.json --provider claude
+gp ai lean "the sum of two even numbers is even" -o Even.lean --provider claude
 ```
 
-`gp ai` drafts, checks and repairs up to four times, and saves only what passed. The default model, Claude Opus 5.6, requires 30-day data retention on your account. For others, set `OPENAI_API_KEY` or `OPENROUTER_API_KEY` and add `--provider` and `--model`.
+`gp ai` drafts, checks and repairs up to four times, and saves only what passed. Without `--provider`, the AI of your settings writes the draft. A small local model can manage a simple scene, such as a mass on a spring.
+
+## Choose the AI
+
+The assistant runs on your own machine unless you choose otherwise. In the IDE, open **View, AI Assistant Settings**. In a terminal:
+
+```sh
+gp ai models                       # which models fit this machine
+gp ai download                     # get the best one, 1.6 GB on most machines
+gp ask "How long does a ball fall from 20 m?"
+```
+
+For a stronger model, add your own key. It is tested, and then kept in the keychain of your system:
+
+```sh
+gp ai key set claude               # or openai, openrouter, deepseek
+gp ai use claude
+gp ai use local                    # and back
+```
+
+With a graphics processor, start Ollama, LM Studio or llama.cpp and use it as local AI: `gp ai use local --server http://127.0.0.1:11434/v1`.

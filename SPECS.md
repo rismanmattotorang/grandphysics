@@ -33,12 +33,12 @@ An entry may use only what its row lists.
 | `gp-repos` | nothing in this repository | change a checkout that has local edits |
 | `gp-know` | `gp-scene`, `gp-sim`, `gp-lean`, `gp-repos` | run a model, use the network, or hold a link without its source |
 | `gp-compute` | nothing in this repository | claim a device that it could not calibrate |
-| `gp-ai` | `gp-scene`, `gp-lean`, `gp-sim` | return a draft that failed its check |
+| `gp-ai` | `gp-scene`, `gp-lean`, `gp-sim`, `gp-local` | return a draft that failed its check |
 | `smiley-core` | nothing in this repository | open a network connection |
 | `gp-local` | `smiley-core` | connect to anything except to download a model that the user asked for, or run a file whose checksum is wrong |
 | `gp-wasm` | `gp-scene`, `gp-sim` | |
 | `gp-cli` | all of the above | |
-| `ide/gp_stage` | `gp-scene`, `gp-sim`, `gp-lean`, `gp-repos`, Zed crates | |
+| `ide/gp_stage` | `gp-scene`, `gp-sim`, `gp-lean`, `gp-repos`, `gp-ai`, `gp-local`, Zed crates | |
 | `web` | `gp.wasm`, the data files of `gp export` | |
 
 ## 4. Scene contract
@@ -167,11 +167,7 @@ The kernel serves the library and `gp bench`. No built-in scene uses it yet.
 
 Only step 3 may accept. (P7) The screen is not a sandbox: a Lean draft runs in the elaborator with the rights of the user.
 
-| Provider | Credential | Default model |
-|---|---|---|
-| Claude | `ant auth login` or `ANTHROPIC_API_KEY` | `claude-opus-5-6`, with server-side fallback when a request is refused |
-| OpenAI | `OPENAI_API_KEY` | none, `--model` is required |
-| OpenRouter | `OPENROUTER_API_KEY` | none, `--model` is required |
+The model is the one of the [settings](#16-local-and-cloud-ai), a local one by default. `--provider` and `--model` change it for one command.
 
 ## 11. Agents
 
@@ -219,12 +215,13 @@ Rules:
 - **Stage.** Lists the scenes, plays, pauses, scrubs and restarts, has a slider for each parameter, and shows charts, readouts, laws and Lean references. A click on a reference must open its source at the right line.
 - **Questions.** A scene shows its challenge, and a picked option runs both settings over each other. Any run can be kept for comparison.
 - **Agent tools.** The agent panel must offer the tools of section 11 from the first start, with nothing to install.
+- **AI settings.** One page, `stage::OpenAiSettings`, has every setting of [section 16](#16-local-and-cloud-ai), downloads and removes models, and tests keys. A download goes on when the page is closed. A pasted key must leave the page at once.
 - **Scene files.** The Stage must follow unsaved edits. An invalid file must show its error and keep the last good picture.
 - **Responsiveness.** Scenes open off the interface thread. While one opens, only the newest request may wait. (P5)
 - **Lean.** Highlighting, the Lean server through `lake serve`, and a goals panel that uses `$/lean/plainGoal` and `$/lean/plainTermGoal`.
 - **Privacy.** Telemetry, crash reports, automatic updates and sign-in are off by default. Settings live in GrandPhysics's own folders, apart from an installed Zed.
 
-Actions: `stage::Open`, `stage::OpenToTheSide`, `stage::TogglePlay`, `stage::Restart`, `stage::ToggleGoals`.
+Actions: `stage::Open`, `stage::OpenToTheSide`, `stage::TogglePlay`, `stage::Restart`, `stage::ToggleGoals`, `stage::OpenAiSettings`.
 
 ## 13. Web player
 
@@ -279,9 +276,49 @@ Local AI is the default. Cloud AI is an option that needs the user's own key. Th
 - A tool call with a small error, such as a number written as text, is repaired from the schema of the tool. Text that is no call stays text.
 - Cancelling must take effect within one step and keep what was written.
 
+### Cloud models
+
+`crates/gp-ai/cloud.json` lists the providers with the few models that lead in mathematics and science. The first of each is its default.
+
+| Provider | Format | Default model |
+|---|---|---|
+| Claude | Messages, through the official library, with its server-side fallback when a request is refused | `claude-opus-5-6` |
+| OpenAI | Responses, because its current models use tools only there. Conversations are not stored. | `gpt-6.3-astra` |
+| OpenRouter | Chat completions | `google/gemini-4-neon` |
+| DeepSeek | Chat completions, with the reasoning sent back | `deepseek-v4-pro` |
+| A server on this machine | Chat completions, without a key | the first that it lists |
+
+- What a provider signs or encrypts goes back to it unchanged, and never to another model.
+- The address of a local server must be a loopback address. Another one is refused, because the conversation would leave the machine.
+- A busy or unreachable provider is asked up to three times. An answer that breaks off is an error, never a short answer.
+- Cancelling must not wait for the network.
+
+### Keys
+
+- A key comes from the environment variable of its provider, or else from the system keychain: Keychain on macOS, Credential Manager on Windows, Secret Service on Linux.
+- A key must never be written to a file, a log or an error message.
+- A new key is saved only after the provider accepted it. The test lists models and is not billed.
+- Claude also accepts the sign-in of `ant auth login`.
+
+### Settings
+
+One file, `ai.json`, holds every choice and no secret. A file that cannot be read is kept under another name, and the defaults are used. Numbers outside their range are brought into it.
+
+| Setting | Values | Default |
+|---|---|---|
+| Where it runs | this machine, or the cloud | this machine |
+| Model | see above | the best that is downloaded and fits |
+| Thinking | quick, balanced, deep | balanced |
+| Steps for one question | 1 to 50 | 8 |
+| Cloud tokens per day | any number, 0 for no limit | no limit |
+| Answer on this machine when the provider cannot be reached | on, off | on |
+| Keep conversations, remember progress | on, off | on |
+
+Every failure has a sentence on what happened and one on what the user can do next.
+
 ### Commands
 
-`gp ask`, and `gp ai models`, `download`, `verify` and `remove`.
+`gp ask`, and `gp ai models`, `download`, `verify`, `remove`, `status`, `use` and `key set|test|remove`.
 
 ## 17. Knowledge
 

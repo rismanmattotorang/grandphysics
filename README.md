@@ -130,17 +130,14 @@ gp repo update
 gp search vis viva
 gp check                                        # every law, every cited theorem
 gp coverage                                     # what can be read and what a scene draws, by area
-gp ai scene "two coupled pendulums" -o coupled.gpscene.json
+gp ai download && gp ask "How long does a ball fall from 20 m?"   # AI on your own machine
+gp ai scene "two coupled pendulums" -o coupled.gpscene.json --provider claude
 gp serve coupled.gpscene.json                   # live in the browser
 ```
 
-`gp` is the command from `cargo install --path crates/gp-cli`. For Claude, sign in first:
+`gp` is the command from `cargo install --path crates/gp-cli`.
 
-```sh
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-```
-
-The default model, Claude Opus 5.6, requires 30-day data retention on your account. For the others, set `OPENAI_API_KEY` or `OPENROUTER_API_KEY` and name a `--model`.
+Questions go to a model on your own machine unless you choose a cloud provider. For Claude, OpenAI, OpenRouter or DeepSeek, run `gp ai key set claude` with your own key. It is kept in the keychain of your system. [Work with agents](docs/guide/agents.md) has the details.
 
 ## Know what you are looking at
 

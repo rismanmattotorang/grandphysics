@@ -1,0 +1,43 @@
+[
+  {
+    "id": "claude", "name": "Claude", "maker": "Anthropic", "key_var": "ANTHROPIC_API_KEY", "url": "https://api.anthropic.com",
+    "key_page": "https://platform.claude.com/settings/keys", "models_page": "https://platform.claude.com/docs/en/about-claude/models/overview",
+    "note": "Opus 5.6 and Fable 5.2 need an account that allows 30 days of data retention.",
+    "models": [
+      { "id": "claude-opus-5-6", "name": "Claude Opus 5.6", "about": "The default. Strong at physics, proofs and the use of tools." },
+      { "id": "claude-fable-5-2", "name": "Claude Fable 5.2", "about": "The strongest Claude, for hard research questions. It costs twice as much." },
+      { "id": "claude-sonnet-5-6", "name": "Claude Sonnet 5.6", "about": "Faster, at half the price of Opus." }
+    ]
+  },
+  {
+    "id": "openai", "name": "OpenAI", "maker": "OpenAI", "key_var": "OPENAI_API_KEY", "url": "https://api.openai.com/v1",
+    "key_page": "https://platform.openai.com/api-keys", "models_page": "https://platform.openai.com/docs/models",
+    "note": "Requests ask OpenAI not to store the conversation.",
+    "models": [
+      { "id": "gpt-6.3-astra", "name": "GPT-6.3 Astra", "about": "The default. First in several rankings of mathematics in January 2027." },
+      { "id": "gpt-6.2-sol", "name": "GPT-6.2 Sol", "about": "Faster, at a quarter of the price of Astra." }
+    ]
+  },
+  {
+    "id": "openrouter", "name": "OpenRouter", "maker": "OpenRouter", "key_var": "OPENROUTER_API_KEY", "url": "https://openrouter.ai/api/v1",
+    "key_page": "https://openrouter.ai/keys", "models_page": "https://openrouter.ai/models",
+    "note": "One key for models of many makers. Each request goes through OpenRouter to the maker.",
+    "models": [
+      { "id": "google/gemini-4-neon", "name": "Gemini 4 Neon", "about": "The default. Among the first in rankings of mathematics." },
+      { "id": "openai/gpt-6.3-astra", "name": "GPT-6.3 Astra", "about": "The strongest OpenAI model." },
+      { "id": "anthropic/claude-opus-5.6", "name": "Claude Opus 5.6", "about": "Strong at physics, proofs and the use of tools." },
+      { "id": "deepseek/deepseek-v4-pro", "name": "DeepSeek V4 Pro", "about": "An open model that is strong in mathematics." },
+      { "id": "qwen/qwen4-max", "name": "Qwen4 Max", "about": "The strongest Qwen model." },
+      { "id": "moonshotai/kimi-k3.1-pro", "name": "Kimi K3.1 Pro", "about": "An open model that reasons at length." }
+    ]
+  },
+  {
+    "id": "deepseek", "name": "DeepSeek", "maker": "DeepSeek", "key_var": "DEEPSEEK_API_KEY", "url": "https://api.deepseek.com",
+    "key_page": "https://platform.deepseek.com/api_keys", "models_page": "https://api-docs.deepseek.com",
+    "note": "Its privacy policy says that it stores data in China.",
+    "models": [
+      { "id": "deepseek-v4-pro", "name": "DeepSeek V4 Pro", "about": "The default. Strong in mathematics for its price." },
+      { "id": "deepseek-flash", "name": "DeepSeek Flash", "about": "Faster and cheaper." }
+    ]
+  }
+]

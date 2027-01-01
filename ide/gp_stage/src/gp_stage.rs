@@ -2,6 +2,7 @@
 //! Lean 4 as a built-in language. Zed itself only calls [`init`] and adds the
 //! panel, so the patch against upstream stays small.
 
+mod ai_settings;
 mod goals;
 mod lean;
 mod paint;
@@ -9,6 +10,7 @@ mod sources;
 mod stage;
 mod tools;
 
+pub use ai_settings::AiSettingsView;
 pub use goals::GoalsPanel;
 pub use stage::StageView;
 pub use tools::serve_if_invoked;
@@ -32,7 +34,9 @@ actions!(
         /// Returns the scene to its start.
         Restart,
         /// Shows or hides the Lean goals panel.
-        ToggleGoals
+        ToggleGoals,
+        /// Opens the settings of the AI assistant.
+        OpenAiSettings
     ]
 );
 
@@ -40,6 +44,7 @@ pub fn init(languages: Arc<LanguageRegistry>, cx: &mut App) {
     lean::register(&languages);
     tools::register(cx);
     cx.observe_new(|workspace: &mut Workspace, _, _| {
+        AiSettingsView::register(workspace);
         StageView::register(workspace);
         GoalsPanel::register(workspace);
     })

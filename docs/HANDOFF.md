@@ -4,11 +4,13 @@ For whoever continues the work, with nothing but this repository. Read `CLAUDE.m
 
 ## State
 
-- `main` is the default branch and holds Phases 0 to 7, done and tested. Each phase is merged when its checks are green, as the owner asked on 1 January 2027.
+- `main` is the default branch and holds Phases 0 to 8, done and tested. Each phase is merged when its checks are green, as the owner asked on 1 January 2027.
 - **Hybrid AI** (Phases 7, 8, 9 and 12) is built on branch `claude/project-thread-h8pvju`. The plan and its sources are in `docs/research/hybrid-ai.md`, and the requirements in section 16 of `SPECS.md`.
   - Phase 7, local AI: `crates/smiley-core` (the engine from Nafs-Aql) and `crates/gp-local` (list of models, machine, downloads, prompts, engine thread), with `gp ask` and `gp ai models|download|verify|remove`.
   - To try it: `gp ai download`, then `gp ask "How long does a ball fall from 20 m?"`.
   - To check a new model: add it to `crates/gp-local/models.json` with its revision and checksum, then run `GP_TEST_MODEL=<file> cargo test --release -p gp-local --test model`.
+  - Phase 8, cloud AI and settings: `crates/gp-ai` (`chat.rs` is the interface, `wire_tests.rs` tests every provider against a mock server) and `ide/gp_stage/src/ai_settings.rs`. No provider has been tested with a real key: run `gp ai key set claude`, then `gp ask --provider claude "..."`.
+  - `.github/workflows/local-ai.yml` runs the engine, a real model and the real keychain on macOS and Windows.
 - **Retrieval over a graph of the library** (Phases 10 and 11) is separate work on branch `claude/project-thread-g2zoar`.
 - Pull request 3 updates an old branch only. It is not needed, and the owner can close it.
 
@@ -27,7 +29,6 @@ Branch `claude/project-thread-g2zoar`. Read [knowledge.md](knowledge.md) first.
 
 ## In progress
 
-- [ ] Phase 8: cloud providers with streaming and tools, keys in the system keychain, a settings file, and the settings in the IDE.
 - [ ] Phase 9: the assistant itself (`crates/gp-agent`), which speaks the Agent Client Protocol to the IDE's agent panel. Then the comparison of local and cloud setups.
 
 ## Next
