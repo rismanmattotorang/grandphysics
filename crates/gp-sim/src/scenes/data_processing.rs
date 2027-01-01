@@ -15,7 +15,7 @@ pub fn spec() -> SceneSpec {
                 "Choose phase noise and set the angle to 180°. Both states stand upright, and this noise cannot touch them.",
                 "Choose the loss of energy. Both arrows end at the top, so nothing of the difference is left.",
             ],
-            equation: r"D(\Phi\rho\,\|\,\Phi\sigma) \le D(\rho\,\|\,\sigma), \qquad D = \operatorname{tr}\rho(\ln\rho-\ln\sigma)",
+            equation: r"\begin{gathered} D(\rho\|\sigma) = \operatorname{tr}\rho(\ln\rho-\ln\sigma) \\ D(\Phi\rho\|\Phi\sigma) \le D(\rho\|\sigma) \end{gathered}",
             duration: LAST,
         },
         vec![

@@ -20,7 +20,7 @@ pub fn spec() -> SceneSpec {
                 "Set the bend to zero and look at the curve of the action. You are at its lowest point, where it is flat.",
                 "Put more waves into the bend. Fast wiggles cost much more.",
             ],
-            equation: r"S[y] = \int_0^T \left(\tfrac12 m\dot y^2 - m g y\right) dt, \qquad \delta S = 0",
+            equation: r"S[y] = \int_0^T \left(\tfrac12 m\dot y^2 - m g y\right) dt",
             duration: T,
         },
         vec![
