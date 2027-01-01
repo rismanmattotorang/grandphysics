@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
     paths: ["ide/**", ".github/workflows/ide.yml"]
+  # A pull request starts it only when it changes the packaging itself.
+  pull_request:
+    paths: ["ide/bundle-*", "ide/open-stage-*", "ide/zed.commit", ".github/workflows/ide.yml"]
   workflow_dispatch:
 
 permissions:
