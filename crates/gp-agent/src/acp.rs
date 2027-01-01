@@ -82,6 +82,10 @@ struct Window<'a, W: Write> {
     found: Option<Value>,
     share: usize,
     looks: String,
+    /// The tool that runs now. They run one after the other.
+    call: String,
+    /// A calculation that runs. Its result belongs beside it, not behind a click.
+    sum: Option<String>,
 }
 
 impl<W: Write> Window<'_, W> {
@@ -98,7 +102,6 @@ impl<W: Write> Host for Window<'_, W> {
         if !matches!(event, Event::Reading(..)) {
             self.settle();
         }
-        let named = |id: String, looks: &str| if id == LOOK { looks.to_owned() } else { id };
         let update = match event {
             Event::Text(t) => json!({"sessionUpdate": "agent_message_chunk", "content": text(t)}),
             Event::Thinking(t) => json!({"sessionUpdate": "agent_thought_chunk", "content": text(t)}),
@@ -107,21 +110,29 @@ impl<W: Write> Host for Window<'_, W> {
                     "find_knowledge" | "related" | "search_declarations" | "list_scenes" => "search",
                     "read_declaration" | "scene_format" => "read",
                     "save_scene" | "write" => "edit",
-                    _ => "execute",
+                    // The editor shows "execute" as a command in a shell, and this is none.
+                    _ => "other",
                 };
-                json!({"sessionUpdate": "tool_call", "toolCallId": named(id, &self.looks), "title": title, "kind": kind,
+                self.sum = (name == "calculate").then(|| title.clone());
+                // A model counts its calls anew in every turn, and an editor takes an id that it knows for an update.
+                self.call = format!("{id}-{}", self.server.next.fetch_add(1, Ordering::Relaxed));
+                if id == LOOK {
+                    self.looks.clone_from(&self.call);
+                }
+                json!({"sessionUpdate": "tool_call", "toolCallId": self.call, "title": title, "kind": kind,
                        "status": "in_progress", "rawInput": args})
             }
             Event::ToolEnded { id, ok, text: t, place } => {
                 let status = if ok { "completed" } else { "failed" };
-                let look = id == LOOK;
-                let id = named(id, &self.looks);
-                let mut u = json!({"sessionUpdate": "tool_call_update", "toolCallId": id, "status": status,
+                let mut u = json!({"sessionUpdate": "tool_call_update", "toolCallId": self.call, "status": status,
                                    "content": [{"type": "content", "content": text(clip(&t, 6000))}]});
                 if let Some((path, line)) = place {
                     u["locations"] = json!([{"path": path, "line": line}]);
                 }
-                if look {
+                if let Some(title) = self.sum.take().filter(|_| ok) {
+                    u["title"] = json!(format!("{title} = {t}"));
+                }
+                if id == LOOK {
                     u["title"] = json!("Looked in the library");
                     self.found = Some(u);
                     return;
@@ -135,7 +146,7 @@ impl<W: Write> Host for Window<'_, W> {
                 }
                 self.share = share;
                 json!({"sessionUpdate": "tool_call_update", "toolCallId": self.looks,
-                       "title": format!("Read what the library says, {share} %")})
+                       "title": format!("Reading what the library says, {share} %")})
             }
         };
         self.server.update(self.session, &update);
@@ -434,7 +445,9 @@ impl<W: Write + Send + 'static> Server<W> {
             session: id,
             found: None,
             share: 0,
-            looks: format!("{LOOK}-{}", self.next.fetch_add(1, Ordering::Relaxed)),
+            sum: None,
+            looks: String::new(),
+            call: String::new(),
         };
         if let Some(n) = note {
             window.on(Event::Text(format!("*{n}*\n\n")));

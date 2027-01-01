@@ -559,7 +559,8 @@ impl Agent {
                     && worked_out(ask.text, &text)
                 {
                     counted = true;
-                    screen.say("*No tool has worked out this number yet, so I calculate it.*\n\n");
+                    screen
+                        .say("*No tool has worked out this number, so do not rely on it yet. I calculate it now.*\n\n");
                     talk.messages
                         .push(Message::user("Work out the number with `calculate`, then write the answer again."));
                     continue;

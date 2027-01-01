@@ -178,12 +178,16 @@ fn a_stop_reaches_an_answer_that_is_being_written() {
 fn the_learner_decides_about_files() {
     let mut e = Editor::new("file", true);
     let s = e.open();
+    let mut ids = vec![];
     for (allow, part) in [("no", "does not want"), ("yes", "Error")] {
         e.allow = allow;
         e.ask(&s, "please save");
-        let results = json!(e.updates.iter().filter(|u| u["toolCallId"] == "c1").collect::<Vec<_>>()).to_string();
-        assert!(results.contains(part), "{results}");
+        let mine = |u: &&Value| u["toolCallId"].as_str().is_some_and(|i| i.starts_with("c1-"));
+        let results: Vec<_> = e.updates.iter().filter(mine).collect();
+        assert!(json!(results).to_string().contains(part), "{results:?}");
+        ids.push(results[0]["toolCallId"].clone());
     }
+    assert_ne!(ids[0], ids[1], "the second step must not replace the first on screen");
 }
 
 #[test]

@@ -70,7 +70,8 @@ pub fn calculate(text: &str) -> Result<f64, String> {
 fn plain(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut raised = false;
-    for c in s.replace("**", "^").chars() {
+    // `Real.pi` is how the library writes it, and `math.pi` how Python does.
+    for c in s.replace("**", "^").replace("Real.", "").replace("math.", "").chars() {
         let digit = "⁰¹²³⁴⁵⁶⁷⁸⁹".chars().position(|d| d == c);
         if let Some(d) = digit.map(|d| d.to_string()).or_else(|| (c == '⁻').then(|| "-".into())) {
             if !raised {
@@ -134,6 +135,7 @@ mod tests {
         is("2π√(0.25/1)", std::f64::consts::PI);
         is("3 × 10⁻² · 2", 0.06);
         is("sin(30*deg)", 0.5);
+        is("2 * Real.pi * Real.sqrt(1 / 4)", std::f64::consts::PI);
         is("g = 10; g*2", 20.0);
         is("h*c/(500e-9*eV)", 6.626_070_15e-34 * 299_792_458.0 / (500e-9 * 1.602_176_634e-19));
     }
