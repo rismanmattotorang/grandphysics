@@ -105,7 +105,7 @@ impl Scene for Message {
                 ink,
                 alpha: 0.6,
             });
-            bars.push(label([190.0, y + 0.62], format!("{name}: {x:.0}"), Ink::Text));
+            bars.push(label([330.0, y + 0.62], format!("{name}: {x:.0}"), Ink::Text));
         }
         Frame {
             t,

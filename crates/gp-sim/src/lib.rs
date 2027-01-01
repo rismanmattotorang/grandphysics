@@ -234,4 +234,15 @@ mod tests {
             assert_eq!(a, s.frame(1.0), "{}", spec.id);
         }
     }
+
+    /// A clock can be off by a little at both ends of a run.
+    #[test]
+    fn a_time_just_outside_the_run_draws_a_frame() {
+        for spec in catalog() {
+            let (_, s) = open(&spec.id, &spec.defaults()).unwrap();
+            for t in [-0.02, spec.duration, spec.duration + 0.1] {
+                assert!(!s.frame(t).panels.is_empty() || !s.frame(t).cloud.is_empty(), "{} at {t}", spec.id);
+            }
+        }
+    }
 }

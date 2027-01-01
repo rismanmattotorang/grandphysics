@@ -123,7 +123,8 @@ function useClock(duration: number, playing: boolean, speed: number) {
     if (!playing) return;
     let last = performance.now();
     let id = requestAnimationFrame(function tick(now) {
-      const dt = speed * Math.min(0.1, (now - last) / 1000);
+      // The time of a frame can lie before the time at which it was requested.
+      const dt = speed * Math.min(0.1, Math.max(0, now - last) / 1000);
       last = now;
       setT((t) => (t + dt) % duration);
       id = requestAnimationFrame(tick);

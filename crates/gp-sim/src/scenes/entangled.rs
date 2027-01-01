@@ -118,7 +118,7 @@ impl Scene for Pair {
     fn frame(&self, t: f64) -> Frame {
         // The first rounds are slow enough to follow.
         let n = (1.0 + 2.0 * t + (ROUNDS as f64 - 30.0) * (t / (0.95 * LAST)).powi(3)) as usize;
-        let n = n.min(ROUNDS);
+        let n = n.clamp(1, ROUNDS);
         let now = &self.rounds[n - 1];
         let mut prims = vec![
             dashed(vec![[-1.3, 0.0], [1.3, 0.0]], Ink::Faint, 1.5),
@@ -155,7 +155,7 @@ impl Scene for Pair {
             dashed(level(2.0 * SQRT_2), Ink::Muted, 1.5),
             line(run, Ink::Primary, 2.5),
             label([0.75 * wide, 1.82], "limit for plans", Ink::Text),
-            label([0.75 * wide, 2.0 * SQRT_2 + 0.1], "limit of quantum physics", Ink::Muted),
+            label([0.75 * wide, 3.2], "limit of quantum physics", Ink::Muted),
         ];
         Frame {
             t,

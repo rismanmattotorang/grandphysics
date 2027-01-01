@@ -29,7 +29,8 @@ function Card({ core, spec, theme }: { core: Core; spec: Spec; theme: Theme }) {
     if (!active) return;
     let last = performance.now();
     let id = requestAnimationFrame(function tick(now) {
-      const dt = Math.min(0.1, (now - last) / 1000);
+      // The time of a frame can lie before the time at which it was requested.
+      const dt = Math.min(0.1, Math.max(0, now - last) / 1000);
       last = now;
       setT((t) => (t + dt) % spec.duration);
       id = requestAnimationFrame(tick);
