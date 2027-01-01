@@ -55,6 +55,9 @@ pub struct Decl {
     pub sorry: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub private: bool,
+    /// The project declarations that it uses. Only the exporter knows them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub uses: Vec<String>,
 }
 
 fn is_zero(n: &u32) -> bool {

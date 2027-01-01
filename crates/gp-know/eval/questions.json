@@ -1,0 +1,2200 @@
+[
+ {
+  "id": "q001",
+  "kind": "term",
+  "split": "dev",
+  "question": "damped oscillator underdamped critically damped overdamped",
+  "gold": [
+   "decl:ClassicalMechanics.DampedHarmonicOscillator.IsCriticallyDamped",
+   "decl:ClassicalMechanics.DampedHarmonicOscillator.IsOverdamped",
+   "decl:ClassicalMechanics.DampedHarmonicOscillator.IsUndamped",
+   "decl:ClassicalMechanics.DampedHarmonicOscillator.IsUnderdamped",
+   "decl:ClassicalMechanics.DampedHarmonicOscillator.isUnderdamped_or_isCriticallyDamped_or_isOverdamped"
+  ]
+ },
+ {
+  "id": "q002",
+  "kind": "term",
+  "split": "test",
+  "question": "Hubble radius of an FLRW universe",
+  "gold": [
+   "decl:Cosmology.FLRW.hubbleRadius",
+   "decl:Cosmology.FLRW.hubbleRadius_pos"
+  ]
+ },
+ {
+  "id": "q003",
+  "kind": "term",
+  "split": "dev",
+  "question": "Friedmann equation with a cosmological constant",
+  "gold": [
+   "decl:Cosmology.FLRW.FriedmannEquation.cosmologicalConstantDensity",
+   "decl:Cosmology.FLRW.FriedmannEquation.cosmologicalConstantPressure",
+   "decl:Cosmology.FLRW.FriedmannEquation.equationOfState_cosmologicalConstant",
+   "decl:Cosmology.FLRW.FriedmannSolution",
+   "decl:Cosmology.FLRW.friedmannSolution_iff_addCosmologicalConstant"
+  ]
+ },
+ {
+  "id": "q004",
+  "kind": "term",
+  "split": "test",
+  "question": "Debye length of a plasma",
+  "gold": [
+   "decl:PlasmaSpecies.debyeLength",
+   "decl:PlasmaSpecies.debyeLengthSqEq_isDimensionallyCorrect",
+   "decl:PlasmaSpecies.debyeLength_chargeConjugate",
+   "decl:PlasmaSpecies.debyeLength_div_inertialLength",
+   "decl:PlasmaSpecies.debyeLength_mul_plasmaFrequency",
+   "decl:PlasmaSpecies.debyeLength_pos",
+   "decl:PlasmaSpecies.debyeLength_sq"
+  ]
+ },
+ {
+  "id": "q005",
+  "kind": "term",
+  "split": "dev",
+  "question": "Kretschmann scalar of a black hole metric",
+  "gold": [
+   "decl:GeneralRelativity.CoordinateMetric.kretschmann",
+   "decl:GeneralRelativity.CoordinateMetric.kretschmann_const",
+   "decl:GeneralRelativity.CoordinateMetric.kretschmann_def",
+   "decl:GeneralRelativity.CoordinateMetric.kretschmann_eq_kretschmannOfRiemann",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.kretschmann",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.kretschmann_eq",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.kretschmann_eq_seven",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.kretschmann_value",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.reissnerNordstrom_kretschmann",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.kretschmann",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.kretschmann_eq",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.kretschmann_eq_eight",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.kretschmann_value",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.reissnerNordstrom_kretschmann",
+   "decl:GeneralRelativity.Metrics.Spherical.kretschmann",
+   "decl:GeneralRelativity.Metrics.Spherical.kretschmannPairContribution",
+   "decl:GeneralRelativity.Metrics.Spherical.kretschmannPairContribution_rph",
+   "decl:GeneralRelativity.Metrics.Spherical.kretschmannPairContribution_rth",
+   "decl:GeneralRelativity.Metrics.Spherical.kretschmannPairContribution_thph",
+   "decl:GeneralRelativity.Metrics.Spherical.kretschmannPairContribution_tph",
+   "decl:GeneralRelativity.Metrics.Spherical.kretschmannPairContribution_tr",
+   "decl:GeneralRelativity.Metrics.Spherical.kretschmannPairContribution_tth",
+   "decl:GeneralRelativity.Metrics.Spherical.kretschmann_eq",
+   "decl:GeneralRelativity.Metrics.Spherical.kretschmann_eq_pair_sum",
+   "decl:GeneralRelativity.Metrics.Spherical.kretschmann_value",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.kretschmann",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.kretschmann_eq",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.kretschmann_eq_seven",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.kretschmann_value",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.reissnerNordstrom_kretschmann",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.kretschmann",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.kretschmann_eq",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.kretschmann_eq_seven",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.kretschmann_value",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.reissnerNordstrom_kretschmann",
+   "decl:GeneralRelativity.kretschmannOfRiemann",
+   "decl:GeneralRelativity.kretschmannOfRiemann_def",
+   "decl:GeneralRelativity.kretschmannOfRiemann_flat"
+  ]
+ },
+ {
+  "id": "q006",
+  "kind": "term",
+  "split": "test",
+  "question": "Brewster angle",
+  "gold": [
+   "decl:Optics.Interface.PlanarDielectricInterface.brewsterAngle",
+   "decl:Optics.Interface.PlanarDielectricInterface.brewsterAngle_mem_Ioo",
+   "decl:Optics.Interface.PlanarDielectricInterface.brewsterIncidence",
+   "decl:Optics.Interface.PlanarDielectricInterface.tan_brewsterAngle",
+   "decl:Optics.Interface.SnellGeometry.brewsterIncidence_θ₁_add_θ₂",
+   "decl:Optics.Interface.SnellGeometry.reflectance_brewsterIncidence_p",
+   "decl:Optics.Interface.SnellGeometry.reflectance_p_eq_zero_of_brewster",
+   "decl:Optics.Interface.SnellGeometry.reflectionCoeff_brewsterIncidence_p",
+   "decl:Optics.Interface.SnellGeometry.reflectionCoeff_p_eq_zero_of_brewster",
+   "decl:Optics.Interface.SnellGeometry.reflectionJonesMatrix_smul_p_of_brewster",
+   "decl:Optics.Interface.SnellGeometry.transmittance_brewsterIncidence_p",
+   "decl:Optics.Interface.SnellGeometry.transmittance_p_eq_one_of_brewster"
+  ]
+ },
+ {
+  "id": "q007",
+  "kind": "term",
+  "split": "dev",
+  "question": "Stokes vector degree of polarization",
+  "gold": [
+   "decl:Optics.StokesVector.degreeOfPolarization",
+   "decl:Optics.StokesVector.degreeOfPolarization_le_one",
+   "decl:Optics.StokesVector.degreeOfPolarization_nonneg",
+   "decl:Optics.StokesVector.degreeOfPolarization_smul"
+  ]
+ },
+ {
+  "id": "q008",
+  "kind": "term",
+  "split": "test",
+  "question": "Wick theorem",
+  "gold": [
+   "decl:FieldSpecification.WickAlgebra.wicks_theorem_normal_order",
+   "decl:FieldSpecification.WickAlgebra.wicks_theorem_normal_order_empty",
+   "decl:FieldSpecification.wicks_theorem",
+   "decl:FieldSpecification.wicks_theorem_congr",
+   "decl:QFT.Wick.Vacuum.timeOrder_eq_sum"
+  ]
+ },
+ {
+  "id": "q009",
+  "kind": "term",
+  "split": "dev",
+  "question": "Jarlskog invariant of the CKM matrix",
+  "gold": [
+   "decl:Invariant.jarlskogℂ",
+   "decl:Invariant.jarlskogℂCKM",
+   "decl:Invariant.jarlskogℂCKM_equiv"
+  ]
+ },
+ {
+  "id": "q010",
+  "kind": "term",
+  "split": "test",
+  "question": "von Neumann entropy of a pure state is zero",
+  "gold": [
+   "decl:Sᵥₙ_of_pure_zero"
+  ]
+ },
+ {
+  "id": "q011",
+  "kind": "term",
+  "split": "dev",
+  "question": "no cloning theorem",
+  "gold": [
+   "decl:MState.no_cloning"
+  ]
+ },
+ {
+  "id": "q012",
+  "kind": "term",
+  "split": "test",
+  "question": "Hardy inequality",
+  "gold": [
+   "decl:Space.hardy_inequality",
+   "decl:Space.hardy_inequality_regularized"
+  ]
+ },
+ {
+  "id": "q013",
+  "kind": "term",
+  "split": "dev",
+  "question": "partition function of a paramagnet",
+  "gold": [
+   "decl:CanonicalEnsemble.paramagnet_partitionFunction_eq"
+  ]
+ },
+ {
+  "id": "q014",
+  "kind": "term",
+  "split": "test",
+  "question": "heat capacity of the canonical ensemble",
+  "gold": [
+   "decl:CanonicalEnsemble.heatCapacity",
+   "decl:CanonicalEnsemble.heatCapacity_eq_deriv_meanEnergyBeta",
+   "decl:CanonicalEnsemble.heatCapacity_nonneg",
+   "decl:CanonicalEnsemble.twoState_heatCapacity_eq"
+  ]
+ },
+ {
+  "id": "q015",
+  "kind": "term",
+  "split": "dev",
+  "question": "Klein-Gordon dispersion relation",
+  "gold": [
+   "decl:KleinGordon.dispersion",
+   "decl:KleinGordon.dispersion_sq_le",
+   "decl:KleinGordon.dispersion_zero"
+  ]
+ },
+ {
+  "id": "q016",
+  "kind": "term",
+  "split": "test",
+  "question": "Hohmann transfer delta v",
+  "gold": [
+   "decl:ClassicalMechanics.HohmannTransfer.deltaV₁",
+   "decl:ClassicalMechanics.HohmannTransfer.deltaV₁_formula",
+   "decl:ClassicalMechanics.HohmannTransfer.deltaV₁_pos",
+   "decl:ClassicalMechanics.HohmannTransfer.deltaV₂",
+   "decl:ClassicalMechanics.HohmannTransfer.deltaV₂_formula",
+   "decl:ClassicalMechanics.HohmannTransfer.deltaV₂_pos"
+  ]
+ },
+ {
+  "id": "q017",
+  "kind": "term",
+  "split": "dev",
+  "question": "Euler-Lagrange equation",
+  "gold": [
+   "decl:ClassicalMechanics.LagrangianSystem.isCriticalPoint_iff_eulerLagrange",
+   "decl:ClassicalMechanics.eulerLagrangeOp",
+   "decl:ClassicalMechanics.euler_lagrange_varGradient"
+  ]
+ },
+ {
+  "id": "q018",
+  "kind": "term",
+  "split": "test",
+  "question": "Cauchy momentum equation",
+  "gold": [
+   "decl:FluidDynamics.CauchyFlow.CauchyMomentumEquation",
+   "decl:FluidDynamics.CauchyFlow.ConvectiveCauchyMomentumEquation",
+   "decl:FluidDynamics.CauchyFlow.cauchyMomentumEquation_iff_convectiveCauchyMomentumEquation"
+  ]
+ },
+ {
+  "id": "q019",
+  "kind": "term",
+  "split": "dev",
+  "question": "Bernoulli law along a flow",
+  "gold": [
+   "decl:FluidDynamics.BernoulliLaw",
+   "decl:FluidDynamics.LocalBernoulliLaw",
+   "decl:FluidDynamics.bernoulliFunction"
+  ]
+ },
+ {
+  "id": "q020",
+  "kind": "term",
+  "split": "test",
+  "question": "Maxwell-Boltzmann velocity distribution",
+  "gold": [
+   "decl:KineticTheory.VelocityDistribution.maxwellian",
+   "decl:KineticTheory.VelocityDistribution.maxwellian_apply",
+   "decl:KineticTheory.VelocityDistribution.maxwellian_eq_gaussianDistribution",
+   "decl:KineticTheory.VelocityDistribution.maxwellian_pos"
+  ]
+ },
+ {
+  "id": "q021",
+  "kind": "term",
+  "split": "dev",
+  "question": "Lorentz group boost",
+  "gold": [
+   "decl:LorentzGroup.boost",
+   "decl:LorentzGroup.boostAxis",
+   "decl:LorentzGroup.boostAxis_apply",
+   "decl:LorentzGroup.boost_inl_0_inl_0",
+   "decl:LorentzGroup.boost_inl_0_inr_other",
+   "decl:LorentzGroup.boost_inl_0_inr_self",
+   "decl:LorentzGroup.boost_inr_inr_other",
+   "decl:LorentzGroup.boost_inr_other_inl_0",
+   "decl:LorentzGroup.boost_inr_other_inr",
+   "decl:LorentzGroup.boost_inr_other_inr_self",
+   "decl:LorentzGroup.boost_inr_self_inl_0",
+   "decl:LorentzGroup.boost_inr_self_inr_other",
+   "decl:LorentzGroup.boost_inr_self_inr_self",
+   "decl:LorentzGroup.boost_inverse",
+   "decl:LorentzGroup.boost_transpose_eq_self",
+   "decl:LorentzGroup.boost_transpose_matrix_eq_self",
+   "decl:LorentzGroup.boost_zero_eq_id",
+   "decl:LorentzGroup.boost_zero_inl_0_inr_nat_succ",
+   "decl:LorentzGroup.boost_zero_inl_0_inr_succ",
+   "decl:LorentzGroup.boost_zero_inr_0_inr_nat_succ",
+   "decl:LorentzGroup.boost_zero_inr_0_inr_succ",
+   "decl:LorentzGroup.boost_zero_inr_nat_succ_inl_0",
+   "decl:LorentzGroup.boost_zero_inr_nat_succ_inr_0",
+   "decl:LorentzGroup.boost_zero_inr_succ_inl_0",
+   "decl:LorentzGroup.boost_zero_inr_succ_inr_0",
+   "decl:LorentzGroup.boost_zero_inr_succ_inr_succ"
+  ]
+ },
+ {
+  "id": "q022",
+  "kind": "term",
+  "split": "test",
+  "question": "Christoffel symbols of a metric",
+  "gold": [
+   "decl:GeneralRelativity.CoordinateMetric.christoffel",
+   "decl:GeneralRelativity.CoordinateMetric.christoffel_congr_nhds",
+   "decl:GeneralRelativity.CoordinateMetric.christoffel_const",
+   "decl:GeneralRelativity.CoordinateMetric.christoffel_diag",
+   "decl:GeneralRelativity.CoordinateMetric.christoffel_differentiableAt",
+   "decl:GeneralRelativity.CoordinateMetric.christoffel_eventuallyEq_zero_of_const",
+   "decl:GeneralRelativity.CoordinateMetric.christoffel_formula",
+   "decl:GeneralRelativity.CoordinateMetric.christoffel_symm",
+   "decl:GeneralRelativity.Metrics.Conformal.christoffel_conformal",
+   "decl:GeneralRelativity.Metrics.Conformal.christoffel_conformal_sq",
+   "decl:GeneralRelativity.Metrics.Conformal.christoffel_conformal_sq_mul",
+   "decl:GeneralRelativity.Metrics.Conformal.christoffel_conformal_sq_of_const",
+   "decl:GeneralRelativity.Metrics.Conformal.christoffel_conformal_sq_shift",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.christoffel",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.christoffel_eq",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.christoffel_eq_diag",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.christoffel_mumumu",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.christoffel_mununu",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.christoffel_muphiphi",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.christoffel_mutt",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.christoffel_numunu",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.christoffel_nununu",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.christoffel_nuphiphi",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.christoffel_phimuphi",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.christoffel_phinuphi",
+   "decl:GeneralRelativity.Metrics.Hyperboloidal.HyperboloidalMetric.christoffel_ttmu",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel_eq",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel_eq_diag",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel_phisigmaphi",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel_phisigmaphi_eq_inv",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel_phitauphi",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel_phitauphi_eq_inv",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel_sigmaphiphi",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel_sigmasigmasigma",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel_sigmatautau",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel_sigmatt",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel_tauphiphi",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel_tausigmatau",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel_tautautau",
+   "decl:GeneralRelativity.Metrics.Paraboloidal.ParaboloidalMetric.christoffel_ttsigma",
+   "decl:GeneralRelativity.Metrics.Spherical.christoffel",
+   "decl:GeneralRelativity.Metrics.Spherical.christoffel_eq",
+   "decl:GeneralRelativity.Metrics.Spherical.christoffel_phiphir",
+   "decl:GeneralRelativity.Metrics.Spherical.christoffel_phiphitheta",
+   "decl:GeneralRelativity.Metrics.Spherical.christoffel_rphiphi",
+   "decl:GeneralRelativity.Metrics.Spherical.christoffel_rrr",
+   "decl:GeneralRelativity.Metrics.Spherical.christoffel_rthetatheta",
+   "decl:GeneralRelativity.Metrics.Spherical.christoffel_rtt",
+   "decl:GeneralRelativity.Metrics.Spherical.christoffel_thetaphiphi",
+   "decl:GeneralRelativity.Metrics.Spherical.christoffel_thetathetar",
+   "decl:GeneralRelativity.Metrics.Spherical.christoffel_ttr",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.christoffel",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.christoffel_eq",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.christoffel_eq_diag",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.christoffel_etaetaeta",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.christoffel_etaphiphi",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.christoffel_etaxieta",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.christoffel_phietaphi",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.christoffel_phixiphi",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.christoffel_ttxi",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.christoffel_xietaeta",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.christoffel_xiphiphi",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.christoffel_xitt",
+   "decl:GeneralRelativity.Metrics.Spheroidal.SpheroidalMetric.christoffel_xixixi",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.christoffel",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.christoffel_eq",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.christoffel_eq_diag",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.christoffel_etaetaeta",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.christoffel_etaphiphi",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.christoffel_etaxieta",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.christoffel_phietaphi",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.christoffel_phixiphi",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.christoffel_symm_lower",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.christoffel_ttxi",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.christoffel_xietaeta",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.christoffel_xiphiphi",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.christoffel_xitt",
+   "decl:GeneralRelativity.Metrics.Toroidal.ToroidalMetric.christoffel_xixixi",
+   "decl:GeneralRelativity.Modified.Nordstrom.NordstromSpacetime.christoffel_eq"
+  ]
+ },
+ {
+  "id": "q023",
+  "kind": "term",
+  "split": "dev",
+  "question": "Wilson loop gauge invariance on a lattice",
+  "gold": [
+   "decl:LatticeQFT.OpenSquareLattice.plaquetteWilsonLoop",
+   "decl:LatticeQFT.OpenSquareLattice.plaquetteWilsonLoop_changeBasis",
+   "decl:LatticeQFT.OpenSquareLattice.plaquetteWilsonLoop_eq_u1Exp_plaquetteCurl",
+   "decl:LatticeQFT.OpenSquareLattice.plaquetteWilsonLoop_gauge_invariant",
+   "decl:LatticeQFT.OpenSquareLattice.plaquetteWilsonLoop_hodgeEquiv"
+  ]
+ },
+ {
+  "id": "q024",
+  "kind": "term",
+  "split": "test",
+  "question": "Gell-Mann matrices",
+  "gold": [
+   "decl:GellMann.Index",
+   "decl:GellMann.basis",
+   "decl:GellMann.basis_apply_val",
+   "decl:GellMann.basis_repr_apply",
+   "decl:GellMann.card_index",
+   "decl:GellMann.conjTranspose_matrix",
+   "decl:GellMann.diagNorm",
+   "decl:GellMann.diagNorm_mul_self",
+   "decl:GellMann.diagProfile",
+   "decl:GellMann.eq_sum_re_trace_smul_hermitian",
+   "decl:GellMann.finrank_traceless",
+   "decl:GellMann.hermitian",
+   "decl:GellMann.linearIndependent_hermitian",
+   "decl:GellMann.linearIndependent_traceless",
+   "decl:GellMann.matrix",
+   "decl:GellMann.matrix_inl_apply",
+   "decl:GellMann.matrix_inr_inl_apply",
+   "decl:GellMann.matrix_inr_inr_apply",
+   "decl:GellMann.realBasis",
+   "decl:GellMann.realBasis_apply_val",
+   "decl:GellMann.sum_diagProfile",
+   "decl:GellMann.sum_diagProfile_mul",
+   "decl:GellMann.trace_matrix",
+   "decl:GellMann.trace_matrix_inl_mul",
+   "decl:GellMann.trace_matrix_inl_mul_matrix",
+   "decl:GellMann.trace_matrix_inr_inl_mul",
+   "decl:GellMann.trace_matrix_inr_inl_mul_matrix",
+   "decl:GellMann.trace_matrix_inr_inr_mul",
+   "decl:GellMann.trace_matrix_inr_inr_mul_matrix",
+   "decl:GellMann.trace_matrix_mul_matrix",
+   "decl:GellMann.trace_mul_ofReal_re",
+   "decl:GellMann.traceless",
+   "decl:GellMann.two_mul_card_lt_add",
+   "decl:SULieAlgebra.GellMannIndex",
+   "decl:SULieAlgebra.adjointContr_gellMannMatrices",
+   "decl:SULieAlgebra.adjointContr_gellMannMatrices_antisymm_diag_eq_zero",
+   "decl:SULieAlgebra.adjointContr_gellMannMatrices_antisymm_orthogonal",
+   "decl:SULieAlgebra.adjointContr_gellMannMatrices_antisymm_symm_eq_zero",
+   "decl:SULieAlgebra.adjointContr_gellMannMatrices_diag_antisymm_eq_zero",
+   "decl:SULieAlgebra.adjointContr_gellMannMatrices_diag_orthogonal",
+   "decl:SULieAlgebra.adjointContr_gellMannMatrices_diag_self",
+   "decl:SULieAlgebra.adjointContr_gellMannMatrices_diag_symm_eq_zero",
+   "decl:SULieAlgebra.adjointContr_gellMannMatrices_symm_antisymm_eq_zero",
+   "decl:SULieAlgebra.adjointContr_gellMannMatrices_symm_diag_eq_zero",
+   "decl:SULieAlgebra.adjointContr_gellMannMatrices_symm_orthogonal",
+   "decl:SULieAlgebra.adjointGellMannBasis",
+   "decl:SULieAlgebra.adjointGellMannBasis_apply",
+   "decl:SULieAlgebra.adjointGellMannBasis_inv",
+   "decl:SULieAlgebra.adjointGellMannBasis_transpose_mul_self",
+   "decl:SULieAlgebra.adjoint_gellMannMatrices",
+   "decl:SULieAlgebra.gellMannBasis",
+   "decl:SULieAlgebra.gellMannBasis_apply",
+   "decl:SULieAlgebra.gellMannBasis_repr_adjoint",
+   "decl:SULieAlgebra.gellMannBasis_repr_apply",
+   "decl:SULieAlgebra.gellMannBasisℂ",
+   "decl:SULieAlgebra.gellMannBasisℂ_apply",
+   "decl:SULieAlgebra.gellMannBasisℂ_repr_apply",
+   "decl:SULieAlgebra.gellMannIndex_card",
+   "decl:SULieAlgebra.gellMannMatrices",
+   "decl:SULieAlgebra.gellMannMatrices_antisymm_transpose",
+   "decl:SULieAlgebra.gellMannMatrices_antisymm_val_eq",
+   "decl:SULieAlgebra.gellMannMatrices_diag_isDiag",
+   "decl:SULieAlgebra.gellMannMatrices_diag_val_eq",
+   "decl:SULieAlgebra.gellMannMatrices_symm_isSymm",
+   "decl:SULieAlgebra.gellMannMatrices_symm_val_eq",
+   "decl:SULieAlgebra.gellMannMatrices_three",
+   "decl:SULieAlgebra.gellMannMatrices_two",
+   "decl:SULieAlgebra.gellMannStructureConst",
+   "decl:SULieAlgebra.gellMannStructureConst_cycle",
+   "decl:SULieAlgebra.gellMannStructureConst_swap",
+   "decl:SULieAlgebra.lie_gellMannMatrices",
+   "decl:SULieAlgebra.linearIndependent_gellMannMatrices",
+   "decl:SULieAlgebra.toMatrix_adjointℂ_gellMannBasisℂ",
+   "decl:SULieAlgebra.toMatrixℂ_gellMannBasisℂ",
+   "decl:StandardModel.GaugeAlgebra.coe_gellMannSU3",
+   "decl:StandardModel.GaugeAlgebra.gellMannSU3",
+   "decl:StandardModel.GaugeAlgebra.gellMannSU3_linearIndependent",
+   "decl:StandardModel.GaugeAlgebra.gellMannSU3_span",
+   "decl:StandardModel.eq_sum_gellMannCoeff_smul",
+   "decl:StandardModel.gellMannCoeff",
+   "decl:StandardModel.gellMannCoeff_eq_trace",
+   "decl:StandardModel.gellMannMatrix",
+   "decl:StandardModel.gellMannMatrix_eq_matrix",
+   "decl:StandardModel.gellMannMatrix_five",
+   "decl:StandardModel.gellMannMatrix_four",
+   "decl:StandardModel.gellMannMatrix_one",
+   "decl:StandardModel.gellMannMatrix_selfAdjoint",
+   "decl:StandardModel.gellMannMatrix_seven",
+   "decl:StandardModel.gellMannMatrix_six",
+   "decl:StandardModel.gellMannMatrix_three",
+   "decl:StandardModel.gellMannMatrix_trace",
+   "decl:StandardModel.gellMannMatrix_two",
+   "decl:StandardModel.gellMannMatrix_zero",
+   "decl:StandardModel.sum_smul_gellMannMatrix"
+  ]
+ },
+ {
+  "id": "q025",
+  "kind": "term",
+  "split": "dev",
+  "question": "ladder operators of the harmonic oscillator",
+  "gold": [
+   "decl:QuantumMechanics.HarmonicOscillator.loweringCLM",
+   "decl:QuantumMechanics.HarmonicOscillator.loweringCLM_eq",
+   "decl:QuantumMechanics.HarmonicOscillator.loweringCLM_inner",
+   "decl:QuantumMechanics.HarmonicOscillator.loweringCLM_stdGaussian_of_xi_eq_one",
+   "decl:QuantumMechanics.HarmonicOscillator.loweringCLM_vacuumGaussian",
+   "decl:QuantumMechanics.HarmonicOscillator.loweringOperator",
+   "decl:QuantumMechanics.HarmonicOscillator.loweringOperator_apply",
+   "decl:QuantumMechanics.HarmonicOscillator.loweringOperator_isFormalAdjoint_raisingOperator",
+   "decl:QuantumMechanics.HarmonicOscillator.lowering_commutation_lowering",
+   "decl:QuantumMechanics.HarmonicOscillator.lowering_commutation_raising",
+   "decl:QuantumMechanics.HarmonicOscillator.lowering_comp_raising",
+   "decl:QuantumMechanics.HarmonicOscillator.lowering_eigenfunction",
+   "decl:QuantumMechanics.HarmonicOscillator.lowering_eigenfunction_zero",
+   "decl:QuantumMechanics.HarmonicOscillator.momentum_eq_raising_sub_lowering",
+   "decl:QuantumMechanics.HarmonicOscillator.number_commutation_lowering",
+   "decl:QuantumMechanics.HarmonicOscillator.number_commutation_raising",
+   "decl:QuantumMechanics.HarmonicOscillator.position_eq_lowering_add_raising",
+   "decl:QuantumMechanics.HarmonicOscillator.raisingCLM",
+   "decl:QuantumMechanics.HarmonicOscillator.raisingCLM_eq",
+   "decl:QuantumMechanics.HarmonicOscillator.raisingCLM_inner",
+   "decl:QuantumMechanics.HarmonicOscillator.raisingOperator",
+   "decl:QuantumMechanics.HarmonicOscillator.raisingOperator_apply",
+   "decl:QuantumMechanics.HarmonicOscillator.raising_commutation_lowering",
+   "decl:QuantumMechanics.HarmonicOscillator.raising_commutation_raising",
+   "decl:QuantumMechanics.HarmonicOscillator.raising_eigenfunction",
+   "decl:QuantumMechanics.HarmonicOscillator.sum_number_commutation_lowering",
+   "decl:QuantumMechanics.HarmonicOscillator.sum_number_commutation_raising",
+   "decl:QuantumMechanics.HarmonicOscillator.toLadderSystem",
+   "decl:QuantumMechanics.HarmonicOscillator.toLadderSystem_N_toLinearMap"
+  ]
+ },
+ {
+  "id": "q026",
+  "kind": "term",
+  "split": "test",
+  "question": "Heisenberg uncertainty principle",
+  "gold": [
+   "decl:LinearPMap.state_uncertainty_of_centered_commutator",
+   "decl:LinearPMap.state_uncertainty_of_raw_commutator",
+   "decl:LinearPMap.state_uncertainty_squared_of_centered_commutator",
+   "decl:LinearPMap.state_uncertainty_squared_of_raw_commutator",
+   "decl:LinearPMap.state_uncertainty_squared_with_covariance_of_centered_commutator",
+   "decl:LinearPMap.state_uncertainty_squared_with_covariance_of_raw_commutator",
+   "decl:PhyslibAlpha.ProbabilisticTheory.AlgState.robertson_det",
+   "decl:PhyslibAlpha.ProbabilisticTheory.AlgState.robertson_schrodinger",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.robertson",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.robertson_det",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.robertson_eq_iff_gram_zero_and_covariance_zero",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.robertson_gap_decomposition",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.robertson_schrodinger",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.robertson_schrodinger_eq_iff_gram_zero",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.robertson_schrodinger_ofDensity",
+   "decl:ProbabilisticTheory.State.robertson",
+   "decl:ProbabilisticTheory.State.robertson_det",
+   "decl:ProbabilisticTheory.State.robertson_schrodinger"
+  ]
+ },
+ {
+  "id": "q027",
+  "kind": "term",
+  "split": "dev",
+  "question": "Poincaré group",
+  "gold": [
+   "decl:PoincareGroup",
+   "decl:PoincareGroup.IsOrthochronous",
+   "decl:PoincareGroup.abs_det_lorentzCLE",
+   "decl:PoincareGroup.act",
+   "decl:PoincareGroup.actDist",
+   "decl:PoincareGroup.actDist_apply",
+   "decl:PoincareGroup.actDist_delta",
+   "decl:PoincareGroup.actDist_mul",
+   "decl:PoincareGroup.actDist_one",
+   "decl:PoincareGroup.actSmooth",
+   "decl:PoincareGroup.actSmooth_coe",
+   "decl:PoincareGroup.actSmooth_mem_testField",
+   "decl:PoincareGroup.actSmooth_mul",
+   "decl:PoincareGroup.actSmooth_one",
+   "decl:PoincareGroup.actTest",
+   "decl:PoincareGroup.actTestFunction",
+   "decl:PoincareGroup.actTestFunction_apply",
+   "decl:PoincareGroup.actTestFunction_mul",
+   "decl:PoincareGroup.actTestFunction_one",
+   "decl:PoincareGroup.actTestFunction_translation_inv",
+   "decl:PoincareGroup.actTest_coe",
+   "decl:PoincareGroup.act_add",
+   "decl:PoincareGroup.act_apply",
+   "decl:PoincareGroup.act_inv_act",
+   "decl:PoincareGroup.act_mul",
+   "decl:PoincareGroup.act_one",
+   "decl:PoincareGroup.act_smul",
+   "decl:PoincareGroup.causalFuture_smul",
+   "decl:PoincareGroup.causalFuture_smul_of_not",
+   "decl:PoincareGroup.causalHull_smul",
+   "decl:PoincareGroup.causalPast_smul",
+   "decl:PoincareGroup.causalPast_smul_of_not",
+   "decl:PoincareGroup.causallyFollows_smul_iff",
+   "decl:PoincareGroup.causallyFollows_smul_iff_of_not",
+   "decl:PoincareGroup.causallyFollows_zero_smul",
+   "decl:PoincareGroup.causallyFollows_zero_smul_iff",
+   "decl:PoincareGroup.contDiff_act",
+   "decl:PoincareGroup.contDiff_smul",
+   "decl:PoincareGroup.hasCompactSupport_act",
+   "decl:PoincareGroup.isCompact_smul",
+   "decl:PoincareGroup.isOrthochronous_one",
+   "decl:PoincareGroup.isVanishingOn_actDist",
+   "decl:PoincareGroup.lorentzCLE",
+   "decl:PoincareGroup.lorentz_inv",
+   "decl:PoincareGroup.lorentz_mul",
+   "decl:PoincareGroup.not_isOrthochronous_pointReflection",
+   "decl:PoincareGroup.pointReflection",
+   "decl:PoincareGroup.pointReflection_smul",
+   "decl:PoincareGroup.smul_def",
+   "decl:PoincareGroup.smul_sub_smul",
+   "decl:PoincareGroup.timeComponent_eq_minkowski",
+   "decl:PoincareGroup.toHomeomorph",
+   "decl:PoincareGroup.toHomeomorph_apply",
+   "decl:PoincareGroup.toHomeomorph_symm_apply",
+   "decl:PoincareGroup.translation_inv",
+   "decl:PoincareGroup.translation_mul",
+   "decl:PoincareGroup.tsupport_act",
+   "decl:PoincareGroup.tsupport_actSmooth",
+   "decl:PoincareGroup.tsupport_actTestFunction"
+  ]
+ },
+ {
+  "id": "q028",
+  "kind": "term",
+  "split": "test",
+  "question": "Runge-Lenz vector commutator",
+  "gold": [
+   "decl:QuantumMechanics.HydrogenAtom.angularMomentumSqr_commutation_lrlSqr",
+   "decl:QuantumMechanics.HydrogenAtom.angularMomentum_commutation_lrl",
+   "decl:QuantumMechanics.HydrogenAtom.angularMomentum_commutation_lrlSqr",
+   "decl:QuantumMechanics.HydrogenAtom.angularMomentum_cyclic_lrl",
+   "decl:QuantumMechanics.HydrogenAtom.hamiltonianReg_commutation_lrl",
+   "decl:QuantumMechanics.HydrogenAtom.lrlOperator",
+   "decl:QuantumMechanics.HydrogenAtom.lrlOperatorSqr_eq",
+   "decl:QuantumMechanics.HydrogenAtom.lrlOperator_eq",
+   "decl:QuantumMechanics.HydrogenAtom.lrl_commutation_lrl",
+   "decl:QuantumMechanics.HydrogenAtom.lrl_cyclic_angularMomentum"
+  ]
+ },
+ {
+  "id": "q029",
+  "kind": "term",
+  "split": "dev",
+  "question": "spectral radiance of a black body",
+  "gold": [
+   "decl:BlackBody.spectralRadiance",
+   "decl:BlackBody.spectralRadianceWave",
+   "decl:BlackBody.spectralRadianceWave_absZero",
+   "decl:BlackBody.spectralRadianceWave_eq_constants",
+   "decl:BlackBody.spectralRadianceWave_eq_spectralRadiance",
+   "decl:BlackBody.spectralRadianceWave_eq_zero_of_nonpos_wave",
+   "decl:BlackBody.spectralRadianceWave_nonneg",
+   "decl:BlackBody.spectralRadianceWave_pos",
+   "decl:BlackBody.spectralRadianceWave_zeroWave",
+   "decl:BlackBody.spectralRadiance_absZero",
+   "decl:BlackBody.spectralRadiance_eq_meanEnergy",
+   "decl:BlackBody.spectralRadiance_eq_zero_of_nonpos_freq",
+   "decl:BlackBody.spectralRadiance_lt_rayleighJeans",
+   "decl:BlackBody.spectralRadiance_nonneg",
+   "decl:BlackBody.spectralRadiance_pos",
+   "decl:BlackBody.spectralRadiance_zeroFreq"
+  ]
+ },
+ {
+  "id": "q030",
+  "kind": "term",
+  "split": "test",
+  "question": "Choi matrix of a quantum channel",
+  "gold": [
+   "decl:MatrixMap.IsTracePreserving_iff_trace_choi",
+   "decl:MatrixMap.choi_PSD_iff_CP_map",
+   "decl:MatrixMap.choi_eq_kron_id_apply_choi_id",
+   "decl:MatrixMap.choi_equiv",
+   "decl:MatrixMap.choi_id_is_PSD",
+   "decl:MatrixMap.choi_map_inv",
+   "decl:MatrixMap.choi_matrix",
+   "decl:MatrixMap.choi_matrix_eq_map_proj",
+   "decl:MatrixMap.choi_matrix_inj",
+   "decl:MatrixMap.choi_matrix_piProd",
+   "decl:MatrixMap.choi_matrix_state_rep",
+   "decl:MatrixMap.choi_of_kraus",
+   "decl:MatrixMap.choi_of_kraus_R",
+   "decl:MatrixMap.dual_choi_matrix",
+   "decl:MatrixMap.dual_choi_matrix_posSemidef_of_posSemidef",
+   "decl:MatrixMap.exists_kraus_of_choi_PSD",
+   "decl:MatrixMap.is_CP_implies_choi_PSD",
+   "decl:MatrixMap.map_choi_inv",
+   "decl:MatrixMap.of_choi_matrix"
+  ]
+ },
+ {
+  "id": "q031",
+  "kind": "plain",
+  "split": "dev",
+  "question": "why does an oscillator with friction never gain energy",
+  "gold": [
+   "decl:ClassicalMechanics.DampedHarmonicOscillator.energy_antitone",
+   "decl:ClassicalMechanics.DampedHarmonicOscillator.energy_balance",
+   "decl:ClassicalMechanics.DampedHarmonicOscillator.energy_dissipation_rate",
+   "decl:ClassicalMechanics.DampedHarmonicOscillator.energy_le_initial",
+   "decl:ClassicalMechanics.DampedHarmonicOscillator.energy_lt_of_pos",
+   "decl:ClassicalMechanics.DampedHarmonicOscillator.energy_not_conserved"
+  ]
+ },
+ {
+  "id": "q032",
+  "kind": "plain",
+  "split": "test",
+  "question": "do two quantum states get harder to distinguish after noise",
+  "gold": [
+   "decl:sandwichedRenyiEntropy_DPI",
+   "decl:sandwichedRenyiEntropy_DPI_eq_one",
+   "decl:sandwichedRenyiEntropy_DPI_gt_one"
+  ]
+ },
+ {
+  "id": "q033",
+  "kind": "plain",
+  "split": "dev",
+  "question": "at which angle does reflected light become completely polarized",
+  "gold": [
+   "decl:Optics.Interface.PlanarDielectricInterface.brewsterAngle",
+   "decl:Optics.Interface.PlanarDielectricInterface.brewsterAngle_mem_Ioo",
+   "decl:Optics.Interface.PlanarDielectricInterface.brewsterIncidence",
+   "decl:Optics.Interface.PlanarDielectricInterface.tan_brewsterAngle",
+   "decl:Optics.Interface.SnellGeometry.brewsterIncidence_θ₁_add_θ₂",
+   "decl:Optics.Interface.SnellGeometry.reflectance_brewsterIncidence_p",
+   "decl:Optics.Interface.SnellGeometry.reflectance_p_eq_zero_of_brewster",
+   "decl:Optics.Interface.SnellGeometry.reflectionCoeff_brewsterIncidence_p",
+   "decl:Optics.Interface.SnellGeometry.reflectionCoeff_p_eq_zero_of_brewster",
+   "decl:Optics.Interface.SnellGeometry.reflectionJonesMatrix_smul_p_of_brewster",
+   "decl:Optics.Interface.SnellGeometry.transmittance_brewsterIncidence_p",
+   "decl:Optics.Interface.SnellGeometry.transmittance_p_eq_one_of_brewster"
+  ]
+ },
+ {
+  "id": "q034",
+  "kind": "plain",
+  "split": "test",
+  "question": "how far does the electric influence of a charge reach inside an ionized gas",
+  "gold": [
+   "decl:Electromagnetism.screenedPotential",
+   "decl:Electromagnetism.screenedPotentialDeriv",
+   "decl:Electromagnetism.screenedPotentialDistribution",
+   "decl:Electromagnetism.screenedPotentialDistribution_equation",
+   "decl:Electromagnetism.screenedPotential_radial_equation",
+   "decl:Electromagnetism.screenedPotential_zero_wavenumber",
+   "decl:PlasmaSpecies.debyeLength",
+   "decl:PlasmaSpecies.debyeLengthSqEq_isDimensionallyCorrect",
+   "decl:PlasmaSpecies.debyeLength_chargeConjugate",
+   "decl:PlasmaSpecies.debyeLength_div_inertialLength",
+   "decl:PlasmaSpecies.debyeLength_mul_plasmaFrequency",
+   "decl:PlasmaSpecies.debyeLength_pos",
+   "decl:PlasmaSpecies.debyeLength_sq"
+  ]
+ },
+ {
+  "id": "q035",
+  "kind": "plain",
+  "split": "dev",
+  "question": "why can I not copy an unknown quantum state",
+  "gold": [
+   "decl:MState.no_cloning"
+  ]
+ },
+ {
+  "id": "q036",
+  "kind": "plain",
+  "split": "test",
+  "question": "how long does a big swing of a pendulum take compared with a small one",
+  "gold": [
+   "decl:ClassicalMechanics.SimplePendulum.periodFormula",
+   "decl:ClassicalMechanics.SimplePendulum.periodFormula_le",
+   "decl:ClassicalMechanics.SimplePendulum.periodFormula_mono",
+   "decl:ClassicalMechanics.SimplePendulum.periodFormula_neg",
+   "decl:ClassicalMechanics.SimplePendulum.periodFormula_pos",
+   "decl:ClassicalMechanics.SimplePendulum.periodFormula_strictMono",
+   "decl:ClassicalMechanics.SimplePendulum.periodFormula_tendsto_smallAnglePeriod",
+   "decl:ClassicalMechanics.SimplePendulum.periodFormula_zero",
+   "decl:ClassicalMechanics.SimplePendulum.smallAnglePeriod",
+   "decl:ClassicalMechanics.SimplePendulum.smallAnglePeriod_eq",
+   "decl:ClassicalMechanics.SimplePendulum.smallAnglePeriod_eq_two_pi_div_ω",
+   "decl:ClassicalMechanics.SimplePendulum.smallAnglePeriod_le_periodFormula",
+   "decl:ClassicalMechanics.SimplePendulum.smallAnglePeriod_pos"
+  ]
+ },
+ {
+  "id": "q037",
+  "kind": "plain",
+  "split": "dev",
+  "question": "how fast must a satellite move to stay on a round orbit",
+  "gold": [
+   "decl:ClassicalMechanics.HohmannTransfer.circularRate",
+   "decl:ClassicalMechanics.HohmannTransfer.circularRate_pos",
+   "decl:ClassicalMechanics.HohmannTransfer.circularRate_sq",
+   "decl:ClassicalMechanics.VisViva.speedCircular",
+   "decl:ClassicalMechanics.VisViva.speedCircular_eq_radius_mul_angularRate",
+   "decl:ClassicalMechanics.VisViva.speedCircular_lt_speedEscape",
+   "decl:ClassicalMechanics.VisViva.speedCircular_sq"
+  ]
+ },
+ {
+  "id": "q038",
+  "kind": "plain",
+  "split": "test",
+  "question": "which twin is younger after the trip",
+  "gold": [
+   "decl:SpecialRelativity.InstantaneousTwinParadox.ageGap",
+   "decl:SpecialRelativity.InstantaneousTwinParadox.ageGap_eq",
+   "decl:SpecialRelativity.InstantaneousTwinParadox.ageGap_eq_zero_iff",
+   "decl:SpecialRelativity.InstantaneousTwinParadox.ageGap_nonneg",
+   "decl:SpecialRelativity.InstantaneousTwinParadox.example1_ageGap",
+   "decl:SpecialRelativity.InstantaneousTwinParadox.example1_ageGap_ne_zero",
+   "decl:SpecialRelativity.InstantaneousTwinParadox.example1_properTimeTwinA",
+   "decl:SpecialRelativity.InstantaneousTwinParadox.example1_properTimeTwinB",
+   "decl:SpecialRelativity.InstantaneousTwinParadox.properTimeTwinA",
+   "decl:SpecialRelativity.InstantaneousTwinParadox.properTimeTwinB"
+  ]
+ },
+ {
+  "id": "q039",
+  "kind": "plain",
+  "split": "dev",
+  "question": "what happens to a spinning electron after one full turn",
+  "gold": [
+   "decl:Lorentz.SL2C.cayleyKlein",
+   "decl:Lorentz.SL2C.cayleyKleinRotation",
+   "decl:Lorentz.SL2C.cayleyKleinRotation_inr_inr",
+   "decl:Lorentz.SL2C.cayleyKlein_mem_unitaryGroup",
+   "decl:Lorentz.SL2C.exists_cayleyKleinRotation_apply_two",
+   "decl:Lorentz.SL2C.toLorentzGroup_cayleyKlein_mem_rotations",
+   "decl:Lorentz.SL2C.toLorentzGroup_eq_one_iff",
+   "decl:Lorentz.SL2C.toLorentzGroup_neg_one"
+  ]
+ },
+ {
+  "id": "q040",
+  "kind": "plain",
+  "split": "test",
+  "question": "the more you know where a particle is the less you know how fast it moves",
+  "gold": [
+   "decl:LinearPMap.state_uncertainty_of_centered_commutator",
+   "decl:LinearPMap.state_uncertainty_of_raw_commutator",
+   "decl:LinearPMap.state_uncertainty_squared_of_centered_commutator",
+   "decl:LinearPMap.state_uncertainty_squared_of_raw_commutator",
+   "decl:LinearPMap.state_uncertainty_squared_with_covariance_of_centered_commutator",
+   "decl:LinearPMap.state_uncertainty_squared_with_covariance_of_raw_commutator",
+   "decl:PhyslibAlpha.ProbabilisticTheory.AlgState.robertson_det",
+   "decl:PhyslibAlpha.ProbabilisticTheory.AlgState.robertson_schrodinger",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.robertson",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.robertson_det",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.robertson_eq_iff_gram_zero_and_covariance_zero",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.robertson_gap_decomposition",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.robertson_schrodinger",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.robertson_schrodinger_eq_iff_gram_zero",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.robertson_schrodinger_ofDensity",
+   "decl:ProbabilisticTheory.State.robertson",
+   "decl:ProbabilisticTheory.State.robertson_det",
+   "decl:ProbabilisticTheory.State.robertson_schrodinger"
+  ]
+ },
+ {
+  "id": "q041",
+  "kind": "plain",
+  "split": "dev",
+  "question": "if nothing pushes on a system from outside its middle moves steadily",
+  "gold": [
+   "decl:ClassicalMechanics.PointParticle.NewtonianSystem.centerOfMass",
+   "decl:ClassicalMechanics.PointParticle.NewtonianSystem.centerOfMass_eq_of_netExternalForce_eq_zero",
+   "decl:ClassicalMechanics.PointParticle.NewtonianSystem.centerOfMass_eq_of_noExternalForces",
+   "decl:ClassicalMechanics.PointParticle.NewtonianSystem.centerOfMass_eq_of_two_particles",
+   "decl:ClassicalMechanics.PointParticle.NewtonianSystem.hasDerivAt_centerOfMass",
+   "decl:ClassicalMechanics.PointParticle.NewtonianSystem.hasDerivAt_centerOfMass_of_netExternalForce_eq_zero",
+   "decl:ClassicalMechanics.PointParticle.NewtonianSystem.hasDerivAt_centerOfMass_of_noExternalForces",
+   "decl:ClassicalMechanics.PointParticle.NewtonianSystem.kineticEnergy_eq_centerOfMass_add_relative",
+   "decl:ClassicalMechanics.PointParticle.NewtonianSystem.positions_eq_centerOfMass_relativePosition"
+  ]
+ },
+ {
+  "id": "q042",
+  "kind": "plain",
+  "split": "test",
+  "question": "equal areas in equal times for a planet",
+  "gold": [
+   "decl:ClassicalMechanics.PointParticle.NewtonianSystem.binarySignedSweptArea",
+   "decl:ClassicalMechanics.PointParticle.NewtonianSystem.binarySignedSweptArea_eq_of_eq_duration",
+   "decl:ClassicalMechanics.PointParticle.NewtonianSystem.binarySignedSweptArea_eq_of_gravity"
+  ]
+ },
+ {
+  "id": "q043",
+  "kind": "plain",
+  "split": "dev",
+  "question": "do the signals of moving observers agree on any quantity between two events",
+  "gold": [
+   "decl:LinearFrameTransformation.PreservesInterval",
+   "decl:LinearFrameTransformation.PreservesInterval.exists_eq_ofIsometry",
+   "decl:LinearFrameTransformation.PreservesInterval.fst_apply",
+   "decl:LinearFrameTransformation.PreservesInterval.inv",
+   "decl:LinearFrameTransformation.PreservesInterval.inv_unitTime_fst",
+   "decl:LinearFrameTransformation.PreservesInterval.mul",
+   "decl:LinearFrameTransformation.PreservesInterval.mul_sub_inner",
+   "decl:LinearFrameTransformation.PreservesInterval.ofIsometry",
+   "decl:LinearFrameTransformation.PreservesInterval.sq_sub_eq_one",
+   "decl:LinearFrameTransformation.interval"
+  ]
+ },
+ {
+  "id": "q044",
+  "kind": "plain",
+  "split": "test",
+  "question": "what speed do molecules in a gas have at a given temperature",
+  "gold": [
+   "decl:KineticTheory.VelocityDistribution.maxwellian",
+   "decl:KineticTheory.integral_norm_mul_maxwellian",
+   "decl:KineticTheory.mass_mul_thermalSpeed_sq_div_two",
+   "decl:KineticTheory.rmsVelocityComponent",
+   "decl:KineticTheory.thermalSpeed",
+   "decl:KineticTheory.thermalSpeed_eq_sqrt_two_mul",
+   "decl:KineticTheory.thermalSpeed_nonneg",
+   "decl:KineticTheory.thermalSpeed_pos",
+   "decl:KineticTheory.thermalSpeed_sq"
+  ]
+ },
+ {
+  "id": "q045",
+  "kind": "plain",
+  "split": "dev",
+  "question": "which spread of velocities has the largest disorder",
+  "gold": [
+   "decl:KineticTheory.VelocityDistribution.entropyDensity_le_entropyDensity_maxwellian"
+  ]
+ },
+ {
+  "id": "q046",
+  "kind": "plain",
+  "split": "test",
+  "question": "compress a gas without letting heat escape",
+  "gold": [
+   "decl:adiabatic_relation_UaUbVaVb",
+   "decl:adiabatic_relation_Ua_mul_Va_eq_Ub_mul_Vb",
+   "decl:adiabatic_relation_log"
+  ]
+ },
+ {
+  "id": "q047",
+  "kind": "plain",
+  "split": "dev",
+  "question": "pressure times volume equals number of particles times temperature",
+  "gold": [
+   "decl:IdealGas.ideal_gas_law"
+  ]
+ },
+ {
+  "id": "q048",
+  "kind": "plain",
+  "split": "test",
+  "question": "energy of the electron in hydrogen for each shell",
+  "gold": [
+   "decl:QuantumMechanics.HydrogenAtom.energyLevel",
+   "decl:QuantumMechanics.HydrogenAtom.energyLevel_eq",
+   "decl:QuantumMechanics.HydrogenAtom.energyLevel_eq_zero",
+   "decl:QuantumMechanics.HydrogenAtom.energyLevel_monotone",
+   "decl:QuantumMechanics.HydrogenAtom.energyLevel_neg",
+   "decl:QuantumMechanics.HydrogenAtom.energyLevel_nonpos",
+   "decl:QuantumMechanics.HydrogenAtom.energyLevel_strictMono"
+  ]
+ },
+ {
+  "id": "q049",
+  "kind": "plain",
+  "split": "dev",
+  "question": "colour of light emitted when an electron drops to a lower level",
+  "gold": [
+   "decl:QuantumMechanics.HydrogenAtom.transitionEnergy",
+   "decl:QuantumMechanics.HydrogenAtom.transitionEnergy_eq",
+   "decl:QuantumMechanics.HydrogenAtom.transitionEnergy_eq_sub",
+   "decl:QuantumMechanics.HydrogenAtom.transitionFrequency",
+   "decl:QuantumMechanics.HydrogenAtom.transitionFrequency_eq",
+   "decl:QuantumMechanics.HydrogenAtom.transitionFrequency_eq_div",
+   "decl:QuantumMechanics.HydrogenAtom.transitionFrequency_monotone",
+   "decl:QuantumMechanics.HydrogenAtom.transitionFrequency_neg",
+   "decl:QuantumMechanics.HydrogenAtom.transitionFrequency_pos",
+   "decl:QuantumMechanics.HydrogenAtom.transitionFrequency_self",
+   "decl:QuantumMechanics.HydrogenAtom.transitionFrequency_strictMono",
+   "decl:QuantumMechanics.HydrogenAtom.transitionFrequency_swap"
+  ]
+ },
+ {
+  "id": "q050",
+  "kind": "plain",
+  "split": "test",
+  "question": "size of the hydrogen atom",
+  "gold": [
+   "decl:PhyslibAlpha.Hydrogen.bohrRadius",
+   "decl:PhyslibAlpha.Hydrogen.bohrRadius_pos"
+  ]
+ },
+ {
+  "id": "q051",
+  "kind": "plain",
+  "split": "dev",
+  "question": "allowed energies of a mass on a quantum spring",
+  "gold": [
+   "decl:QuantumMechanics.HarmonicOscillator.eigenEnergy",
+   "decl:QuantumMechanics.HarmonicOscillator.eigenEnergy_eq",
+   "decl:QuantumMechanics.HarmonicOscillator.eigenEnergy_strictMono",
+   "decl:QuantumMechanics.OneDimension.HarmonicOscillator.eigenValue",
+   "decl:QuantumMechanics.OneDimension.HarmonicOscillator.schrodingerOperator_eigenfunction"
+  ]
+ },
+ {
+  "id": "q052",
+  "kind": "plain",
+  "split": "test",
+  "question": "how does the field of a single charge fall off with distance",
+  "gold": [
+   "decl:Electromagnetism.TempDistElectromagneticPotential.threeDimPointParticle",
+   "decl:Electromagnetism.TempDistElectromagneticPotential.threeDimPointParticle_div_electricField",
+   "decl:Electromagnetism.TempDistElectromagneticPotential.threeDimPointParticle_electricField"
+  ]
+ },
+ {
+  "id": "q053",
+  "kind": "plain",
+  "split": "dev",
+  "question": "electrons hopping along a row of atoms",
+  "gold": [
+   "decl:CondensedMatter.TightBindingChain",
+   "decl:CondensedMatter.TightBindingChain.energyEigenvalue",
+   "decl:CondensedMatter.TightBindingChain.hamiltonian",
+   "decl:CondensedMatter.TightBindingChain.hamiltonian_energyEigenstate"
+  ]
+ },
+ {
+  "id": "q054",
+  "kind": "plain",
+  "split": "test",
+  "question": "little magnets that like to point the same way as their neighbours",
+  "gold": [
+   "decl:CondensedMatter.IsingModel",
+   "decl:CondensedMatter.IsingModel.energy",
+   "decl:CondensedMatter.IsingModel.square"
+  ]
+ },
+ {
+  "id": "q055",
+  "kind": "plain",
+  "split": "dev",
+  "question": "shortest message that still carries the information",
+  "gold": [
+   "decl:Hₛ",
+   "decl:Hₛ_coin",
+   "decl:Hₛ_concave",
+   "decl:Hₛ_constant_eq_zero",
+   "decl:Hₛ_eq_expect_val",
+   "decl:Hₛ_eq_of_multiset_map_eq",
+   "decl:Hₛ_le_log_d",
+   "decl:Hₛ_nonneg",
+   "decl:Hₛ_uniform"
+  ]
+ },
+ {
+  "id": "q056",
+  "kind": "plain",
+  "split": "test",
+  "question": "a throw follows the path where the action does not change",
+  "gold": [
+   "decl:ClassicalMechanics.LagrangianSystem.IsCriticalPoint",
+   "decl:ClassicalMechanics.LagrangianSystem.action",
+   "decl:ClassicalMechanics.LagrangianSystem.isCriticalPoint_iff_eulerLagrange",
+   "decl:ClassicalMechanics.euler_lagrange_varGradient"
+  ]
+ },
+ {
+  "id": "q057",
+  "kind": "plain",
+  "split": "dev",
+  "question": "is the universe slowing down or speeding up",
+  "gold": [
+   "decl:Cosmology.FLRW.FriedmannEquation.decelerationParameter",
+   "decl:Cosmology.FLRW.FriedmannEquation.decelerationParameter_deSitterScaleFactor",
+   "decl:Cosmology.FLRW.FriedmannEquation.decelerationParameter_einsteinDeSitterScaleFactor",
+   "decl:Cosmology.FLRW.FriedmannEquation.decelerationParameter_eq_one_plus_hubbleConstant",
+   "decl:Cosmology.FLRW.FriedmannEquation.decelerationParameter_milneScaleFactor",
+   "decl:Cosmology.FLRW.FriedmannEquation.decelerationParameter_powerLaw",
+   "decl:Cosmology.FLRW.FriedmannEquation.decelerationParameter_radiationScaleFactor",
+   "decl:Cosmology.FLRW.FriedmannSolution.decelerationParameter_eq_sum",
+   "decl:Cosmology.FLRW.FriedmannSolution.decelerationParameter_lambdaCDM"
+  ]
+ },
+ {
+  "id": "q058",
+  "kind": "plain",
+  "split": "test",
+  "question": "why must the charges of quarks and leptons add up to zero",
+  "gold": [
+   "decl:SM.SMNoGrav.One.accGravSatisfied",
+   "decl:SMACCs.accCube",
+   "decl:SMACCs.accCube_ext",
+   "decl:SMACCs.accGrav",
+   "decl:SMACCs.accGrav_ext",
+   "decl:SMACCs.accQuad",
+   "decl:SMACCs.accQuad_ext",
+   "decl:SMACCs.accSU2",
+   "decl:SMACCs.accSU2_ext",
+   "decl:SMACCs.accSU3",
+   "decl:SMACCs.accSU3_ext",
+   "decl:SMACCs.accYY",
+   "decl:SMACCs.accYY_ext"
+  ]
+ },
+ {
+  "id": "q059",
+  "kind": "plain",
+  "split": "dev",
+  "question": "a light beam and its electric and magnetic parts move together",
+  "gold": [
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.electricField_eq_electricFunction",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.electricField_eq_propogator_cross_magneticFieldMatrix",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.electricField_space_deriv",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.electricField_space_deriv_eq_time_deriv",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.electricField_time_deriv",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.electricFunction",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.electricFunction_differentiable",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.electricFunction_eq_electricField",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.electricFunction_unique",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.magneticFieldMatrix_eq_magneticFunction",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.magneticFieldMatrix_eq_propogator_cross_electricField",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.magneticFieldMatrix_space_deriv",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.magneticFieldMatrix_space_deriv_eq_time_deriv",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.magneticFieldMatrix_time_deriv",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.magneticFunction",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.magneticFunction_differentiable",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.magneticFunction_eq_magneticFieldMatrix",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.magneticFunction_unique",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.space_deriv_electricField_eq_magneticFieldMatrix",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.space_deriv_magneticFieldMatrix_eq_electricField_mul_propogator",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.time_deriv_electricField_eq_magneticFieldMatrix",
+   "decl:Electromagnetism.ElectromagneticPotential.IsPlaneWave.time_deriv_magneticFieldMatrix_eq_electricField_mul_propogator",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_contDiff",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_differentiable",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_div_electricField_eq_zero",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_electricField_space_deriv_same",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_electricField_succ",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_electricField_succ_time_deriv",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_electricField_zero",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_inl_zero",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_inr_zero",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_isExtrema",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_isPlaneWave",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_magneticFieldMatrix_space_deriv_succ",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_magneticFieldMatrix_succ_succ",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_magneticFieldMatrix_succ_zero",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_magneticFieldMatrix_zero_succ",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_magneticFieldMatrix_zero_succ_space_deriv_zero",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_polarization_ellipse",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_scalarPotential_eq_zero",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_vectorPotential_space_deriv_succ",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_vectorPotential_succ",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_vectorPotential_succ_space_deriv_zero",
+   "decl:Electromagnetism.ElectromagneticPotential.harmonicWaveX_vectorPotential_zero_eq_zero"
+  ]
+ },
+ {
+  "id": "q060",
+  "kind": "plain",
+  "split": "test",
+  "question": "particles that are linked so that neither has a state of its own",
+  "gold": [
+   "decl:Ket.IsEntangled",
+   "decl:Ket.MES",
+   "decl:Ket.MES_isEntangled",
+   "decl:Ket.not_IsEntangled_prod"
+  ]
+ },
+ {
+  "id": "q061",
+  "kind": "plain",
+  "split": "dev",
+  "question": "speed of a fluid and its pressure in a tube",
+  "gold": [
+   "decl:FluidDynamics.BernoulliLaw",
+   "decl:FluidDynamics.LocalBernoulliLaw",
+   "decl:FluidDynamics.bernoulliFunction"
+  ]
+ },
+ {
+  "id": "q062",
+  "kind": "plain",
+  "split": "test",
+  "question": "rotating body angular momentum and kinetic energy",
+  "gold": [
+   "decl:RigidBody.angularMomentum",
+   "decl:RigidBody.inertiaTensor",
+   "decl:RigidBody.rotationalKineticEnergy",
+   "decl:RigidBody.rotationalKineticEnergy_eq_angularMomentum",
+   "decl:RigidBody.rotationalKineticEnergy_eq_integral"
+  ]
+ },
+ {
+  "id": "q063",
+  "kind": "plain",
+  "split": "dev",
+  "question": "average energy of a system that can only be in two levels",
+  "gold": [
+   "decl:CanonicalEnsemble.twoState_energyVariance_eq",
+   "decl:CanonicalEnsemble.twoState_energy_fst",
+   "decl:CanonicalEnsemble.twoState_energy_snd",
+   "decl:CanonicalEnsemble.twoState_helmholtzFreeEnergy_eq",
+   "decl:CanonicalEnsemble.twoState_helmholtzFreeEnergy_eq_T_neq_zero",
+   "decl:CanonicalEnsemble.twoState_meanEnergy_eq"
+  ]
+ },
+ {
+  "id": "q064",
+  "kind": "plain",
+  "split": "test",
+  "question": "changing from metres to feet must not change a law of physics",
+  "gold": [
+   "decl:IsDimensionallyCorrect",
+   "decl:LTMCTUnitChoices.dimScale",
+   "decl:LTMCTUnitChoices.dimScaleUnits",
+   "decl:LTMCTUnitChoices.dimScaleUnits_coe",
+   "decl:LTMCTUnitChoices.dimScaleUnits_mul_dim",
+   "decl:LTMCTUnitChoices.dimScaleUnits_scaleUnit",
+   "decl:LTMCTUnitChoices.dimScaleUnits_self",
+   "decl:LTMCTUnitChoices.dimScaleUnits_smul",
+   "decl:LTMCTUnitChoices.dimScaleUnits_transitive",
+   "decl:LTMCTUnitChoices.dimScale_L𝓭",
+   "decl:LTMCTUnitChoices.dimScale_M𝓭",
+   "decl:LTMCTUnitChoices.dimScale_SIPrimed_SI",
+   "decl:LTMCTUnitChoices.dimScale_SI_SIPrimed",
+   "decl:LTMCTUnitChoices.dimScale_T𝓭",
+   "decl:LTMCTUnitChoices.dimScale_apply",
+   "decl:LTMCTUnitChoices.dimScale_coe_mul_symm",
+   "decl:LTMCTUnitChoices.dimScale_eq_toScale_dimScale",
+   "decl:LTMCTUnitChoices.dimScale_mul_symm",
+   "decl:LTMCTUnitChoices.dimScale_ne_zero",
+   "decl:LTMCTUnitChoices.dimScale_of_inv_eq_swap",
+   "decl:LTMCTUnitChoices.dimScale_one",
+   "decl:LTMCTUnitChoices.dimScale_pos",
+   "decl:LTMCTUnitChoices.dimScale_scaleUnit",
+   "decl:LTMCTUnitChoices.dimScale_self",
+   "decl:LTMCTUnitChoices.dimScale_symm",
+   "decl:LTMCTUnitChoices.dimScale_transitive",
+   "decl:LTMCTUnitChoices.dimScale_Θ𝓭",
+   "decl:UnitExamples.cosDim_isDimensionallyCorrect",
+   "decl:UnitExamples.energyMassWithDimNot_not_isDimensionallyCorrect",
+   "decl:UnitExamples.energyMassWithDim_isDimensionallyCorrect",
+   "decl:UnitExamples.energyMass_isDimensionallyCorrect",
+   "decl:UnitExamples.newtonsSecondWithDim_isDimensionallyCorrect",
+   "decl:UnitExamples.oddDimensions_isDimensionallyCorrect",
+   "decl:UnitExamples.speedEq_isDimensionallyCorrect",
+   "decl:isDimensionallyCorrect_fun_iff",
+   "decl:isDimensionallyCorrect_fun_left",
+   "decl:isDimensionallyCorrect_fun_right",
+   "decl:isDimensionallyCorrect_iff"
+  ]
+ },
+ {
+  "id": "q065",
+  "kind": "plain",
+  "split": "dev",
+  "question": "what gives particles mass by a field that settles away from zero",
+  "gold": [
+   "decl:StandardModel.HiggsField.Potential",
+   "decl:StandardModel.HiggsField.Potential.IsBounded",
+   "decl:StandardModel.HiggsField.Potential.as_quad",
+   "decl:StandardModel.HiggsField.Potential.complete_square",
+   "decl:StandardModel.HiggsField.Potential.eq_zero_iff_of_μSq_nonpos_𝓵_pos",
+   "decl:StandardModel.HiggsField.Potential.isBounded_iff",
+   "decl:StandardModel.HiggsField.Potential.isBounded_iff_of_𝓵_zero",
+   "decl:StandardModel.HiggsField.Potential.isBounded_of_𝓵_pos",
+   "decl:StandardModel.HiggsField.Potential.isBounded_𝓵_nonneg",
+   "decl:StandardModel.HiggsField.Potential.isMaxOn_iff_field_of_𝓵_neg",
+   "decl:StandardModel.HiggsField.Potential.isMaxOn_iff_isMinOn_neg",
+   "decl:StandardModel.HiggsField.Potential.isMinOn_iff_field_of_μSq_nonneg_𝓵_pos",
+   "decl:StandardModel.HiggsField.Potential.isMinOn_iff_field_of_μSq_nonpos_𝓵_pos",
+   "decl:StandardModel.HiggsField.Potential.isMinOn_iff_field_of_𝓵_pos",
+   "decl:StandardModel.HiggsField.Potential.isMinOn_iff_field_of_𝓵_zero",
+   "decl:StandardModel.HiggsField.Potential.isMinOn_iff_of_μSq_nonneg_𝓵_pos",
+   "decl:StandardModel.HiggsField.Potential.isMinOn_iff_of_μSq_nonpos_𝓵_pos",
+   "decl:StandardModel.HiggsField.Potential.neg",
+   "decl:StandardModel.HiggsField.Potential.neg_𝓵_quadDiscrim_zero_bound",
+   "decl:StandardModel.HiggsField.Potential.neg_𝓵_sol_exists_iff",
+   "decl:StandardModel.HiggsField.Potential.neg_𝓵_toFun_neg",
+   "decl:StandardModel.HiggsField.Potential.pos_𝓵_quadDiscrim_zero_bound",
+   "decl:StandardModel.HiggsField.Potential.pos_𝓵_sol_exists_iff",
+   "decl:StandardModel.HiggsField.Potential.pos_𝓵_toFun_pos",
+   "decl:StandardModel.HiggsField.Potential.quadDiscrim",
+   "decl:StandardModel.HiggsField.Potential.quadDiscrim_eq_sqrt_mul_sqrt",
+   "decl:StandardModel.HiggsField.Potential.quadDiscrim_eq_zero_iff",
+   "decl:StandardModel.HiggsField.Potential.quadDiscrim_eq_zero_iff_normSq",
+   "decl:StandardModel.HiggsField.Potential.quadDiscrim_nonneg",
+   "decl:StandardModel.HiggsField.Potential.toFun",
+   "decl:StandardModel.HiggsField.Potential.toFun_eq_of_repGaugeGroupI",
+   "decl:StandardModel.HiggsField.Potential.toFun_eq_zero_iff",
+   "decl:StandardModel.HiggsField.Potential.toFun_neg",
+   "decl:StandardModel.HiggsField.Potential.toFun_smooth",
+   "decl:StandardModel.HiggsField.Potential.toFun_zero",
+   "decl:StandardModel.HiggsField.Potential.μ2_neg",
+   "decl:StandardModel.HiggsField.Potential.𝓵_neg",
+   "decl:StandardModel.HiggsVec.actionMatrix",
+   "decl:StandardModel.HiggsVec.contDiffOn_toRealGroupElem_toSU2",
+   "decl:StandardModel.HiggsVec.derivMat_gaugeRep_gaugeAlgebraEquiv",
+   "decl:StandardModel.HiggsVec.electromagnetismU1_repGaugeGroupI_apply",
+   "decl:StandardModel.HiggsVec.electromagnetismU1_repGaugeGroupI_ofReal",
+   "decl:StandardModel.HiggsVec.exists_contDiffOn_su2_rep_eq_iff_norm_sq_eq",
+   "decl:StandardModel.HiggsVec.exists_electromagnetismU1_fst_eq_norm",
+   "decl:StandardModel.HiggsVec.exists_repGaugeGroupI_eq_iff_norm_eq",
+   "decl:StandardModel.HiggsVec.exists_stabilizer_eq_conj_unbrokenGaugeGroupI",
+   "decl:StandardModel.HiggsVec.gaugeAlgebraAction",
+   "decl:StandardModel.HiggsVec.gaugeRep",
+   "decl:StandardModel.HiggsVec.matterField",
+   "decl:StandardModel.HiggsVec.matterField_V",
+   "decl:StandardModel.HiggsVec.matterField_gaugeLorentzCommute",
+   "decl:StandardModel.HiggsVec.matterField_lorentzContinuous",
+   "decl:StandardModel.HiggsVec.matterField_massWeight",
+   "decl:StandardModel.HiggsVec.matterField_repAlgebra",
+   "decl:StandardModel.HiggsVec.matterField_repAlgebra_gaugeAlgebraEquiv",
+   "decl:StandardModel.HiggsVec.matterField_repLorentz",
+   "decl:StandardModel.HiggsVec.matterField_repLorentz_eq",
+   "decl:StandardModel.HiggsVec.matterField_rep_gaugeGroupEquiv",
+   "decl:StandardModel.HiggsVec.matterField_statistic",
+   "decl:StandardModel.HiggsVec.mem_iInf_stabilizer_iff",
+   "decl:StandardModel.HiggsVec.mem_stabilizer_ofReal_iff",
+   "decl:StandardModel.HiggsVec.ofReal",
+   "decl:StandardModel.HiggsVec.ofReal_normSq",
+   "decl:StandardModel.HiggsVec.ofReal_toRealScalars",
+   "decl:StandardModel.HiggsVec.ofReal_toRealScalars_norm",
+   "decl:StandardModel.HiggsVec.orthonormBasis",
+   "decl:StandardModel.HiggsVec.repGaugeGroupI",
+   "decl:StandardModel.HiggsVec.repGaugeGroupI_apply",
+   "decl:StandardModel.HiggsVec.repGaugeGroupI_apply_eq_U1_mul_SU2",
+   "decl:StandardModel.HiggsVec.repGaugeGroupI_apply_eq_U1_smul_SU2",
+   "decl:StandardModel.HiggsVec.repGaugeGroupI_inner",
+   "decl:StandardModel.HiggsVec.repGaugeGroupI_inv_apply_eq_iff",
+   "decl:StandardModel.HiggsVec.repGaugeGroupI_mul_apply",
+   "decl:StandardModel.HiggsVec.repGaugeGroupI_norm",
+   "decl:StandardModel.HiggsVec.stabilizer_ofReal",
+   "decl:StandardModel.HiggsVec.tensorEquiv",
+   "decl:StandardModel.HiggsVec.toRealGroupElem",
+   "decl:StandardModel.HiggsVec.toRealGroupElem_apply_self",
+   "decl:StandardModel.HiggsVec.toRealGroupElem_eq_toSU2",
+   "decl:StandardModel.HiggsVec.toRealGroupElem_toSU2_apply_self",
+   "decl:StandardModel.HiggsVec.toRealGroupElem_toSU2_of_ne_zero",
+   "decl:StandardModel.HiggsVec.toRealScalars",
+   "decl:StandardModel.HiggsVec.toRealScalars_smul_real",
+   "decl:StandardModel.HiggsVec.valEnd_eq_weakEnd",
+   "decl:StandardModel.HiggsVec.weakEnd",
+   "decl:StandardModel.HiggsVec.weakEnd_add",
+   "decl:StandardModel.HiggsVec.weakEnd_apply",
+   "decl:StandardModel.HiggsVec.weakEnd_smul"
+  ]
+ },
+ {
+  "id": "q066",
+  "kind": "scene",
+  "split": "test",
+  "question": "show me how friction changes a swinging spring",
+  "gold": [
+   "scene:damped-oscillator"
+  ]
+ },
+ {
+  "id": "q067",
+  "kind": "scene",
+  "split": "dev",
+  "question": "simulation of tiny differences growing into chaos",
+  "gold": [
+   "scene:double-pendulum"
+  ]
+ },
+ {
+  "id": "q068",
+  "kind": "scene",
+  "split": "test",
+  "question": "animation of a rocket going to a higher orbit",
+  "gold": [
+   "scene:orbit-transfer"
+  ]
+ },
+ {
+  "id": "q069",
+  "kind": "scene",
+  "split": "dev",
+  "question": "show a T-handle flipping in space",
+  "gold": [
+   "scene:tennis-racket"
+  ]
+ },
+ {
+  "id": "q070",
+  "kind": "scene",
+  "split": "test",
+  "question": "let me play with the field between a plus and a minus charge",
+  "gold": [
+   "scene:charges"
+  ]
+ },
+ {
+  "id": "q071",
+  "kind": "scene",
+  "split": "dev",
+  "question": "show a particle going through a wall",
+  "gold": [
+   "scene:tunnelling"
+  ]
+ },
+ {
+  "id": "q072",
+  "kind": "scene",
+  "split": "test",
+  "question": "simulate decoherence",
+  "gold": [
+   "scene:fading-qubit"
+  ]
+ },
+ {
+  "id": "q073",
+  "kind": "scene",
+  "split": "dev",
+  "question": "show why the ultraviolet catastrophe does not happen",
+  "gold": [
+   "scene:blackbody"
+  ]
+ },
+ {
+  "id": "q074",
+  "kind": "scene",
+  "split": "test",
+  "question": "simulate the phase transition of a ferromagnet",
+  "gold": [
+   "scene:ising"
+  ]
+ },
+ {
+  "id": "q075",
+  "kind": "scene",
+  "split": "dev",
+  "question": "visualise time dilation for a traveller",
+  "gold": [
+   "scene:twin-paradox"
+  ]
+ },
+ {
+  "id": "q076",
+  "kind": "scene",
+  "split": "test",
+  "question": "simulate the big bang and the growth of space",
+  "gold": [
+   "scene:expanding-universe"
+  ]
+ },
+ {
+  "id": "q077",
+  "kind": "scene",
+  "split": "dev",
+  "question": "simulate spontaneous symmetry breaking",
+  "gold": [
+   "scene:higgs"
+  ]
+ },
+ {
+  "id": "q078",
+  "kind": "scene",
+  "split": "test",
+  "question": "show the Venturi effect",
+  "gold": [
+   "scene:narrow-pipe"
+  ]
+ },
+ {
+  "id": "q079",
+  "kind": "scene",
+  "split": "dev",
+  "question": "show refraction of a beam entering glass",
+  "gold": [
+   "scene:glass-surface"
+  ]
+ },
+ {
+  "id": "q080",
+  "kind": "scene",
+  "split": "test",
+  "question": "demonstrate CP violation",
+  "gold": [
+   "scene:quark-mixing"
+  ]
+ },
+ {
+  "id": "q081",
+  "kind": "scene",
+  "split": "dev",
+  "question": "simulate the Galilean principle of relativity",
+  "gold": [
+   "scene:two-observers"
+  ]
+ },
+ {
+  "id": "q082",
+  "kind": "scene",
+  "split": "test",
+  "question": "show energy bands in a solid",
+  "gold": [
+   "scene:tight-binding"
+  ]
+ },
+ {
+  "id": "q083",
+  "kind": "scene",
+  "split": "dev",
+  "question": "simulate an EPR pair and Bell correlations",
+  "gold": [
+   "scene:entangled-pair"
+  ]
+ },
+ {
+  "id": "q084",
+  "kind": "scene",
+  "split": "test",
+  "question": "show the merger of two star systems with tidal tails",
+  "gold": [
+   "scene:galaxy"
+  ]
+ },
+ {
+  "id": "q085",
+  "kind": "scene",
+  "split": "dev",
+  "question": "orbitals of an electron",
+  "gold": [
+   "scene:hydrogen"
+  ]
+ },
+ {
+  "id": "q086",
+  "kind": "scene",
+  "split": "test",
+  "question": "show Shannon entropy of a source",
+  "gold": [
+   "scene:size-of-a-message"
+  ]
+ },
+ {
+  "id": "q087",
+  "kind": "scene",
+  "split": "dev",
+  "question": "simulate Langmuir oscillations",
+  "gold": [
+   "scene:plasma"
+  ]
+ },
+ {
+  "id": "q088",
+  "kind": "scene",
+  "split": "test",
+  "question": "show how molecules reach thermal equilibrium",
+  "gold": [
+   "scene:molecular-speeds"
+  ]
+ },
+ {
+  "id": "q089",
+  "kind": "scene",
+  "split": "dev",
+  "question": "relativity of simultaneity",
+  "gold": [
+   "scene:spacetime"
+  ]
+ },
+ {
+  "id": "q090",
+  "kind": "link",
+  "split": "test",
+  "question": "which scene shows the vis-viva equation",
+  "gold": [
+   "scene:orbit",
+   "scene:orbit-transfer"
+  ]
+ },
+ {
+  "id": "q091",
+  "kind": "link",
+  "split": "dev",
+  "question": "which scene uses the trajectory of the harmonic oscillator",
+  "gold": [
+   "scene:harmonic-oscillator"
+  ]
+ },
+ {
+  "id": "q092",
+  "kind": "link",
+  "split": "test",
+  "question": "which simulation shows the Schottky anomaly in the heat capacity of two levels",
+  "gold": [
+   "scene:two-state"
+  ]
+ },
+ {
+  "id": "q093",
+  "kind": "link",
+  "split": "dev",
+  "question": "what theorems stand behind the tennis racket scene",
+  "gold": [
+   "decl:RigidBody.angularMomentum",
+   "decl:RigidBody.inertiaTensor",
+   "decl:RigidBody.rotationalKineticEnergy_eq_angularMomentum"
+  ]
+ },
+ {
+  "id": "q094",
+  "kind": "link",
+  "split": "test",
+  "question": "what is proved about the quantum tunnelling scene",
+  "gold": [
+   "decl:QuantumMechanics.RectangularBarrier.potentialFunction",
+   "decl:QuantumMechanics.RectangularBarrier.potentialOperator_isSelfAdjoint"
+  ]
+ },
+ {
+  "id": "q095",
+  "kind": "link",
+  "split": "dev",
+  "question": "which definitions does the lattice gauge scene draw",
+  "gold": [
+   "decl:LatticeQFT.OpenSquareLattice",
+   "decl:LatticeQFT.OpenSquareLattice.plaquetteCurl",
+   "decl:LatticeQFT.OpenSquareLattice.plaquetteCurl_siteGradient",
+   "decl:LatticeQFT.OpenSquareLattice.plaquetteWilsonLoop_gauge_invariant"
+  ]
+ },
+ {
+  "id": "q096",
+  "kind": "link",
+  "split": "test",
+  "question": "theorems behind the scene with two electric charges",
+  "gold": [
+   "decl:Electromagnetism.TempDistElectromagneticPotential.threeDimPointParticle",
+   "decl:Electromagnetism.TempDistElectromagneticPotential.threeDimPointParticle_div_electricField",
+   "decl:Electromagnetism.TempDistElectromagneticPotential.threeDimPointParticle_electricField"
+  ]
+ },
+ {
+  "id": "q097",
+  "kind": "link",
+  "split": "dev",
+  "question": "what does the definition of the angular frequency of a plasma depend on",
+  "gold": [
+   "decl:PlasmaSpecies",
+   "decl:PlasmaSpecies.plasmaFrequency"
+  ]
+ },
+ {
+  "id": "q098",
+  "kind": "link",
+  "split": "test",
+  "question": "Lean definitions behind the simulation of Brewster reflection",
+  "gold": [
+   "decl:Optics.Interface.SnellGeometry",
+   "decl:Optics.Interface.SnellGeometry.reflectance_add_transmittance",
+   "decl:Optics.Interface.SnellGeometry.reflectance_p_eq_zero_of_brewster",
+   "decl:Optics.Interface.SnellGeometry.reflectionCoeff",
+   "decl:Optics.Interface.SnellGeometry.transmittance"
+  ]
+ },
+ {
+  "id": "q099",
+  "kind": "link",
+  "split": "dev",
+  "question": "theorem that a photon line in the hydrogen scene rests on",
+  "gold": [
+   "decl:QuantumMechanics.HydrogenAtom.transitionEnergy",
+   "decl:QuantumMechanics.HydrogenAtom.transitionEnergy_eq",
+   "decl:QuantumMechanics.HydrogenAtom.transitionEnergy_eq_sub"
+  ]
+ },
+ {
+  "id": "q100",
+  "kind": "link",
+  "split": "test",
+  "question": "what is proved about the quantum capacity in the noisy line scene",
+  "gold": [
+   "decl:CPTPMap.quantumCapacity",
+   "decl:CPTPMap.zero_le_quantumCapacity",
+   "decl:coherentInfo"
+  ]
+ },
+ {
+  "id": "q101",
+  "kind": "link",
+  "split": "dev",
+  "question": "which law of entropy does the gas mixing of speeds scene rest on",
+  "gold": [
+   "decl:KineticTheory.VelocityDistribution.entropyDensity_le_entropyDensity_maxwellian"
+  ]
+ },
+ {
+  "id": "q102",
+  "kind": "link",
+  "split": "test",
+  "question": "definitions used by the twin paradox animation",
+  "gold": [
+   "decl:SpecialRelativity.InstantaneousTwinParadox.ageGap",
+   "decl:SpecialRelativity.InstantaneousTwinParadox.ageGap_eq",
+   "decl:SpecialRelativity.InstantaneousTwinParadox.ageGap_eq_zero_iff",
+   "decl:SpecialRelativity.InstantaneousTwinParadox.ageGap_nonneg",
+   "decl:SpecialRelativity.InstantaneousTwinParadox.properTimeTwinA",
+   "decl:SpecialRelativity.InstantaneousTwinParadox.properTimeTwinB"
+  ]
+ },
+ {
+  "id": "q103",
+  "kind": "link",
+  "split": "dev",
+  "question": "which scene draws the jarlskog invariant",
+  "gold": [
+   "scene:quark-mixing"
+  ]
+ },
+ {
+  "id": "q104",
+  "kind": "link",
+  "split": "test",
+  "question": "which scene is about the Friedmann equation",
+  "gold": [
+   "scene:expanding-universe"
+  ]
+ },
+ {
+  "id": "q105",
+  "kind": "link",
+  "split": "dev",
+  "question": "which scene is about the Lorentz transformation",
+  "gold": [
+   "scene:spacetime",
+   "scene:turn-twice",
+   "scene:twin-paradox"
+  ]
+ },
+ {
+  "id": "q106",
+  "kind": "random",
+  "split": "test",
+  "question": "is the trace of the product of two hermitian matrices a real number",
+  "gold": [
+   "decl:GellMann.trace_mul_ofReal_re"
+  ]
+ },
+ {
+  "id": "q107",
+  "kind": "random",
+  "split": "dev",
+  "question": "half the angular momentum per mass is the area covered each second",
+  "gold": [
+   "decl:ClassicalMechanics.PointParticle.NewtonianSystem.binarySignedSweptArea_eq_of_eq_duration",
+   "decl:ClassicalMechanics.PointParticle.NewtonianSystem.binarySignedSweptArea_eq_of_gravity"
+  ]
+ },
+ {
+  "id": "q108",
+  "kind": "random",
+  "split": "test",
+  "question": "every oscillator with friction belongs to one of three types",
+  "gold": [
+   "decl:ClassicalMechanics.DampedHarmonicOscillator.isUnderdamped_or_isCriticallyDamped_or_isOverdamped"
+  ]
+ },
+ {
+  "id": "q109",
+  "kind": "random",
+  "split": "dev",
+  "question": "starting speed of a pendulum in the small swing approximation",
+  "gold": [
+   "decl:ClassicalMechanics.SimplePendulum.smallAngleTrajectory_velocity_at_zero"
+  ]
+ },
+ {
+  "id": "q110",
+  "kind": "random",
+  "split": "test",
+  "question": "how many degrees per second does a body on a circular orbit sweep",
+  "gold": [
+   "decl:ClassicalMechanics.HohmannTransfer.circularRate",
+   "decl:ClassicalMechanics.HohmannTransfer.circularRate_pos",
+   "decl:ClassicalMechanics.HohmannTransfer.circularRate_sq"
+  ]
+ },
+ {
+  "id": "q111",
+  "kind": "random",
+  "split": "dev",
+  "question": "nearest neighbours of an atom in a simple cubic crystal",
+  "gold": [
+   "decl:CondensedMatter.Crystal.firstShellNeighbors"
+  ]
+ },
+ {
+  "id": "q112",
+  "kind": "random",
+  "split": "test",
+  "question": "honeycomb or triangular sheet of atoms with unit bond length",
+  "gold": [
+   "decl:CondensedMatter.Crystal.triangular",
+   "decl:CondensedMatter.Crystal.triangularGeometry"
+  ]
+ },
+ {
+  "id": "q113",
+  "kind": "random",
+  "split": "dev",
+  "question": "spread of the electron position in the state that carries the most current",
+  "gold": [
+   "decl:CondensedMatter.TightBindingChain.variance_position_maxCurrentState"
+  ]
+ },
+ {
+  "id": "q114",
+  "kind": "random",
+  "split": "test",
+  "question": "dark energy can be treated as a fluid in the expansion equations",
+  "gold": [
+   "decl:Cosmology.FLRW.FriedmannEquation.cosmologicalConstantDensity",
+   "decl:Cosmology.FLRW.FriedmannEquation.cosmologicalConstantPressure",
+   "decl:Cosmology.FLRW.friedmannSolution_iff_addCosmologicalConstant"
+  ]
+ },
+ {
+  "id": "q115",
+  "kind": "random",
+  "split": "dev",
+  "question": "the universe had a beginning at a finite time in the past",
+  "gold": [
+   "decl:Cosmology.FLRW.FriedmannSolution.bddBelow_I"
+  ]
+ },
+ {
+  "id": "q116",
+  "kind": "random",
+  "split": "test",
+  "question": "anisotropic stress does not depend on the choice of perturbation gauge",
+  "gold": [
+   "decl:Cosmology.FLRW.anisotropicSource_gauge"
+  ]
+ },
+ {
+  "id": "q117",
+  "kind": "random",
+  "split": "dev",
+  "question": "conjugate momentum of the electromagnetic field",
+  "gold": [
+   "decl:Electromagnetism.ElectromagneticPotential.canonicalMomentum",
+   "decl:Electromagnetism.ElectromagneticPotential.canonicalMomentum_eq",
+   "decl:Electromagnetism.ElectromagneticPotential.canonicalMomentum_eq_electricField",
+   "decl:Electromagnetism.ElectromagneticPotential.canonicalMomentum_eq_gradient_kineticTerm"
+  ]
+ },
+ {
+  "id": "q118",
+  "kind": "random",
+  "split": "test",
+  "question": "the potential near a positive charge grows without limit",
+  "gold": [
+   "decl:Electromagnetism.tendsto_screenedPotential_atTop"
+  ]
+ },
+ {
+  "id": "q119",
+  "kind": "random",
+  "split": "dev",
+  "question": "momentum balance of a continuous material with stress and body force",
+  "gold": [
+   "decl:FluidDynamics.CauchyFlow",
+   "decl:FluidDynamics.CauchyFlow.CauchyMomentumEquation",
+   "decl:FluidDynamics.CauchyFlow.ConvectiveCauchyMomentumEquation",
+   "decl:FluidDynamics.CauchyFlow.cauchyMomentumEquation_iff_convectiveCauchyMomentumEquation"
+  ]
+ },
+ {
+  "id": "q120",
+  "kind": "random",
+  "split": "test",
+  "question": "typical size of one velocity component of a gas molecule",
+  "gold": [
+   "decl:KineticTheory.rmsVelocityComponent"
+  ]
+ },
+ {
+  "id": "q121",
+  "kind": "random",
+  "split": "dev",
+  "question": "pressure of a gas at rest is the same in all directions",
+  "gold": [
+   "decl:KineticTheory.VelocityDistribution.pressureTensor_maxwellian",
+   "decl:KineticTheory.VelocityDistribution.pressure_maxwellian"
+  ]
+ },
+ {
+  "id": "q122",
+  "kind": "random",
+  "split": "test",
+  "question": "fermion operator on a lattice with the Wilson term",
+  "gold": [
+   "decl:LatticeQFT.OpenSquareLattice.wilsonDirac",
+   "decl:LatticeQFT.OpenSquareLattice.wilsonDirac_det_conj",
+   "decl:LatticeQFT.OpenSquareLattice.wilsonDirac_det_im_eq_zero",
+   "decl:LatticeQFT.OpenSquareLattice.wilsonDirac_gamma5_hermitian",
+   "decl:LatticeQFT.OpenSquareLattice.wilsonDirac_isGaugeCovariant"
+  ]
+ },
+ {
+  "id": "q123",
+  "kind": "random",
+  "split": "dev",
+  "question": "perpendicular polarizations sit at opposite points of the Poincaré sphere",
+  "gold": [
+   "decl:Optics.JonesVector.isOrthogonal_toStokes_iff"
+  ]
+ },
+ {
+  "id": "q124",
+  "kind": "random",
+  "split": "test",
+  "question": "an overall phase of light cannot be seen in its polarization",
+  "gold": [
+   "decl:Optics.JonesVector.toStokes_globalPhase"
+  ]
+ },
+ {
+  "id": "q125",
+  "kind": "random",
+  "split": "dev",
+  "question": "the reflected and the refracted ray are at right angles at the polarizing angle",
+  "gold": [
+   "decl:Optics.Interface.SnellGeometry.brewsterIncidence_θ₁_add_θ₂"
+  ]
+ },
+ {
+  "id": "q126",
+  "kind": "random",
+  "split": "test",
+  "question": "distance between two crests of a wave",
+  "gold": [
+   "decl:Wavelength"
+  ]
+ },
+ {
+  "id": "q127",
+  "kind": "random",
+  "split": "dev",
+  "question": "eight gluons transform with the adjoint matrices of SU(3)",
+  "gold": [
+   "decl:StandardModel.su3AdjointMatrix",
+   "decl:StandardModel.su3AdjointMatrix_apply",
+   "decl:StandardModel.su3AdjointMatrix_eq_adjMatrix",
+   "decl:StandardModel.su3AdjointMatrix_inv"
+  ]
+ },
+ {
+  "id": "q128",
+  "kind": "random",
+  "split": "test",
+  "question": "does the screening length change when the charge changes sign",
+  "gold": [
+   "decl:PlasmaSpecies.debyeLength_chargeConjugate"
+  ]
+ },
+ {
+  "id": "q129",
+  "kind": "random",
+  "split": "dev",
+  "question": "a pure state cannot be written as a mixture of two others",
+  "gold": [
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.IsPure",
+   "decl:PhyslibAlpha.ProbabilisticTheory.UnitalPositiveLinearMap.IsPure.eq_of_mix"
+  ]
+ },
+ {
+  "id": "q130",
+  "kind": "random",
+  "split": "test",
+  "question": "put creation operators to the left of annihilation operators",
+  "gold": [
+   "decl:FieldSpecification.FieldOpFreeAlgebra.normalOrderF",
+   "decl:FieldSpecification.WickAlgebra.normalOrder",
+   "decl:FieldSpecification.normalOrderList",
+   "decl:FieldSpecification.normalOrderSign"
+  ]
+ },
+ {
+  "id": "q131",
+  "kind": "random",
+  "split": "dev",
+  "question": "time averages equal ensemble averages axiom for Euclidean fields",
+  "gold": [
+   "decl:GlimmJaffe.FieldMeasure.OS4Ergodicity"
+  ]
+ },
+ {
+  "id": "q132",
+  "kind": "random",
+  "split": "test",
+  "question": "a density matrix is a mixture of its eigenstates",
+  "gold": [
+   "decl:Ensemble.spectral_ensemble",
+   "decl:Ensemble.spectral_ensemble_mix"
+  ]
+ },
+ {
+  "id": "q133",
+  "kind": "random",
+  "split": "dev",
+  "question": "the entropies of three parts of a pure state obey a triangle inequality",
+  "gold": [
+   "decl:Sᵥₙ_pure_tripartite_triangle",
+   "decl:Sᵥₙ_triangle_subaddivity"
+  ]
+ },
+ {
+  "id": "q134",
+  "kind": "random",
+  "split": "test",
+  "question": "exponential of a hermitian matrix",
+  "gold": [
+   "decl:HermitianMat.exp",
+   "decl:HermitianMat.exp_nonneg",
+   "decl:HermitianMat.exp_pos"
+  ]
+ },
+ {
+  "id": "q135",
+  "kind": "random",
+  "split": "dev",
+  "question": "recover a linear map on matrices from its Choi matrix",
+  "gold": [
+   "decl:MatrixMap.choi_map_inv",
+   "decl:MatrixMap.map_choi_inv",
+   "decl:MatrixMap.of_choi_matrix"
+  ]
+ },
+ {
+  "id": "q136",
+  "kind": "random",
+  "split": "test",
+  "question": "natural length of a quantum oscillator",
+  "gold": [
+   "decl:QuantumMechanics.HarmonicOscillator.ξ",
+   "decl:QuantumMechanics.OneDimension.HarmonicOscillator.ξ"
+  ]
+ },
+ {
+  "id": "q137",
+  "kind": "random",
+  "split": "dev",
+  "question": "a multiplication operator is defined on all rapidly decreasing functions",
+  "gold": [
+   "decl:QuantumMechanics.SpaceDHilbertSpace.mulOperator_domain_ge_of_hasTemperateGrowth"
+  ]
+ },
+ {
+  "id": "q138",
+  "kind": "random",
+  "split": "test",
+  "question": "rotations of space are part of the Lorentz transformations",
+  "gold": [
+   "decl:LorentzGroup.Rotations",
+   "decl:LorentzGroup.ofSpecialOrthogonal"
+  ]
+ },
+ {
+  "id": "q139",
+  "kind": "random",
+  "split": "dev",
+  "question": "how energy fluctuates in a system with two levels",
+  "gold": [
+   "decl:CanonicalEnsemble.twoState_energyVariance_eq"
+  ]
+ },
+ {
+  "id": "q140",
+  "kind": "random",
+  "split": "test",
+  "question": "independent spins in a magnetic field",
+  "gold": [
+   "decl:CanonicalEnsemble.paramagnet",
+   "decl:CanonicalEnsemble.paramagnet_helmholtzFreeEnergy_eq",
+   "decl:CanonicalEnsemble.paramagnet_meanEnergy_eq",
+   "decl:CanonicalEnsemble.paramagnet_partitionFunction_eq"
+  ]
+ },
+ {
+  "id": "q141",
+  "kind": "random",
+  "split": "dev",
+  "question": "entropy of many independent copies adds up",
+  "gold": [
+   "decl:CanonicalEnsemble.thermodynamicEntropy_nsmul"
+  ]
+ },
+ {
+  "id": "q142",
+  "kind": "random",
+  "split": "test",
+  "question": "how much heat is needed to warm a system by one degree",
+  "gold": [
+   "decl:CanonicalEnsemble.heatCapacity",
+   "decl:CanonicalEnsemble.heatCapacity_eq_deriv_meanEnergyBeta",
+   "decl:CanonicalEnsemble.heatCapacity_nonneg"
+  ]
+ },
+ {
+  "id": "q143",
+  "kind": "random",
+  "split": "dev",
+  "question": "three families of leptons follow from the fluxes without exotic particles",
+  "gold": [
+   "decl:FTheory.SU5.FluxesFive.chiralIndicesOfL_sum_eq_three_of_noExotics"
+  ]
+ },
+ {
+  "id": "q144",
+  "kind": "random",
+  "split": "test",
+  "question": "entropy of an ideal gas as a function of energy and volume",
+  "gold": [
+   "decl:entropy"
+  ]
+ },
+ {
+  "id": "q145",
+  "kind": "random",
+  "split": "dev",
+  "question": "beta goes to infinity near absolute zero",
+  "gold": [
+   "decl:Temperature.tendsto_β_nhdsWithin_zero"
+  ]
+ },
+ {
+  "id": "q146",
+  "kind": "random",
+  "split": "test",
+  "question": "temperature that belongs to a given thermal energy",
+  "gold": [
+   "decl:Temperature.ofEnergy",
+   "decl:Temperature.ofEnergy_electronVolt_bounds",
+   "decl:Temperature.ofEnergy_kB_mul",
+   "decl:Temperature.ofEnergy_pos",
+   "decl:Temperature.ofEnergy_toReal"
+  ]
+ },
+ {
+  "id": "q147",
+  "kind": "random",
+  "split": "dev",
+  "question": "proper rigid motions without reflections",
+  "gold": [
+   "decl:EuclideanGroup.SpecialEuclideanGroup"
+  ]
+ },
+ {
+  "id": "q148",
+  "kind": "random",
+  "split": "test",
+  "question": "an axially symmetric field points along the axis on the axis",
+  "gold": [
+   "decl:Space.inner_axis_eq_zero_of_axisymmetric"
+  ]
+ },
+ {
+  "id": "q149",
+  "kind": "random",
+  "split": "dev",
+  "question": "area of a hundred square metres",
+  "gold": [
+   "decl:DimArea.are"
+  ]
+ }
+]

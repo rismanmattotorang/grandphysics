@@ -29,6 +29,8 @@ step format  cargo fmt --check
 step lint    cargo clippy --all-targets -- -D warnings
 step test    cargo test
 step laws    cargo run --release -q -p gp-cli -- check examples/*.gpscene.json
+step graph   cargo run --release -q -p gp-cli -- know check
+step search  cargo run --release -q -p gp-know --example eval -- all --floor=0.65
 need lake lean && (cd lean && audit) > "$logs/lean.log" 2>&1 && echo "  ok    lean" || failed+=(lean)
 need lake exporter && step exporter scripts/exporter-test.sh
 need npm web && { pushd web > /dev/null; logs=../$logs step web web; popd > /dev/null; }

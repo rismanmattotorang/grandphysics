@@ -283,6 +283,7 @@ mod tests {
             end: 1,
             sorry: false,
             private: false,
+            uses: vec![],
         };
         let known = BTreeSet::from([
             "Geometry",
@@ -306,6 +307,7 @@ mod tests {
             end: 1,
             sorry: false,
             private: false,
+            uses: vec![],
         };
         let entry = |names: &[&str]| ModuleEntry {
             path: "A.lean".into(),

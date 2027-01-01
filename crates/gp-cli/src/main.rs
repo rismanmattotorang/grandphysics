@@ -1,6 +1,7 @@
 //! `gp`: everything GrandPhysics does, without the IDE.
 
 mod bench;
+mod know;
 mod library;
 mod serve;
 
@@ -54,6 +55,9 @@ enum Cmd {
         #[arg(long, default_value_t = 15)]
         limit: usize,
     },
+    /// Ask the knowledge graph over the libraries and the scenes.
+    #[command(subcommand)]
+    Know(know::Know),
     /// Write the declaration index of a repository as JSON.
     Index {
         #[arg(default_value = "physlib")]
@@ -336,29 +340,17 @@ fn repo(root: &Path, cmd: RepoCmd) -> Result<()> {
     Ok(())
 }
 
-/// Declarations that match words of the request, as grounding for the model.
-fn context(indexes: &[Index], request: &str) -> String {
-    let words: Vec<String> = request
-        .split(|c: char| !c.is_alphanumeric())
-        .filter(|w| w.len() > 4)
-        .map(|w| w.trim_end_matches('s').to_lowercase())
-        .collect();
-    let mut hits: Vec<(usize, &Decl)> = indexes
+/// Declarations that fit the request, as grounding for the model.
+fn context(root: &Path, request: &str) -> Result<String> {
+    let k = gp_know::Knowledge::open(root)?;
+    let found = k.search(&gp_know::Query { text: request, scene: None, limit: 30, max_chars: 12_000 });
+    let lines: Vec<String> = found
         .iter()
-        .flat_map(|ix| ix.modules.values().flat_map(|m| &m.decls))
-        .filter(|d| !d.private && !d.sorry)
-        .map(|d| {
-            let text = format!("{} {}", d.name, d.doc.as_deref().unwrap_or("")).to_lowercase();
-            (words.iter().filter(|w| text.contains(w.as_str())).count(), d)
-        })
-        .filter(|(score, _)| *score > 0)
+        .filter(|p| p.kind == "declaration" && !p.text.starts_with("The proof is not complete"))
+        .take(20)
+        .map(|p| format!("\n- {}: {}", p.title, p.text.replace('\n', " ")))
         .collect();
-    hits.sort_by_key(|(score, d)| (std::cmp::Reverse(*score), d.signature.len()));
-    let mut out = String::new();
-    for (_, d) in hits.into_iter().take(20) {
-        out += &format!("\n- {} {}", d.name, d.signature.split_whitespace().collect::<Vec<_>>().join(" "));
-    }
-    if out.is_empty() { "\n(none match)".into() } else { out }
+    Ok(if lines.is_empty() { "\n(none match)".into() } else { lines.concat() })
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -374,7 +366,7 @@ fn ai(
 ) -> Result<()> {
     ensure!(!out.exists(), "{} already exists; choose another name", out.display());
     let indexes = indexes(root)?;
-    let prompt = format!("{request}\n\nLean declarations that may be relevant:{}", context(&indexes, request));
+    let prompt = format!("{request}\n\nLean declarations that may be relevant:{}", context(root, request)?);
     let (text, used) = match kind {
         Draft::Scene => {
             let done = gp_ai::author(model, &gp_ai::scene_system(), &prompt, rounds, |json| {
@@ -435,6 +427,7 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
+        Cmd::Know(command) => know::run(&root, command),
         Cmd::Index { repo, out, against } => {
             // A registered name, or the path of any Lean project.
             let dir = gp_repos::locate(&root, &repo)

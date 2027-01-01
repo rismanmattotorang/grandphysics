@@ -10,6 +10,7 @@ GrandPhysics is an IDE for relearning physics: Zed with a *Stage* that animates 
 | `crates/gp-sim` | Solvers, the built-in scenes (`src/scenes/`), the scene language (`src/dsl.rs`) |
 | `crates/gp-lean` | Index of Lean source text |
 | `crates/gp-repos` | Clone and update Lean repositories |
+| `crates/gp-know` | The knowledge graph and the search over it. `docs/knowledge.md` explains it, `eval/questions.json` tests it. |
 | `crates/gp-compute` | `Backend` trait, CPU and GPU kernels, planner |
 | `crates/gp-ai` | Model providers, screen, kernel gate, repair loop |
 | `crates/gp-mcp` | The tool server for agents (`gp mcp`), its five roles, and the store of Lean files and scenes |
@@ -31,6 +32,8 @@ cargo test                                  # core crates
 cargo clippy --all-targets -- -D warnings
 cargo fmt
 cargo run --release -p gp-cli -- check      # laws hold, cited Lean names exist
+cargo run --release -p gp-cli -- know check # every link of the knowledge graph has its source
+cargo run --release -p gp-know --example eval -- all --floor=0.65
 (cd lean && lake build && lake env lean Audit.lean)
 (cd web && npm run core && npm run data && npm run build && npm test)
 (cd verified && cargo test && ./translate.sh)
@@ -54,7 +57,8 @@ The agreement test covers the GPU only when a Vulkan, Metal or Direct3D 12 drive
 7. **Colors are roles.** Use `Ink`, never a color value, in scenes. Check a new color for contrast and color-vision safety in light and dark before you add it to a theme.
 8. **No keys in files.** Model credentials come from the environment.
 9. **Model output goes through the gate.** Do not add a path that saves an unchecked draft.
-10. **Report honestly.** Do not write a benchmark number, a platform or a feature into the README that you did not run.
+10. **Keep the question set honest.** Tune search on the `dev` half only. Never drop or reword a question because it fails.
+11. **Report honestly.** Do not write a benchmark number, a platform or a feature into the README that you did not run.
 
 ## Add a built-in scene
 

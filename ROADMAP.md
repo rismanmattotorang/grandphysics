@@ -11,6 +11,8 @@ Each phase rests on the one before it. A phase is **green** when every item in i
 | [4. Platforms](#phase-4-platforms) | The IDE on macOS, built and tested on hosted machines | Done |
 | [5. Launch](#phase-5-launch) | Website, film, README and paper | Done |
 | [6. Coverage](#phase-6-coverage) | All of PhysLib can be read, and every area of physics in it has a scene | Done, in review |
+| [10. Knowledge graph](#phase-10-knowledge-graph) | The assistant finds what is proved, with a source for every link | Done, in review |
+| [11. Knowledge on screen](#phase-11-knowledge-on-screen) | A learner sees sources and related concepts | In progress |
 | [Later](#later) | What needs people, hardware or time we do not have yet | Open |
 
 ## Phase 0. Foundation
@@ -90,6 +92,23 @@ Everything else reads from here: the scene contract, the law checks, the index, 
 **Acceptance.** A browser test compares the page with the index, declaration by declaration. Every cited theorem is in the compiled library and rests on no `sorry`.
 
 Scenes cite 189 declarations. Most of the others are algebra or steps of a proof, and a picture of them would show nothing.
+
+## Phase 10. Knowledge graph
+
+- [x] Study of Nafs-Aql and of current work on graph retrieval, with reasons for what is taken and what is left
+- [x] 149 questions with expected sources, written before the search
+- [x] Graph of declarations, sections, scenes and PhySH concepts, with the source of every link
+- [x] Search by words, meaning and links, on a CPU and offline, within a fixed number of characters
+- [x] `gp know ask`, `related` and `check`, and the tools `find_knowledge` and `related` for agents
+
+**Acceptance.** `gp know check` finds every link again. A right source is among the first five for at least 65 % of the questions. [docs/knowledge.md](docs/knowledge.md) reports also what did not help.
+
+## Phase 11. Knowledge on screen
+
+- [ ] The Library page shows what a declaration uses, what uses it, its scenes and its concepts
+- [ ] The IDE finds sources for a question, and shows what the open scene is related to
+
+**Acceptance.** Browser test and `cargo test -p gp_stage` cover both. Every shown link opens its source.
 
 ## Later
 
