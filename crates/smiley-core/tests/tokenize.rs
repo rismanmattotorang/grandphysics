@@ -72,6 +72,13 @@ fn oracle_models() -> Vec<(PathBuf, &'static str, usize, &'static str)> {
             128256,
             "llama-bpe",
         ),
+        // grandphysics: a SentencePiece vocabulary. Its goldens come from the sentencepiece library itself.
+        (
+            m("Nanbeige4.3-3B-Q4_K_M.gguf"),
+            include_str!("fixtures/tokenize-golden-nanbeige.tsv"),
+            166144,
+            "sentencepiece",
+        ),
     ]
 }
 
@@ -109,7 +116,14 @@ fn encoding_matches(path: &PathBuf, tsv: &str, n_vocab: usize, pre: &str) {
         let (text, ids) = line.split_once('\t').expect("malformed fixture line");
         let text = unescape(text);
         let want: Vec<u32> = ids.split(',').map(|s| s.trim().parse().unwrap()).collect();
-        let got = tk.encode(&text);
+        let mut got = tk.encode(&text);
+        // grandphysics: the goldens are for text behind a mark, as in every prompt. At the very beginning the file asks
+        // for a space in front.
+        if pre == "sentencepiece" {
+            let behind = |t: &str| tk.encode(&format!("<|im_end|>{t}")).split_off(1);
+            assert_eq!(got, behind(&format!(" {text}")));
+            got = behind(&text);
+        }
         if got != want {
             failures.push(format!(
                 "  {:?}\n    llama.cpp   {:?}\n    smiley-core {:?}",

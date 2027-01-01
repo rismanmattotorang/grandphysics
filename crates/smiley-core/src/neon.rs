@@ -82,9 +82,9 @@ unsafe fn row_q5_0(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
 }
 
 #[target_feature(enable = "neon,dotprod")]
-unsafe fn row_q4_k(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
+unsafe fn row_k<const Q5: bool>(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
     let low = vdupq_n_u8(0x0F);
-    for (sb, blk) in w.chunks_exact(144).enumerate() {
+    for (sb, blk) in w.chunks_exact(if Q5 { 176 } else { 144 }).enumerate() {
         let (d, dmin) = (scale(blk, 0), scale(blk, 2));
         let (mut sc, mut mins) = ([0i32; 8], [0i16; 8]);
         for j in 0..8 {
@@ -96,7 +96,7 @@ unsafe fn row_q4_k(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
         // The row is unpacked once for all activations: sub-block 2j is the low half of 32 bytes, 2j+1 the high.
         let mut codes = [[vdupq_n_s8(0); 2]; 8];
         for j in 0..4 {
-            let p = blk.as_ptr().add(16 + j * 32);
+            let p = blk.as_ptr().add(if Q5 { 48 } else { 16 } + j * 32);
             let (x, y) = (vld1q_u8(p), vld1q_u8(p.add(16)));
             codes[2 * j] = [
                 vreinterpretq_s8_u8(vandq_u8(x, low)),
@@ -106,6 +106,19 @@ unsafe fn row_q4_k(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
                 vreinterpretq_s8_u8(vshrq_n_u8::<4>(x)),
                 vreinterpretq_s8_u8(vshrq_n_u8::<4>(y)),
             ];
+        }
+        if Q5 {
+            // The fifth bit of sub-block j is bit j of the 32 bytes behind the scales.
+            let qh = [
+                vld1q_u8(blk.as_ptr().add(16)),
+                vld1q_u8(blk.as_ptr().add(32)),
+            ];
+            for (j, code) in codes.iter_mut().enumerate() {
+                for (c, h) in code.iter_mut().zip(qh) {
+                    let fifth = vandq_u8(vtstq_u8(h, vdupq_n_u8(1 << j)), vdupq_n_u8(0x10));
+                    *c = vorrq_s8(*c, vreinterpretq_s8_u8(fifth));
+                }
+            }
         }
         for (o, a) in out.iter_mut().zip(acts) {
             let p = a.qk.as_ptr().add(sb * 256);
@@ -186,7 +199,8 @@ pub unsafe fn dot_batch(fmt: Format, w: &[u8], acts: &[QuantAct], out: &mut [f32
     match fmt {
         Format::Q8_0 => row_q8_0(w, acts, out),
         Format::Q5_0 => row_q5_0(w, acts, out),
-        Format::Q4_K => row_q4_k(w, acts, out),
+        Format::Q4_K => row_k::<false>(w, acts, out),
+        Format::Q5_K => row_k::<true>(w, acts, out),
         Format::Q6_K => row_q6_k(w, acts, out),
         // Norm vectors, not a path of `matmul`.
         Format::F32 | Format::F16 => {
@@ -481,13 +495,19 @@ mod tests {
         let n = 1024;
         let acts = acts(n, 37);
         let mut r = random(99);
-        for fmt in [Format::Q8_0, Format::Q5_0, Format::Q4_K, Format::Q6_K] {
+        for fmt in [
+            Format::Q8_0,
+            Format::Q5_0,
+            Format::Q4_K,
+            Format::Q5_K,
+            Format::Q6_K,
+        ] {
             for _ in 0..40 {
                 let mut w: Vec<u8> = (0..row_bytes(fmt, n)).map(|_| (r() >> 24) as u8).collect();
                 // Random bits make infinite scales. Keep the exponents of real ones.
                 for b in w.chunks_exact_mut(fmt.block_bytes()) {
                     let at: &[usize] = match fmt {
-                        Format::Q4_K => &[0, 2],
+                        Format::Q4_K | Format::Q5_K => &[0, 2],
                         Format::Q6_K => &[208],
                         _ => &[0],
                     };
