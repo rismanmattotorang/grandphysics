@@ -280,7 +280,8 @@ fn export(root: &Path, dir: &Path) -> Result<()> {
         })
         .collect();
     std::fs::create_dir_all(dir)?;
-    library::write(dir, &library::areas(&indexes, &catalog), |repo, path| {
+    let know = gp_know::Knowledge::open(root)?;
+    library::write(dir, &library::areas(&indexes, &catalog), &know, |repo, path| {
         let at = gp_repos::locate(root, repo).with_context(|| format!("{repo} is not cloned"))?.join(path);
         std::fs::read_to_string(&at).with_context(|| format!("reading {}", at.display()))
     })?;

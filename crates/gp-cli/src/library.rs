@@ -1,6 +1,7 @@
 //! Every declaration of every cloned library, sorted by area of physics, for reading in the player.
 
 use anyhow::Result;
+use gp_know::{Kind, Knowledge, Relation};
 use gp_lean::{Decl, Index, ModuleEntry};
 use gp_scene::SceneSpec;
 use serde::Serialize;
@@ -150,6 +151,70 @@ struct Read<'a> {
     /// Declarations that its statement mentions.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     uses: Vec<&'a str>,
+    /// Declarations that use it, in their statement or their proof. Only the first few.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    used_by: Vec<&'a str>,
+    /// How many use it in all.
+    #[serde(skip_serializing_if = "is_zero")]
+    users: usize,
+    /// Concepts that its name or its explanation contains, by the last part of their id.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    topics: Vec<&'a str>,
+}
+
+fn is_zero(n: &usize) -> bool {
+    *n == 0
+}
+
+/// A physics concept with everything that names it.
+#[derive(Serialize)]
+struct Topic<'a> {
+    id: &'a str,
+    title: &'a str,
+    /// Its other names.
+    also: &'a str,
+    /// Where the concept is defined.
+    address: &'a str,
+    wider: Vec<&'a str>,
+    names: Vec<&'a str>,
+    scenes: Vec<&'a str>,
+}
+
+fn topics(know: &Knowledge) -> Vec<Topic<'_>> {
+    let g = know.graph();
+    let mut all = vec![];
+    for (n, node) in (0..).zip(&g.nodes).filter(|(_, n)| n.kind == Kind::Concept && !n.minor) {
+        let near = |relation: Relation, first: bool, kind: Kind, prefix: &str| -> Vec<&str> {
+            g.around(n)
+                .filter(|(_, e, f)| e.relation == relation && *f == first)
+                .map(|(other, ..)| &g.nodes[other as usize])
+                .filter(|o| o.kind == kind && !(o.minor && kind == Kind::Declaration))
+                .filter_map(|o| o.id.strip_prefix(prefix))
+                .collect()
+        };
+        let (names, scenes) = (
+            near(Relation::About, false, Kind::Declaration, "decl:"),
+            near(Relation::About, false, Kind::Scene, "scene:"),
+        );
+        if names.is_empty() && scenes.is_empty() {
+            continue;
+        }
+        all.push(Topic {
+            id: node.id.trim_start_matches("concept:"),
+            title: &node.title,
+            also: &node.detail,
+            address: &node.source,
+            wider: near(Relation::Broader, true, Kind::Concept, "concept:"),
+            names,
+            scenes,
+        });
+    }
+    // A wider concept that nothing names has no page to lead to.
+    let listed: BTreeSet<&str> = all.iter().map(|t| t.id).collect();
+    for t in &mut all {
+        t.wider.retain(|w| listed.contains(w));
+    }
+    all
 }
 
 /// The heading and the first paragraph of a note, without the headings that only number the text.
@@ -194,8 +259,13 @@ fn mentions<'a>(d: &Decl, known: &BTreeSet<&'a str>) -> Vec<&'a str> {
     out
 }
 
-/// Writes `library.json` and one file for each area. `source` reads a file of a library.
-pub fn write(dir: &Path, areas: &[Area], source: impl Fn(&str, &str) -> Result<String>) -> Result<()> {
+/// Writes `library.json`, `topics.json` and one file for each area. `source` reads a file of a library.
+pub fn write(
+    dir: &Path,
+    areas: &[Area],
+    know: &Knowledge,
+    source: impl Fn(&str, &str) -> Result<String>,
+) -> Result<()> {
     let folder = dir.join("library");
     std::fs::create_dir_all(&folder)?;
     let listed: Vec<_> = areas
@@ -216,17 +286,28 @@ pub fn write(dir: &Path, areas: &[Area], source: impl Fn(&str, &str) -> Result<S
         })
         .collect();
     std::fs::write(dir.join("library.json"), serde_json::to_string(&listed)?)?;
+    let topics = topics(know);
+    std::fs::write(dir.join("topics.json"), serde_json::to_string(&topics)?)?;
+    let listed: BTreeSet<&str> = topics.iter().map(|t| t.id).collect();
     let known: BTreeSet<&str> = areas.iter().flat_map(Area::decls).map(|d| d.name.as_str()).collect();
     for a in areas {
         let mut full = BTreeMap::new();
         for (module, e) in &a.modules {
             let text = source(a.repo, &e.path)?;
             let notes = gp_lean::notes(&text);
-            let decls = e.decls.iter().map(|decl| Read {
-                decl,
-                // The first note is about the file, which is shown apart.
-                section: notes.iter().rposition(|n| n.line <= decl.line).filter(|k| *k > 0),
-                uses: mentions(decl, &known),
+            let decls = e.decls.iter().map(|decl| {
+                let users = know.users(&decl.name);
+                let about = know.concepts_of(&format!("decl:{}", decl.name));
+                let about = about.iter().map(|c| c.id.trim_start_matches("concept:"));
+                Read {
+                    users: users.len(),
+                    used_by: users.into_iter().take(8).collect(),
+                    topics: about.filter(|t| listed.contains(t)).take(6).collect(),
+                    decl,
+                    // The first note is about the file, which is shown apart.
+                    section: notes.iter().rposition(|n| n.line <= decl.line).filter(|k| *k > 0),
+                    uses: mentions(decl, &known),
+                }
             });
             let file = Full {
                 path: &e.path,

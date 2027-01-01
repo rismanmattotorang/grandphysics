@@ -60,6 +60,15 @@ pub struct Link {
     pub shown_in: String,
 }
 
+/// Something to go to next, and the link that leads there.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Step {
+    pub id: String,
+    pub kind: Kind,
+    pub title: String,
+    pub why: String,
+}
+
 pub struct Knowledge {
     library: Arc<Library>,
     graph: Graph,
@@ -77,8 +86,8 @@ impl Knowledge {
 
     pub fn new(library: Arc<Library>) -> Self {
         let (terms, meaning) = (terms::Terms::default(), meaning::Meaning::default());
-        let finder = concepts::Finder::new(&concepts::all(), &terms);
-        let graph = Graph::build(&library, &gp_sim::catalog(), &finder, &terms);
+        let finder = concepts::Finder::new(&concepts::all());
+        let graph = Graph::build(&library, &gp_sim::catalog(), &finder);
         let search = search::Search::new(&graph, &terms, &meaning);
         Self { library, graph, terms, finder, meaning, search }
     }
@@ -126,12 +135,36 @@ impl Knowledge {
 
     /// The concepts of the graph that a text names.
     pub fn concepts_in(&self, text: &str) -> Vec<u32> {
-        self.finder.find(text, &self.terms).iter().filter_map(|m| self.graph.concept(m.concept)).collect()
+        self.finder.find(text).iter().filter_map(|m| self.graph.concept(m.concept)).collect()
     }
 
     /// One passage by its id, as `search` shows it.
     pub fn get(&self, id: &str, max_chars: usize) -> Option<Passage> {
         self.passage(self.graph.get(id)?, 1.0, String::new(), max_chars)
+    }
+
+    /// The names of the declarations that use one, the most used of them first.
+    pub fn users(&self, name: &str) -> Vec<&str> {
+        let Some(node) = self.graph.get(&format!("decl:{name}")) else { return vec![] };
+        let mut found: Vec<u32> = self
+            .graph
+            .around(node)
+            .filter(|(other, e, first)| {
+                !first && e.relation == Relation::Uses && !self.graph.nodes[*other as usize].minor
+            })
+            .map(|(other, ..)| other)
+            .collect();
+        found.sort_by_key(|&n| (std::cmp::Reverse(self.graph.degree(n)), n));
+        found.into_iter().map(|n| self.graph.nodes[n as usize].title.as_str()).collect()
+    }
+
+    /// The concepts that a thing is about, the most special first.
+    pub fn concepts_of(&self, id: &str) -> Vec<&Node> {
+        let Some(node) = self.graph.get(id) else { return vec![] };
+        let about = self.graph.around(node).filter(|(_, e, first)| *first && e.relation == Relation::About);
+        let mut found: Vec<u32> = about.map(|(other, ..)| other).collect();
+        found.sort_by_key(|&n| (self.graph.degree(n), n));
+        found.into_iter().map(|n| &self.graph.nodes[n as usize]).collect()
     }
 
     /// The neighbours of a thing, the most telling first. `None` when nothing has this id.
@@ -175,6 +208,60 @@ impl Knowledge {
                 })
                 .collect(),
         )
+    }
+
+    /// What to read and to open after a scene, each with the step that leads there. Every step is a link of the graph:
+    /// a declaration that the scene cites uses the thing, or the other way round, or both scenes rest on the same one.
+    pub fn next(&self, scene: &str, limit: usize) -> Vec<Step> {
+        let g = &self.graph;
+        let Some(start) = g.get(&format!("scene:{scene}")) else { return vec![] };
+        let is_cited = |r: Relation| matches!(r, Relation::Draws | Relation::Checks);
+        let cited: Vec<u32> = g.around(start).filter(|(_, e, _)| is_cited(e.relation)).map(|(n, ..)| n).collect();
+        // For each thing: how many steps lead there, and the first of them.
+        let mut found: std::collections::HashMap<u32, (f32, String)> = Default::default();
+        let mut add = |n: u32, weight: f32, why: &dyn Fn() -> String| {
+            if n != start && !cited.contains(&n) {
+                found.entry(n).or_insert_with(|| (0.0, why())).0 += weight;
+            }
+        };
+        let short = |n: u32| g.nodes[n as usize].title.rsplit('.').next().unwrap_or_default();
+        let scenes = |n: u32| g.around(n).filter(|(_, e, first)| !first && is_cited(e.relation)).map(|(s, ..)| s);
+        for &c in &cited {
+            for s in scenes(c) {
+                add(s, 2.0, &|| format!("also cites {}", short(c)));
+            }
+            for (n, _, first) in g.around(c).filter(|(_, e, _)| e.relation == Relation::Uses) {
+                // What everything uses says little about this scene.
+                let weight = 1.0 / (2.0 + g.degree(n) as f32).ln();
+                for s in scenes(n) {
+                    add(s, weight, &|| format!("rests on {} too", short(if first { n } else { c })));
+                }
+                let node = &g.nodes[n as usize];
+                if !node.minor {
+                    let weight = if node.major { weight } else { weight / 2.0 };
+                    add(n, weight, &|| format!("{} {}", if first { "used by" } else { "uses" }, short(c)));
+                }
+            }
+        }
+        for (concept, ..) in g.around(start).filter(|(_, e, first)| *first && e.relation == Relation::About) {
+            for (s, ..) in g.around(concept).filter(|(s, ..)| g.nodes[*s as usize].kind == Kind::Scene) {
+                let weight = 1.0 / (2.0 + g.degree(concept) as f32).ln();
+                add(s, weight, &|| format!("is about {} too", g.nodes[concept as usize].title.to_lowercase()));
+            }
+        }
+        let mut found: Vec<_> = found.into_iter().collect();
+        found.sort_by(|a, b| b.1.0.total_cmp(&a.1.0).then(a.0.cmp(&b.0)));
+        let (mut out, mut decls) = (vec![], vec![]);
+        for (n, (_, why)) in found {
+            let node = &g.nodes[n as usize];
+            let step = Step { id: node.id.clone(), kind: node.kind, title: node.title.clone(), why };
+            if node.kind == Kind::Scene { out.push(step) } else { decls.push(step) }
+        }
+        // Scenes first, but never so many that no theorem is left.
+        out.truncate(limit.div_ceil(2));
+        out.extend(decls);
+        out.truncate(limit);
+        out
     }
 
     /// Reads every link again in the file that it came from. Returns the number of links, and those that do not hold.
