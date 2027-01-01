@@ -4,7 +4,9 @@
 use editor::{Editor, EditorEvent};
 use gp_know::{Kind, Knowledge, Passage, Query, Step};
 use gp_mcp::Library;
-use gpui::{AnyElement, App, ClickEvent, Context, Entity, EventEmitter, Focusable, Render, Task, Window, div};
+use gpui::{
+    AnyElement, App, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable, Render, Task, Window, div,
+};
 use std::sync::Arc;
 use ui::{Tooltip, prelude::*};
 
@@ -33,6 +35,12 @@ pub struct Sources {
 }
 
 impl EventEmitter<Go> for Sources {}
+
+impl Focusable for Sources {
+    fn focus_handle(&self, cx: &App) -> FocusHandle {
+        self.field.focus_handle(cx)
+    }
+}
 
 impl Sources {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
@@ -87,10 +95,6 @@ impl Sources {
         };
         self.search(cx);
         cx.notify();
-    }
-
-    pub fn focus(&self, window: &mut Window, cx: &mut App) {
-        window.focus(&self.field.focus_handle(cx), cx);
     }
 
     fn clear(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -209,22 +213,25 @@ fn row(
         .into_any_element()
 }
 
-/// The first sentence or so, which tells whether the source is the right one.
+const LONG: usize = 110;
+
+/// The start of the first line, which tells whether the source is the right one.
 fn opening(text: &str) -> String {
-    let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
-    if text.chars().count() <= 160 {
+    let text = text.lines().next().unwrap_or_default().replace('`', "");
+    if text.chars().count() <= LONG {
         return text;
     }
-    let cut: String = text.chars().take(160).collect();
+    let cut: String = text.chars().take(LONG).collect();
     format!("{}…", cut.rsplit_once(' ').map_or(cut.as_str(), |(head, _)| head))
 }
 
 impl Render for Sources {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let typed = !self.field.read(cx).text(cx).trim().is_empty();
+        let text = self.field.read(cx).text(cx);
+        let typed = !text.trim().is_empty();
         let note = match (&self.knowledge, self.found.is_empty()) {
             (None, _) => Some("Reading the library…"),
-            (Some(_), true) if !self.asked.is_empty() => Some("The library says nothing about this."),
+            (Some(_), true) if self.asked == text.trim() => Some("The library says nothing about this."),
             _ => None,
         };
         let found = self.found.iter().enumerate().map(|(i, p)| {
@@ -294,6 +301,6 @@ mod tests {
     fn long_texts_end_at_a_word() {
         let text = "word ".repeat(60);
         let cut = opening(&text);
-        assert!(cut.ends_with("word…") && cut.chars().count() <= 161);
+        assert!(cut.ends_with("word…") && cut.chars().count() <= LONG + 1);
     }
 }

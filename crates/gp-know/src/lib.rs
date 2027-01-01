@@ -495,9 +495,23 @@ mod tests {
         let found = k.search(&ask("why does this happen", Some("blackbody"), 4000));
         assert_eq!(found[0].id, "scene:blackbody", "{found:?}");
         assert!(k.search(&ask("why does this", None, 4000)).is_empty());
+        // A question about another scene finds that one, and not the open one.
+        let found = k.search(&ask("A qubit loses its memory", Some("blackbody"), 4000));
+        assert_eq!(found[0].id, "scene:fading-qubit");
+        assert!(found.iter().all(|p| p.id != "scene:blackbody"), "{found:?}");
         // Another question is not about the stage.
         let found = k.search(&ask("friction of a swing", Some("blackbody"), 4000));
         assert!(found[0].id.contains("wing"), "{found:?}");
+    }
+
+    #[test]
+    fn the_next_steps_follow_from_links() {
+        let k = small("next");
+        let steps = k.next("fading-qubit", 6);
+        assert!(!steps.is_empty() && steps.len() <= 6);
+        assert!(steps.iter().all(|s| s.id != "scene:fading-qubit" && !s.why.is_empty()), "{steps:?}");
+        let users = k.users("Swing.energy");
+        assert_eq!(users, ["Swing.energy_falls", "Swing.guess"]);
     }
 
     #[test]

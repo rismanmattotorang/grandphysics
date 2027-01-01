@@ -12,6 +12,8 @@ GrandPhysics is an IDE for relearning physics: Zed with a *Stage* that animates 
 | `crates/gp-repos` | Clone and update Lean repositories |
 | `crates/gp-know` | The knowledge graph and the search over it. `docs/knowledge.md` explains it, `eval/questions.json` tests it. |
 | `crates/gp-compute` | `Backend` trait, CPU and GPU kernels, planner |
+| `crates/smiley-core` | The engine that runs local models, copied from Nafs-Aql. Mark each change with `// grandphysics:`. |
+| `crates/gp-local` | Local models: the list (`models.json`), the machine, downloads, prompts, and the engine's thread |
 | `crates/gp-ai` | Model providers, screen, kernel gate, repair loop |
 | `crates/gp-mcp` | The tool server for agents (`gp mcp`), its five roles, and the store of Lean files and scenes |
 | `crates/gp-wasm` | The simulator for the browser |
@@ -44,7 +46,7 @@ scripts/sweep.sh                            # all of the above, with one summary
 ./ide/export.sh                             # after any edit inside zed/, writes the patch
 ```
 
-The agreement test covers the GPU only when a Vulkan, Metal or Direct3D 12 driver is present. Set `GP_LEAN` to the path of a `lean` binary to include the kernel gate test.
+The agreement test covers the GPU only when a Vulkan, Metal or Direct3D 12 driver is present. Set `GP_TEST_MODEL` to a model file to run a real language model (`cargo test --release -p gp-local --test model`). Set `GP_LEAN` to the path of a `lean` binary to include the kernel gate test.
 
 ## Rules
 

@@ -1,6 +1,6 @@
 # Licenses
 
-GrandPhysics is MIT licensed. See [LICENSE](LICENSE). That covers the Rust crates in `crates/`, the web player in `web/`, the Lean proofs in `lean/`, the verified Rust in `verified/`, the stage in `ide/gp_stage/`, the brand files and the documents.
+GrandPhysics is MIT licensed. See [LICENSE](LICENSE). That covers the Rust crates in `crates/` except `crates/smiley-core/`, the web player in `web/`, the Lean proofs in `lean/`, the verified Rust in `verified/`, the stage in `ide/gp_stage/`, the brand files and the documents.
 
 Two parts carry other terms, because they come from or combine with other projects.
 
@@ -13,6 +13,7 @@ If you distribute the built IDE, you must also offer its complete source under t
 
 ## Included third-party work
 
+- `crates/smiley-core/` is the inference engine of [Nafs-Aql](https://github.com/rismanmattotorang/nafsaql) by rismanmattotorang, Apache-2.0 ([text](crates/smiley-core/LICENSE)), at commit `30b3d65974439eda49e88f3911f84728dac3c8a5`. Changes are marked with `// grandphysics:`.
 - `ide/gp_stage/languages/lean/` comes from [zed-lean4](https://github.com/reuixiy7/zed-lean4) by reuixiy7, Apache-2.0 ([text](ide/gp_stage/languages/LICENSE-zed-lean4.txt)).
 - `crates/gp-know/data/physh.tsv` holds concepts of the [Physics Subject Headings](https://physh.org) of the American Physical Society, commit `04b9cec` of [physh-org/PhySH](https://github.com/physh-org/PhySH), in the public domain under CC0 1.0. PhySH is a trademark of the American Physical Society, which does not endorse GrandPhysics.
 - `crates/gp-know/data/words.bin` is the word table of [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M) by Minish Lab, MIT, reduced to one byte a number by `data/make.py`.
@@ -21,6 +22,7 @@ If you distribute the built IDE, you must also offer its complete source under t
 
 ## Used but not included
 
+- Language models: each is downloaded from Hugging Face when the user asks for it, under the license that `gp ai models` and the settings name. None is part of this repository or the application.
 - [Zed](https://github.com/zed-industries/zed): GPL-3.0-or-later. Its UI framework [GPUI](https://github.com/zed-industries/gpui) is Apache-2.0.
 - [PhysLib](https://github.com/leanprover-community/physlib): Apache-2.0. GrandPhysics cites its declaration names and shows its source. It is cloned and not part of this repository, except that `crates/gp-cli/src/cited.json` quotes the definitions and statements that the scenes cite, for comparison. The data that `gp export` writes for the web player, also for the published one, holds its source files unchanged, with their copyright headers, and the Library page names the authors. The full license is in [PhysLib's repository](https://github.com/leanprover-community/physlib/blob/master/LICENSE).
 - [tree-sitter-lean](https://github.com/Julian/tree-sitter-lean): MIT.

@@ -82,6 +82,8 @@ pub struct StageView {
     error: Option<SharedString>,
     library: Arc<Library>,
     sources: Entity<Sources>,
+    /// The question field gets the cursor when the stage does.
+    asking: bool,
     playing: bool,
     t: f64,
     last_frame: Option<Instant>,
@@ -114,8 +116,7 @@ impl StageView {
         });
         workspace.register_action(|workspace, _: &AskLibrary, window, cx| {
             let pane = workspace.active_pane().clone();
-            let view = Self::show(workspace, pane, Wanted::Anything, true, window, cx);
-            view.read(cx).sources.clone().update(cx, |sources, cx| sources.focus(window, cx));
+            Self::show(workspace, pane, Wanted::Question, true, window, cx);
         });
     }
 
@@ -150,30 +151,19 @@ impl StageView {
         focus: bool,
         window: &mut Window,
         cx: &mut Context<Workspace>,
-    ) -> Entity<Self> {
-        let existing = pane.read(cx).items_of_type::<Self>().next();
-        let view = match existing {
-            Some(view) => {
-                if let Some(index) = pane.read(cx).index_for_item(&view) {
-                    pane.update(cx, |pane, cx| pane.activate_item(index, focus, focus, window, cx));
-                }
-                view
-            }
-            None => {
-                let handle = workspace.weak_handle();
-                let folders: Vec<PathBuf> = workspace
-                    .project()
-                    .read(cx)
-                    .visible_worktrees(cx)
-                    .map(|w| w.read(cx).abs_path().to_path_buf())
-                    .collect();
-                let view = cx.new(|cx| Self::new(handle, folders, window, cx));
-                pane.update(cx, |pane, cx| pane.add_item(Box::new(view.clone()), focus, focus, None, window, cx));
-                view
-            }
-        };
+    ) {
+        let index = pane.read(cx).items_of_type::<Self>().next();
+        let index = index.and_then(|view| Some((pane.read(cx).index_for_item(&view)?, view)));
+        if let Some((index, view)) = index {
+            view.update(cx, |view, cx| view.want(wanted, cx));
+            return pane.update(cx, |pane, cx| pane.activate_item(index, focus, focus, window, cx));
+        }
+        let handle = workspace.weak_handle();
+        let folders: Vec<PathBuf> =
+            workspace.project().read(cx).visible_worktrees(cx).map(|w| w.read(cx).abs_path().to_path_buf()).collect();
+        let view = cx.new(|cx| Self::new(handle, folders, window, cx));
         view.update(cx, |view, cx| view.want(wanted, cx));
-        view
+        pane.update(cx, |pane, cx| pane.add_item(Box::new(view), focus, focus, None, window, cx));
     }
 
     fn new(
@@ -213,6 +203,7 @@ impl StageView {
             error: None,
             library: Default::default(),
             sources,
+            asking: false,
             playing: true,
             t: 0.0,
             last_frame: None,
@@ -233,8 +224,9 @@ impl StageView {
     }
 
     fn want(&mut self, wanted: Wanted, cx: &mut Context<Self>) {
+        self.asking = matches!(wanted, Wanted::Question);
         match wanted {
-            Wanted::Anything => {}
+            Wanted::Anything | Wanted::Question => {}
             Wanted::Buffer(buffer) => {
                 self._buffer = Some(cx.subscribe(&buffer, |this, _, event: &BufferEvent, cx| {
                     if matches!(event, BufferEvent::Edited { .. } | BufferEvent::Reloaded) {
@@ -851,6 +843,8 @@ impl StageView {
 
 enum Wanted {
     Anything,
+    /// Whatever is on the stage, with the cursor in the question field.
+    Question,
     Buffer(Entity<Buffer>),
     SceneFor(PathBuf),
 }
@@ -949,8 +943,8 @@ impl Render for StageView {
 }
 
 impl Focusable for StageView {
-    fn focus_handle(&self, _: &App) -> FocusHandle {
-        self.focus.clone()
+    fn focus_handle(&self, cx: &App) -> FocusHandle {
+        if self.asking { self.sources.focus_handle(cx) } else { self.focus.clone() }
     }
 }
 

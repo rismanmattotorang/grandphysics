@@ -188,8 +188,9 @@ impl Search {
         };
         let mut library = join(&[Kind::Declaration, Kind::Doc, Kind::Concept]);
         let mut scenes = join(&[Kind::Scene]);
-        if let Some(open) = scene {
-            // "This" in a question means what is on the stage.
+        // "This" in a question means what is on the stage. Any other question may be about another scene.
+        let meant = scene.filter(|_| on_stage || topic.is_empty());
+        if let Some(open) = meant {
             let high = scenes.values().copied().fold(1.0, f32::max);
             scenes.insert(open, high * 1.01);
         }
@@ -204,7 +205,7 @@ impl Search {
             let best = scenes.first().map_or(1.0, |s| s.1);
             for &(n, s) in scenes.iter().take(3) {
                 // A scene that shares one common word with the question must not speak for it.
-                let sure = self.cover(n, &topic).max(if Some(n) == scene { 0.5 } else { 0.0 });
+                let sure = self.cover(n, &topic).max(if Some(n) == meant { 0.5 } else { 0.0 });
                 for (other, ..) in graph.around(n).filter(|l| l.1.relation.is_cited()) {
                     let own = near.as_ref().map_or(0.0, |v| v[other as usize]).max(0.0);
                     *library.entry(other).or_default() += high * set.hub * sure * (s / best) * (0.5 + own);

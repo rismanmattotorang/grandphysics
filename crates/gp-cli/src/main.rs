@@ -4,6 +4,7 @@ mod bench;
 mod cited;
 mod know;
 mod library;
+mod models;
 mod serve;
 
 use anyhow::{Context, Result, bail, ensure};
@@ -82,25 +83,18 @@ enum Cmd {
     /// Manage the Lean repositories to learn from.
     #[command(subcommand)]
     Repo(RepoCmd),
-    /// Let a model write a scene or a Lean file, checked before it is saved.
-    Ai {
-        kind: Draft,
-        request: String,
-        #[arg(short, long)]
-        out: PathBuf,
-        #[arg(long, value_enum, default_value = "claude")]
-        provider: ProviderArg,
+    /// Ask a physics question. The model runs on this machine.
+    Ask {
+        question: Vec<String>,
+        /// A model from `gp ai models`. Without it, the best one for this machine.
         #[arg(long)]
         model: Option<String>,
-        /// How many drafts to allow.
-        #[arg(long, default_value_t = 4)]
-        rounds: usize,
-        /// Lean project to check in. Its modules may then be imported.
-        #[arg(long)]
-        project: Option<PathBuf>,
-        #[arg(long)]
-        import: Vec<String>,
+        #[arg(long, value_enum, default_value = "balanced")]
+        thinking: ThinkingArg,
     },
+    /// Manage the models, or let one write a scene or a Lean file.
+    #[command(subcommand)]
+    Ai(AiCmd),
     /// Serve the simulator, the Lean library and the checks to an AI agent (MCP over stdio).
     Mcp,
     /// Measure the indexer, the renderer and the compute devices.
@@ -138,7 +132,49 @@ enum RepoCmd {
     },
 }
 
+#[derive(Subcommand)]
+enum AiCmd {
+    /// List the local models and say which of them fit this machine.
+    Models,
+    /// Download a local model, or continue a download that stopped.
+    Download { model: Option<String> },
+    /// Read a downloaded model again and compare its checksum.
+    Verify { model: Option<String> },
+    /// Delete a downloaded model.
+    Remove { model: String },
+    /// Write a scene, checked before it is saved.
+    Scene(DraftArgs),
+    /// Write a Lean file, accepted by the Lean kernel before it is saved.
+    Lean(DraftArgs),
+}
+
+#[derive(clap::Args)]
+struct DraftArgs {
+    request: String,
+    #[arg(short, long)]
+    out: PathBuf,
+    #[arg(long, value_enum, default_value = "claude")]
+    provider: ProviderArg,
+    #[arg(long)]
+    model: Option<String>,
+    /// How many drafts to allow.
+    #[arg(long, default_value_t = 4)]
+    rounds: usize,
+    /// Lean project to check in. Its modules may then be imported.
+    #[arg(long)]
+    project: Option<PathBuf>,
+    #[arg(long)]
+    import: Vec<String>,
+}
+
 #[derive(Clone, Copy, ValueEnum)]
+enum ThinkingArg {
+    Quick,
+    Balanced,
+    Deep,
+}
+
+#[derive(Clone, Copy)]
 enum Draft {
     Scene,
     Lean,
@@ -389,20 +425,17 @@ fn context(root: &Path, request: &str) -> Result<String> {
     Ok(if lines.is_empty() { "\n(none match)".into() } else { lines.concat() })
 }
 
-#[allow(clippy::too_many_arguments)]
-fn ai(
-    root: &Path,
-    kind: Draft,
-    request: &str,
-    out: &Path,
-    model: &Model,
-    rounds: usize,
-    project: Option<PathBuf>,
-    import: Vec<String>,
-) -> Result<()> {
+fn ai(root: &Path, kind: Draft, a: DraftArgs) -> Result<()> {
+    let DraftArgs { request, out, provider, model, rounds, project, import } = a;
+    let provider = match provider {
+        ProviderArg::Claude => Provider::Claude,
+        ProviderArg::Openai => Provider::OpenAi,
+        ProviderArg::Openrouter => Provider::OpenRouter,
+    };
+    let model = &Model::new(provider, model)?;
     ensure!(!out.exists(), "{} already exists; choose another name", out.display());
     let indexes = indexes(root)?;
-    let prompt = format!("{request}\n\nLean declarations that may be relevant:{}", context(root, request)?);
+    let prompt = format!("{request}\n\nLean declarations that may be relevant:{}", context(root, &request)?);
     let (text, used) = match kind {
         Draft::Scene => {
             let done = gp_ai::author(model, &gp_ai::scene_system(), &prompt, rounds, |json| {
@@ -427,8 +460,41 @@ fn ai(
             (done.text, done.rounds)
         }
     };
-    std::fs::write(out, text + "\n")?;
+    std::fs::write(&out, text + "\n")?;
     println!("Saved {} after {used} draft(s).", out.display());
+    Ok(())
+}
+
+fn ask(question: &str, model: Option<&str>, thinking: ThinkingArg) -> Result<()> {
+    use gp_local::*;
+    use std::io::{IsTerminal, Write};
+    ensure!(!question.trim().is_empty(), "ask a question, such as `gp ask why is the sky blue`");
+    let (_, path) = models::ready(model)?;
+    let engine = LocalEngine::open(&path, EngineConfig::default())?;
+    let req = ChatRequest {
+        messages: vec![
+            Message::system("You are a physics tutor. Explain briefly, with units."),
+            Message::user(question),
+        ],
+        thinking: match thinking {
+            ThinkingArg::Quick => Thinking::Quick,
+            ThinkingArg::Balanced => Thinking::Balanced,
+            ThinkingArg::Deep => Thinking::Deep,
+        },
+        ..Default::default()
+    };
+    let live = std::io::stderr().is_terminal();
+    let r = engine.chat(&req, &Cancel::default(), |d| match d {
+        // Reasoning is for watching, not for the answer that a script reads.
+        Delta::Reasoning(t) if live => eprint!("\x1b[2m{t}\x1b[0m"),
+        Delta::Text(t) => {
+            print!("{t}");
+            let _ = std::io::stdout().flush();
+        }
+        _ => {}
+    })?;
+    println!();
+    ensure!(r.stop == Stop::Done, "the answer was cut off; ask for less at once");
     Ok(())
 }
 
@@ -486,14 +552,18 @@ fn main() -> Result<()> {
         }
         Cmd::Export { dir } => export(&root, &root.join(dir)),
         Cmd::Repo(cmd) => repo(&root, cmd),
-        Cmd::Ai { kind, request, out, provider, model, rounds, project, import } => {
-            let provider = match provider {
-                ProviderArg::Claude => Provider::Claude,
-                ProviderArg::Openai => Provider::OpenAi,
-                ProviderArg::Openrouter => Provider::OpenRouter,
-            };
-            ai(&root, kind, &request, &out, &Model::new(provider, model)?, rounds, project, import)
-        }
+        Cmd::Ask { question, model, thinking } => ask(&question.join(" "), model.as_deref(), thinking),
+        Cmd::Ai(cmd) => match cmd {
+            AiCmd::Models => {
+                models::list();
+                Ok(())
+            }
+            AiCmd::Download { model } => models::download(model.as_deref()),
+            AiCmd::Verify { model } => models::verify(model.as_deref()),
+            AiCmd::Remove { model } => models::remove(&model),
+            AiCmd::Scene(a) => ai(&root, Draft::Scene, a),
+            AiCmd::Lean(a) => ai(&root, Draft::Lean, a),
+        },
         Cmd::Mcp => {
             let (input, output) = (std::io::stdin().lock(), std::io::stdout().lock());
             Ok(gp_mcp::serve(&gp_mcp::Tools::new(root), input, output)?)
