@@ -5,6 +5,7 @@
 //! replay and side-by-side renderers therefore always agree.
 
 mod challenges;
+pub mod calc;
 pub mod dsl;
 pub mod integrate;
 mod scenes;

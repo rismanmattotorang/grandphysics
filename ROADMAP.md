@@ -15,6 +15,9 @@ Each phase rests on the one before it. A phase is **green** when every item in i
 | [8. Cloud AI and settings](#phase-8-cloud-ai-and-settings) | Cloud providers as an option, keys in the keychain, one page of settings | Done |
 | [9. Agents](#phase-9-agents) | An assistant that works the same with a local and a cloud model | Next |
 | [12. Faster engine](#phase-12-faster-engine) | Apple silicon, new model architectures, GPU | Open |
+| [6. Coverage](#phase-6-coverage) | All of PhysLib can be read, and every area of physics in it has a scene | Done, in review |
+| [10. Knowledge graph](#phase-10-knowledge-graph) | The assistant finds what is proved, with a source for every link | Done, in review |
+| [11. Knowledge on screen](#phase-11-knowledge-on-screen) | A learner sees sources and related concepts | In progress |
 | [Later](#later) | What needs people, hardware or time we do not have yet | Open |
 
 ## Phase 0. Foundation
@@ -131,6 +134,22 @@ The research is in [`docs/research/hybrid-ai.md`](docs/research/hybrid-ai.md).
 - [ ] NEON kernels for Apple silicon, tested on a hosted Mac
 - [ ] The looped architecture of Nanbeige4.3 3B
 - [ ] GPU kernels with a tested CPU fallback
+## Phase 10. Knowledge graph
+
+- [x] Study of Nafs-Aql and of current work on graph retrieval, with reasons for what is taken and what is left
+- [x] 149 questions with expected sources, written before the search
+- [x] Graph of declarations, sections, scenes and PhySH concepts, with the source of every link
+- [x] Search by words, meaning and links, on a CPU and offline, within a fixed number of characters
+- [x] `gp know ask`, `related` and `check`, and the tools `find_knowledge` and `related` for agents
+
+**Acceptance.** `gp know check` finds every link again. A right source is among the first five for at least 65 % of the questions. [docs/knowledge.md](docs/knowledge.md) reports also what did not help.
+
+## Phase 11. Knowledge on screen
+
+- [ ] The Library page shows what a declaration uses, what uses it, its scenes and its concepts
+- [ ] The IDE finds sources for a question, and shows what the open scene is related to
+
+**Acceptance.** Browser test and `cargo test -p gp_stage` cover both. Every shown link opens its source.
 
 ## Later
 
