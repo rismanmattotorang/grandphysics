@@ -1,0 +1,637 @@
+[
+  {
+    "id": "a02",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 6.162630849,
+    "steps": 0,
+    "usage": {
+      "input": 229,
+      "cached": 0,
+      "output": 31,
+      "read_s": 3.5933261833783785,
+      "write_s": 1.4853966826216216
+    },
+    "tools": [
+      "calculate {\"question\":\"A 0.5 kg mass on a spring of 18 N/m is released from rest, 1.2 m from its resting point. What is its total energy, in joules? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Energy of a spring oscillator: k*x^2/2, where k = stiffness in N/m, x = amplitude in m. With k = 18, x = 1.2 the result is 12.96 J.\n- Simulation \"harmonic-oscillator\". With k = 18, m = 0.5, x0 = 1.2 (v0 = 0, method = 0 by default) it shows the same: Total energy 12.96 J.\n"
+    ],
+    "answer": "The mass and spring parameters match the notes. The total energy is given by the spring formula k*x^2/2. Answer: 12.96\n\n---\n**What this rests on**\n\n- **Simulated:** Harmonic oscillator (k = 18, m = 0.5, method = 0, v0 = 0, x0 = 1.2)\n- **Calculated:** `k = 18; x = 1.2; k*x^2/2` = 12.96"
+  },
+  {
+    "id": "a04",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 5.267038832,
+    "steps": 0,
+    "usage": {
+      "input": 216,
+      "cached": 61,
+      "output": 58,
+      "read_s": 2.478257309925926,
+      "write_s": 2.7547200380740735
+    },
+    "tools": [
+      "calculate {\"question\":\"A 2 m pendulum swings through a small angle on Mars, where gravity is 3.7 m/s². What is its period, in seconds? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Period of a pendulum for small swings: 2*pi*sqrt(L/gravity), where L = length in m, gravity = gravity in m/s². With L = 2, gravity = 3.7 the result is 4.61949 s.\n- Simulation \"simple-pendulum\". With g = 3.7, l = 2 (theta0 = 100 by default) it shows the same: Small-angle period 4.61949 s.\n"
+    ],
+    "answer": "The period of a pendulum depends on length and gravity. Using L = 2 m and g = 3.7 m/s², the period is calculated as 2*pi*sqrt(L/g). The result is 4.61949 s. Answer: 4.61949\n\n---\n**What this rests on**\n\n- **Simulated:** Simple pendulum (g = 3.7, l = 2, theta0 = 100)\n- **Calculated:** `L = 2; gravity = 3.7; 2*pi*sqrt(L/gravity)` = 4.61949"
+  },
+  {
+    "id": "a06",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 3.9842562,
+    "steps": 0,
+    "usage": {
+      "input": 192,
+      "cached": 61,
+      "output": 47,
+      "read_s": 2.026939876,
+      "write_s": 1.928531577
+    },
+    "tools": [
+      "calculate {\"question\":\"An asteroid has a semi-major axis of 0.7 AU around the Sun. What is its period in years? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Kepler's third law around the Sun: a^1.5, where a = semi-major axis in AU. With a = 0.7 the result is 0.585662 yr.\n- Simulation \"orbit\". With a = 0.7 (gm = 39.5, e = 0.5 by default) it shows the same: Period 0.585502 yr.\n"
+    ],
+    "answer": "Using Kepler's third law, the period is derived from the semi-major axis. The note confirms that with a = 0.7 AU, the period is approximately 0.5856 years. Answer: 0.5856\n\n---\n**What this rests on**\n\n- **Simulated:** Orbits and vis-viva (a = 0.7, e = 0.5, gm = 39.5)\n- **Calculated:** `a = 0.7; a^1.5` = 0.585662"
+  },
+  {
+    "id": "a08",
+    "kind": "simulation",
+    "right": false,
+    "seconds": 4.381957024,
+    "steps": 0,
+    "usage": {
+      "input": 240,
+      "cached": 59,
+      "output": 34,
+      "read_s": 2.8641225342075467,
+      "write_s": 1.4944077877924529
+    },
+    "tools": [
+      "calculate {\"question\":\"A ball is thrown straight up at 5 m/s in a wagon that moves at 6 m/s. With g = 9.8 m/s², how far does the ball travel along the track, seen from the platform, before it lands back in the hand? In metres. End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Simulation \"two-observers\". With up = 5, wagon = 6 (along = 0 by default) it shows: Time in the air, for both 1.01937 s; Length of the throw outside 6.11621 m; Speed on the wagon 4.24 m/s at the end; Speed from the platform 7.34694 m/s at the end; Height, for both 1.35792 m at the end.\n"
+    ],
+    "answer": "The note describes a scenario with up = 5, wagon = 6. The ball travels a total distance along the track from the platform. Answer: 12.\n\n---\n**What this rests on**\n\n- **Simulated:** One throw, two observers (along = 0, up = 5, wagon = 6)"
+  },
+  {
+    "id": "a10",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 4.002789554,
+    "steps": 0,
+    "usage": {
+      "input": 160,
+      "cached": 61,
+      "output": 58,
+      "read_s": 1.553443210657143,
+      "write_s": 2.415517802342857
+    },
+    "tools": [
+      "calculate {\"question\":\"Water flows at 1 m/s and enters a throat with half the width of the channel, same depth. By how much does the pressure drop, in pascals? Use 1000 kg/m³ and no friction. End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Simulation \"narrow-pipe\". With speed = 1, throat = 0.5 it shows: Pressure drop 1.5 kPa.\n"
+    ],
+    "answer": "The note describes a narrow-pipe simulation where speed = 1 and throat = 0.5 yields a pressure drop of 1.5 kPa. For water at 1 m/s with a throat half the width, the pressure drop matches this result. Answer: 1500\n\n---\n**What this rests on**\n\n- **Simulated:** Water in a narrow pipe (speed = 1, throat = 0.5)"
+  },
+  {
+    "id": "a12",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 4.634278496,
+    "steps": 0,
+    "usage": {
+      "input": 186,
+      "cached": 61,
+      "output": 129,
+      "read_s": 1.9652529125409837,
+      "write_s": 2.6121475004590162
+    },
+    "tools": [
+      "calculate {\"question\":\"Light comes from air (index 1.0) onto glass with an index of 1.8. At which angle is the reflection of light polarized in the plane of incidence zero? In degrees. End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Brewster's angle: atan(n2/n1)*180/pi, where n2 = index it enters or goes into or onto, n1 = index it comes from. With n2 = 1.8, n1 = 1 the result is 60.9454 °.\n"
+    ],
+    "answer": "Notes:\n- Formula. Brewster's angle: atan(n2/n1)*180/pi, where n2 = index it enters or goes into or onto, n1 = index it comes from. With n2 = 1.8, n1 = 1 the result is 60.9454 °.\n\nQuestion: Light comes from air (index 1.0) onto glass with an index of 1.8. At which angle is the reflection of light polarized in the plane of incidence zero? In degrees. End with a line that says \"Answer:\" and the number.\n\nAnswer: 60.9454\n\n---\n**What this rests on**\n\n- **Calculated:** `n2 = 1.8; n1 = 1; atan(n2/n1)*180/pi` = 60.9454"
+  },
+  {
+    "id": "a14",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 2.9554052779999997,
+    "steps": 0,
+    "usage": {
+      "input": 172,
+      "cached": 62,
+      "output": 36,
+      "read_s": 1.7234186670869567,
+      "write_s": 1.2076076429130436
+    },
+    "tools": [
+      "calculate {\"question\":\"What is the energy of the hydrogen atom in the level n = 3, in electronvolts? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Energy level of hydrogen: -13.6057/n^2, where n = level. With n = 3 the result is -1.51174 eV.\n- Simulation \"hydrogen\". With n = 3 (l = 1 by default) it shows the same: Energy -1.51174 eV.\n"
+    ],
+    "answer": "The energy level formula gives -13.6057/n^2. For n = 3, this yields -1.51174 eV. Answer: -1.51174\n\n---\n**What this rests on**\n\n- **Simulated:** Hydrogen atom (l = 1, n = 3)\n- **Calculated:** `n = 3; -13.6057/n^2` = -1.51174"
+  },
+  {
+    "id": "a16",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 3.204007043,
+    "steps": 0,
+    "usage": {
+      "input": 187,
+      "cached": 61,
+      "output": 33,
+      "read_s": 1.9828234212419356,
+      "write_s": 1.1982146447580646
+    },
+    "tools": [
+      "calculate {\"question\":\"At which wavelength does a black body at 4000 K shine brightest, in nanometres? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Peak wavelength of a black body (Wien): 0.002897772/T, where T = temperature in K. With T = 4000 the result is 724.443 nanometres.\n- Simulation \"blackbody\". With t1 = 4000 (lmax = 2500 by default) it shows the same: Peak wavelength 724.443 nm at the end.\n"
+    ],
+    "answer": "From the notes, the peak wavelength at 4000 K is 724.443 nanometres. This matches the simulation result. Answer: 724.443\n\n---\n**What this rests on**\n\n- **Simulated:** Blackbody radiation (lmax = 2500, t1 = 4000)\n- **Calculated:** `T = 4000; 0.002897772/T` = 7.24443e-7"
+  },
+  {
+    "id": "a18",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 3.88202462,
+    "steps": 0,
+    "usage": {
+      "input": 214,
+      "cached": 61,
+      "output": 30,
+      "read_s": 2.4510173044399997,
+      "write_s": 1.4086529365600002
+    },
+    "tools": [
+      "calculate {\"question\":\"One twin stays home for 20 years. The other travels out and back at 0.6 of the speed of light in that time. How many years does the traveller age? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Age of a travelling twin: t*sqrt(1-b^2), where t = time at home in yr, b = speed as a share of c in c. With t = 20, b = 0.6 the result is 16 yr.\n- Simulation \"twin-paradox\". With v = 0.6, years = 20 it shows the same: Traveller's age 16 yr at the end.\n"
+    ],
+    "answer": "The note from the simulation \"twin-paradox\" gives the result directly. The formula and simulation both confirm the calculation. Answer: 16\n\n---\n**What this rests on**\n\n- **Simulated:** Twin paradox (v = 0.6, years = 20)\n- **Calculated:** `t = 20; b = 0.6; t*sqrt(1-b^2)` = 16"
+  },
+  {
+    "id": "a20",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 4.27552631,
+    "steps": 0,
+    "usage": {
+      "input": 195,
+      "cached": 61,
+      "output": 55,
+      "read_s": 2.155032669,
+      "write_s": 2.0892829959999997
+    },
+    "tools": [
+      "calculate {\"question\":\"Helium at 300 K is squeezed to one tenth of its volume, with no heat getting out and no friction. What is its temperature then, in kelvin? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Temperature after adiabatic squeezing: T*x^(2/f), where T = temperature at the start in K, x = volume before over volume after, f = degrees of freedom: 3 for single atoms, 5 for diatomic gases and air. With T = 300, x = 10, f = 3 the result is 1392.48 K.\n"
+    ],
+    "answer": "The note gives the formula T_final = T_initial * x^(2/f). With T_initial = 300 K, x = 10, and f = 3 for single atoms, the result is 1392.48 K. Answer: 1392.48\n\n---\n**What this rests on**\n\n- **Calculated:** `T = 300; x = 10; f = 3; T*x^(2/f)` = 1392.48"
+  },
+  {
+    "id": "a22",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 4.501531806,
+    "steps": 0,
+    "usage": {
+      "input": 219,
+      "cached": 61,
+      "output": 56,
+      "read_s": 2.5313209685999998,
+      "write_s": 1.9378924793999994
+    },
+    "tools": [
+      "calculate {\"question\":\"A coin shows heads with probability 0.9. How many bits is the entropy of one toss? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Entropy of a coin or a bit: -(p*ln(p)+(1-p)*ln(1-p))/ln(2), where p = probability. With p = 0.9 the result is 0.468996 bits.\n- Simulation \"size-of-a-message\". With p = 0.9 it shows: Entropy of a toss 0.468996 bit; Length with a code 0.475799 bit; Space saved 52.4201 %; Average surprise so far 0.437296 bit at the end.\n"
+    ],
+    "answer": "Notes: The entropy formula for a bit with probability p is -(p*ln(p)+(1-p)*ln(1-p))/ln(2). With p = 0.9, the calculation yields 0.468996 bits. Answer: 0.468996 bits\n\n---\n**What this rests on**\n\n- **Simulated:** How long must a message be? (p = 0.9)\n- **Calculated:** `p = 0.9; -(p*ln(p)+(1-p)*ln(1-p))/ln(2)` = 0.468996"
+  },
+  {
+    "id": "a24",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 3.45337379,
+    "steps": 0,
+    "usage": {
+      "input": 157,
+      "cached": 61,
+      "output": 47,
+      "read_s": 1.51535191809375,
+      "write_s": 1.90929745590625
+    },
+    "tools": [
+      "calculate {\"question\":\"In the two-dimensional Ising model on a square lattice with coupling J = 1 and Boltzmann's constant 1, at which temperature does the magnetization vanish? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Critical temperature of the square Ising model: 2*J/ln(1+sqrt(2)), where J = coupling. With J = 1 the result is 2.26919.\n"
+    ],
+    "answer": "Notes: The critical temperature for the square Ising model with J=1 is given by the formula 2*J/ln(1+sqrt(2)). At this temperature, the magnetization vanishes. Answer: 2.26919\n\n---\n**What this rests on**\n\n- **Calculated:** `J = 1; 2*J/ln(1+sqrt(2))` = 2.26919"
+  },
+  {
+    "id": "a26",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 4.003167156,
+    "steps": 0,
+    "usage": {
+      "input": 205,
+      "cached": 61,
+      "output": 51,
+      "read_s": 2.321750941875,
+      "write_s": 1.651481628125
+    },
+    "tools": [
+      "calculate {\"question\":\"A spaceship is on a circular orbit of radius 1 and wants to reach one of radius 4, with GM = 4, in matching units. How long does the Hohmann transfer take? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Time of a Hohmann transfer: pi*sqrt(((r1+r2)/2)^3/GM), where r1 = radius of the first orbit, r2 = radius of the second orbit, GM = G times the mass of the centre. With r1 = 1, r2 = 4, GM = 4 the result is 6.20912.\n"
+    ],
+    "answer": "The Hohmann transfer time formula gives the time using the given radii and GM. Using r1 = 1, r2 = 4, GM = 4, the result is 6.20912. Answer: 6.20912\n\n---\n**What this rests on**\n\n- **Calculated:** `r1 = 1; r2 = 4; GM = 4; pi*sqrt(((r1+r2)/2)^3/GM)` = 6.20912"
+  },
+  {
+    "id": "a28",
+    "kind": "number",
+    "right": true,
+    "seconds": 4.186176783,
+    "steps": 0,
+    "usage": {
+      "input": 341,
+      "cached": 210,
+      "output": 77,
+      "read_s": 2.0185684355169338,
+      "write_s": 2.124208278483066
+    },
+    "tools": [
+      "calculate {\"question\":\"A car at 90 km/h brakes at a constant 6 m/s². How many metres does it need to stop? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Braking distance: v^2/(2*a), where v = speed in m/s, a = deceleration in m/s². With v = 25, a = 6 the result is 52.0833 m.\n"
+    ],
+    "answer": "Answer: 52.0833 m\n\n---\n**What this rests on**\n\n- **Calculated:** `v = 25; a = 6; v^2/(2*a)` = 52.0833"
+  },
+  {
+    "id": "a30",
+    "kind": "number",
+    "right": true,
+    "seconds": 2.925215303,
+    "steps": 0,
+    "usage": {
+      "input": 147,
+      "cached": 64,
+      "output": 46,
+      "read_s": 1.320858873631579,
+      "write_s": 1.5762882733684216
+    },
+    "tools": [
+      "calculate {\"question\":\"What is the energy of a photon with a wavelength of 620 nm, in electronvolts? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Energy of a photon from its wavelength: h*c/L, where L = wavelength in m. With L = 6.2e-7 the result is 1.99975 electronvolts.\n"
+    ],
+    "answer": "Notes: The formula E = h*c/L gives the energy of a photon. Using L = 6.2e-7 m for 620 nm yields 1.99975 eV. Answer: 1.99975\n\n---\n**What this rests on**\n\n- **Calculated:** `L = 6.2e-7; h*c/L` = 3.20394e-19"
+  },
+  {
+    "id": "a32",
+    "kind": "number",
+    "right": true,
+    "seconds": 2.879530736,
+    "steps": 0,
+    "usage": {
+      "input": 153,
+      "cached": 61,
+      "output": 39,
+      "read_s": 1.49162453975,
+      "write_s": 1.3635436692499998
+    },
+    "tools": [
+      "calculate {\"question\":\"What is the de Broglie wavelength of an electron that moves at 2e6 m/s, in nanometres? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. De Broglie wavelength of an electron: h/(me*v), where v = speed in m/s. With v = 2000000 the result is 0.363695 nanometres.\n"
+    ],
+    "answer": "Notes: The formula is h/(me*v) with v = 2e6 m/s. The result is 0.363695 nanometres. Answer: 0.363695\n\n---\n**What this rests on**\n\n- **Calculated:** `v = 2000000; h/(me*v)` = 3.63695e-10"
+  },
+  {
+    "id": "a34",
+    "kind": "number",
+    "right": true,
+    "seconds": 3.770252636,
+    "steps": 0,
+    "usage": {
+      "input": 167,
+      "cached": 61,
+      "output": 48,
+      "read_s": 1.7154411263809524,
+      "write_s": 2.025933477619048
+    },
+    "tools": [
+      "calculate {\"question\":\"Resistors of 4 ohm and 12 ohm are in parallel. What is their total resistance, in ohm? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Resistors in parallel: 1/(1/r1+1/r2), where r1 = first resistance in ohm, r2 = second resistance in ohm. With r1 = 4, r2 = 12 the result is 3 ohm.\n"
+    ],
+    "answer": "The formula for resistors in parallel is 1/(1/r1 + 1/r2). For r1 = 4 ohm and r2 = 12 ohm, the result is 3 ohm. Answer: 3\n\n---\n**What this rests on**\n\n- **Calculated:** `r1 = 4; r2 = 12; 1/(1/r1+1/r2)` = 3"
+  },
+  {
+    "id": "a36",
+    "kind": "number",
+    "right": true,
+    "seconds": 4.044326796,
+    "steps": 0,
+    "usage": {
+      "input": 177,
+      "cached": 61,
+      "output": 49,
+      "read_s": 1.8580298204423076,
+      "write_s": 2.156660617557693
+    },
+    "tools": [
+      "calculate {\"question\":\"An object stands 25 cm in front of a converging lens with a focal length of 10 cm. How far behind the lens is the image, in centimetres? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Image of a thin lens: 1/(1/f-1/o), where f = focal length in m, o = distance of the object in m. With f = 0.1, o = 0.25 the result is 16.6667 centimetres.\n"
+    ],
+    "answer": "Notes: The formula for a thin lens is 1/(1/f - 1/o), with f = 10 cm and o = 25 cm. Plugging in these values gives the image distance. Answer: 16.6667\n\n---\n**What this rests on**\n\n- **Calculated:** `f = 0.1; o = 0.25; 1/(1/f-1/o)` = 0.166667"
+  },
+  {
+    "id": "a38",
+    "kind": "number",
+    "right": true,
+    "seconds": 66.538876313,
+    "steps": 1,
+    "usage": {
+      "input": 3463,
+      "cached": 1848,
+      "output": 795,
+      "read_s": 28.627174568370812,
+      "write_s": 37.51956835262919
+    },
+    "tools": [
+      "calculate {\"formula\":\"(2 * 6.67430e-11 * 10 * 1.989e30) / (299792458**2)\"}",
+      "29541.3"
+    ],
+    "answer": "The Schwarzschild radius of a black hole of mass M is R_s = 2GM/c². For M = 10 M_(odot) and using G = 6.67430×10⁻¹¹ m³ kg⁻¹ s⁻², M_(odot) = 1.989×10³⁰ kg, and c = 299 792 458 m s⁻¹, the radius is\n\nR_s = (2 × 6.67430×10⁻¹¹ m³kg⁻¹s⁻² × 10 × 1.989×10³⁰ kg)/((299 792 458 m s⁻¹)²)\n≈ 1.5×10⁻⁶ m×(some factor).\n\nLet me compute this precisely.\nThe Schwarzschild radius is about 29541.3 metres. In kilometres that is roughly 29.5.\n\nAnswer: 29.5\n\n---\n**What this rests on**\n\n- **Calculated:** `(2 * 6.67430e-11 * 10 * 1.989e30) / (299792458**2)` = 29541.3"
+  },
+  {
+    "id": "a40",
+    "kind": "number",
+    "right": true,
+    "seconds": 3.707707094,
+    "steps": 0,
+    "usage": {
+      "input": 184,
+      "cached": 61,
+      "output": 53,
+      "read_s": 1.8695772351694915,
+      "write_s": 1.8074681468305078
+    },
+    "tools": [
+      "calculate {\"question\":\"A ball is thrown at 20 m/s and 30 degrees above level ground. How far does it fly, in metres? Use g = 9.8 m/s² and no air. End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Range of a throw over level ground: v^2*sin(2*w*pi/180)/g, where v = speed in m/s, w = angle above the ground in °. With v = 20, w = 30 the result is 35.348 m.\n"
+    ],
+    "answer": "Notes: The formula for the range is v^2*sin(2w)/g. With v = 20, w = 30, and g = 9.8, the calculation gives 35.348 m. Answer: 35.348\n\n---\n**What this rests on**\n\n- **Calculated:** `v = 20; w = 30; v^2*sin(2*w*pi/180)/g` = 35.348"
+  },
+  {
+    "id": "a42",
+    "kind": "number",
+    "right": true,
+    "seconds": 3.11537103,
+    "steps": 0,
+    "usage": {
+      "input": 165,
+      "cached": 61,
+      "output": 41,
+      "read_s": 1.571818644825,
+      "write_s": 1.5179297391750004
+    },
+    "tools": [
+      "calculate {\"question\":\"What is the root-mean-square speed of nitrogen molecules (28 g/mol) at 300 K, in m/s? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Root-mean-square speed of gas molecules: sqrt(3*R*T/M), where T = temperature in K, M = mass of a mole in kg/mol. With T = 300, M = 0.028 the result is 516.963 m/s.\n"
+    ],
+    "answer": "The formula is sqrt(3*R*T/M). Using T = 300 K and M = 0.028 kg/mol gives the same result as in the note. Answer: 516.963\n\n---\n**What this rests on**\n\n- **Calculated:** `T = 300; M = 0.028; sqrt(3*R*T/M)` = 516.963"
+  },
+  {
+    "id": "a44",
+    "kind": "number",
+    "right": true,
+    "seconds": 3.474540373,
+    "steps": 0,
+    "usage": {
+      "input": 149,
+      "cached": 84,
+      "output": 63,
+      "read_s": 0.990849025,
+      "write_s": 2.4524542540000005
+    },
+    "tools": [
+      "calculate {\"question\":\"A planet moves to an orbit with three times the semi-major axis. By what factor does its year grow? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Kepler's third law around the Sun: a^1.5, where a = semi-major axis in AU. So 3 times the semi-major axis gives 5.19615 times the result.\n"
+    ],
+    "answer": "Kepler's third law says the square of the period is proportional to the semi-major axis to the 3/2 power. For an orbit with three times the semi-major axis, the period grows by 3^(1.5) = 5.19615 times. Answer: 5.19615\n\n---\n**What this rests on**\n\n- **Calculated:** `3^1.5` = 5.19615"
+  },
+  {
+    "id": "a46",
+    "kind": "number",
+    "right": true,
+    "seconds": 4.303529058,
+    "steps": 0,
+    "usage": {
+      "input": 233,
+      "cached": 61,
+      "output": 33,
+      "read_s": 2.6479795144545455,
+      "write_s": 1.6366710825454542
+    },
+    "tools": [
+      "calculate {\"question\":\"The mass on a spring becomes nine times as large. By what factor does the period of the oscillation grow? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Period of a mass on a spring: 2*pi*sqrt(m/k), where m = mass in kg, k = stiffness in N/m. So 9 times the mass gives 3 times the result.\n- Formula. Frequency and period: 1/T, where T = period in s. So 9 times the period gives 0.111111 times the result.\n- Formula. Frequency of a mass on a spring: sqrt(k/m)/(2*pi), where k = stiffness in N/m, m = mass in kg. So 9 times the mass gives 0.333…"
+    ],
+    "answer": "The period is proportional to the square root of the mass. If the mass becomes nine times larger, the period grows by a factor of three. Answer: 3\n\n---\n**What this rests on**\n\n- **Calculated:** `9^0.5` = 3"
+  },
+  {
+    "id": "a48",
+    "kind": "number",
+    "right": true,
+    "seconds": 3.319678652,
+    "steps": 0,
+    "usage": {
+      "input": 155,
+      "cached": 88,
+      "output": 54,
+      "read_s": 1.0411874813333335,
+      "write_s": 2.2501197656666663
+    },
+    "tools": [
+      "calculate {\"question\":\"A car drives 1.5 times as fast. By what factor does its braking distance grow, with the same brakes? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Braking distance: v^2/(2*a), where v = speed in m/s, a = deceleration in m/s². So 1.5 times the speed gives 2.25 times the result.\n"
+    ],
+    "answer": "The braking distance formula is d = v²/(2a). If speed increases by a factor of 1.5, the distance increases by the square of that factor, which is 1.5² = 2.25. Answer: 2.25\n\n---\n**What this rests on**\n\n- **Calculated:** `1.5^2` = 2.25"
+  },
+  {
+    "id": "a50",
+    "kind": "number",
+    "right": true,
+    "seconds": 40.670158553,
+    "steps": 0,
+    "usage": {
+      "input": 1323,
+      "cached": 726,
+      "output": 653,
+      "read_s": 11.341271177190476,
+      "write_s": 29.012471501809515
+    },
+    "tools": [],
+    "answer": "The satellite's weight varies as the inverse square of the distance from Earth's center. At Earth's surface the distance is R_E and the weight is proportional to 1/R_E². At a height of one Earth radius, the distance is R_E + R_E = 2R_E, so the weight is proportional to 1/(2R_E)² = 1/(4R_E²). The fraction of the original weight is therefore\n\n(1/(4R_E²))/(1/R_E²) = 1/4 = 0.25.\n\nAnswer: 0.25\n\n---\n**What this rests on**\n\n- **Calculated:** `1/4` = 0.25"
+  },
+  {
+    "id": "a52",
+    "kind": "number",
+    "right": true,
+    "seconds": 3.400371997,
+    "steps": 0,
+    "usage": {
+      "input": 152,
+      "cached": 61,
+      "output": 47,
+      "read_s": 1.430626571,
+      "write_s": 1.9448552049999999
+    },
+    "tools": [
+      "calculate {\"question\":\"The amplitude of a spring oscillator is multiplied by 1.5. By what factor does its energy grow? End with a line that says \\\"Answer:\\\" and the number.\"}",
+      "- Formula. Energy of a spring oscillator: k*x^2/2, where k = stiffness in N/m, x = amplitude in m. So 1.5 times the amplitude gives 2.25 times the result.\n"
+    ],
+    "answer": "The energy of a spring oscillator is proportional to the square of the amplitude. Multiplying the amplitude by 1.5 increases the energy by 1.5 squared, which is 2.25 times. Answer: 2.25\n\n---\n**What this rests on**\n\n- **Calculated:** `1.5^2` = 2.25"
+  },
+  {
+    "id": "a54",
+    "kind": "choice",
+    "right": true,
+    "seconds": 39.096970233,
+    "steps": 0,
+    "usage": {
+      "input": 1350,
+      "cached": 729,
+      "output": 611,
+      "read_s": 11.857547938082538,
+      "write_s": 26.946011062917457
+    },
+    "tools": [],
+    "answer": "The spin stability of a rigid body depends on its principal moments of inertia. For a body with moments ordered I₁ ≤ I₂ ≤ I₃, rotation about the axis with the smallest moment of inertia (I₁) is stable, rotation about the axis with the largest moment of inertia (I₃) is stable, and rotation about the axis with the intermediate moment of inertia (I₂) is unstable.  \nAnswer: unstable\n\n---\n**What this rests on**\n\n- **Not checked:** this comes from the model's own knowledge."
+  },
+  {
+    "id": "a56",
+    "kind": "choice",
+    "right": true,
+    "seconds": 32.790504745,
+    "steps": 0,
+    "usage": {
+      "input": 1263,
+      "cached": 726,
+      "output": 584,
+      "read_s": 10.11240756083238,
+      "write_s": 22.40060914216762
+    },
+    "tools": [],
+    "answer": "The pressure in the narrow part is lower than in the wide part. This is because the narrowing increases the water velocity, and by Bernoulli's principle a higher velocity corresponds to lower pressure. The simulation \"narrow-pipe\" also confirms this: where the pipe is narrow, the water runs faster and its pressure is lower, not higher.\n\nAnswer: lower\n\n---\n**What this rests on**\n\n- **Not checked:** this comes from the model's own knowledge."
+  },
+  {
+    "id": "a58",
+    "kind": "choice",
+    "right": true,
+    "seconds": 37.66291223,
+    "steps": 0,
+    "usage": {
+      "input": 1342,
+      "cached": 726,
+      "output": 598,
+      "read_s": 11.656668847175002,
+      "write_s": 25.72093586882502
+    },
+    "tools": [],
+    "answer": "No. In special relativity, the concept of simultaneity is frame-dependent: if two events are simultaneous for one observer, a moving observer will generally see them occur at different times. This is a consequence of the Lorentz transformation, which shows that the time difference between events depends on the relative motion between the observers. The interval between the events is invariant, but the temporal ordering as measured in a given frame is not. Answer: no\n\n---\n**What this rests on**\n\n- **Not checked:** this comes from the model's own knowledge."
+  },
+  {
+    "id": "a60",
+    "kind": "choice",
+    "right": true,
+    "seconds": 33.476758709,
+    "steps": 0,
+    "usage": {
+      "input": 1282,
+      "cached": 726,
+      "output": 550,
+      "read_s": 10.544372509299782,
+      "write_s": 22.665295644700223
+    },
+    "tools": [],
+    "answer": "No. A noisy quantum channel, as the simulation notes describe, \"squeezes the ball of states,\" meaning it makes states less distinguishable rather than easier to tell apart. Answer: No\n\n---\n**What this rests on**\n\n- **Not checked:** this comes from the model's own knowledge."
+  },
+  {
+    "id": "a62",
+    "kind": "choice",
+    "right": false,
+    "seconds": 44.328115572,
+    "steps": 0,
+    "usage": {
+      "input": 1400,
+      "cached": 726,
+      "output": 610,
+      "read_s": 13.078557578918769,
+      "write_s": 30.94415380208121
+    },
+    "tools": [],
+    "answer": "The entropy of an isolated two-state system with N spins is maximized when the occupation numbers of the two levels are equal (i.e., half in each level). When all spins are in the lower level (all in one state), there is only one microstate, so the entropy is minimal (zero in natural units). The equal occupation case has a large number of microstates, giving positive entropy. Therefore the entropy is lower when all spins are in the lower level.\n\nAnswer: lower\n\n---\n**What this rests on**\n\n- **Not checked:** this comes from the model's own knowledge."
+  },
+  {
+    "id": "a64",
+    "kind": "library",
+    "right": true,
+    "seconds": 6.489414909,
+    "steps": 0,
+    "usage": {
+      "input": 377,
+      "cached": 0,
+      "output": 6,
+      "read_s": 6.154767612245614,
+      "write_s": 0.32461515275438596
+    },
+    "tools": [],
+    "answer": "The library has `Optics.Interface.PlanarDielectricInterface.brewsterAngle`. Brewster's angle `arctan (n₂ / n₁)` for a planar dielectric interface. def (I : PlanarDielectricInterface) : ℝ\n\n---\n**What this rests on**\n\n- **Defined in the library:** `Optics.Interface.PlanarDielectricInterface.brewsterAngle` (Physlib/Optics/Interface/Fresnel.lean:349)"
+  },
+  {
+    "id": "a66",
+    "kind": "library",
+    "right": false,
+    "seconds": 31.661235389,
+    "steps": 0,
+    "usage": {
+      "input": 1344,
+      "cached": 726,
+      "output": 558,
+      "read_s": 11.8635683564,
+      "write_s": 19.514140087599976
+    },
+    "tools": [],
+    "answer": "The library stores the law under the name `periodTwoBody` (specifically `ClassicalMechanics.VisViva.periodTwoBody` and its squared version `periodTwoBody_sq`). Answer: periodTwoBody\n\n---\n**What this rests on**\n\n- **Defined in the library:** `ClassicalMechanics.VisViva.periodTwoBody` (Physlib/ClassicalMechanics/OrbitalMechanics/VisViva.lean:136)"
+  },
+  {
+    "id": "a68",
+    "kind": "library",
+    "right": true,
+    "seconds": 24.375039019,
+    "steps": 0,
+    "usage": {
+      "input": 1305,
+      "cached": 726,
+      "output": 336,
+      "read_s": 10.360594057,
+      "write_s": 13.84212122
+    },
+    "tools": [],
+    "answer": "The name is `MState.no_cloning`.\n\nAnswer: MState.no_cloning\n\nThe no-cloning theorem is named `MState.no_cloning` in the Lean library. It states that arbitrary quantum states cannot be perfectly cloned, which is a fundamental result in quantum information theory.\n\n---\n**What this rests on**\n\n- **Proved in the library:** `MState.no_cloning` (QuantumInfo/Operators/Unitary.lean:61)"
+  },
+  {
+    "id": "a70",
+    "kind": "library",
+    "right": false,
+    "seconds": 5.6917194989999995,
+    "steps": 0,
+    "usage": {
+      "input": 353,
+      "cached": 21,
+      "output": 12,
+      "read_s": 5.298207435916666,
+      "write_s": 0.3792218670833333
+    },
+    "tools": [],
+    "answer": "I found no declaration that answers this. The nearest ones are `ClassicalMechanics.HohmannTransfer.hohmann_transfer`, `ClassicalMechanics.HohmannTransfer.anomaly_transferTime`, `ClassicalMechanics.HohmannOptimality.Bielliptic.hohmannCost`.\n\n---\n**What this rests on**\n\n- **Proved in the library:** `ClassicalMechanics.HohmannTransfer.hohmann_transfer` (PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/Hohmann/Dynamics/PublicStatement.lean:44), `ClassicalMechanics.HohmannTransfer.anomaly_transferTime` (PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/Hohmann/Dynamics/KeplerClock.lean:106)\n- **Defined in the library:** `ClassicalMechanics.HohmannOptimality.Bielliptic.hohmannCost` (PhyslibAlpha/ClassicalMechanics/OrbitalMechanics/Hohmann/Optimality/Bielliptic.lean:74)"
+  }
+]

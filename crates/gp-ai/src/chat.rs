@@ -34,6 +34,10 @@ pub trait Chat: Send + Sync {
     fn context(&self) -> usize {
         200_000
     }
+    /// What a graphics processor does for a local model, for people.
+    fn device(&self) -> Option<String> {
+        None
+    }
 }
 
 struct Local {
@@ -60,6 +64,9 @@ impl Chat for Local {
     }
     fn context(&self) -> usize {
         self.engine.context()
+    }
+    fn device(&self) -> Option<String> {
+        self.engine.device()
     }
 }
 
@@ -161,7 +168,8 @@ fn local(s: &Settings) -> Result<Box<dyn Chat>> {
     }
     let store = Store::default();
     let spec = local_choice(s, &store)?;
-    let config = EngineConfig { threads: s.local.threads, context: s.local.context, ..Default::default() };
+    let config =
+        EngineConfig { threads: s.local.threads, context: s.local.context, gpu: s.local.gpu, ..Default::default() };
     let engine = LocalEngine::open(&store.path(spec), config).map_err(|e| {
         Problem::new(Kind::NoModel, format!("{} could not be opened ({e:#}). Remove and download it again.", spec.name))
     })?;

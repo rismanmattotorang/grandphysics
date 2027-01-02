@@ -25,7 +25,7 @@ use crate::gguf::{f16, Format, Gguf, TensorInfo};
 use crate::kv::KvCache;
 use crate::lbq::Slb;
 use crate::pool::{share, Claims, Pool};
-use crate::quant::{dot_batch, row_bytes, QuantAct};
+use crate::quant::{dot_batch, dot_rows, row_bytes, QuantAct, ROWS};
 use crate::tokenizer::Tokenizer;
 use std::time::Instant;
 
@@ -41,6 +41,9 @@ pub enum Arch {
     /// heads of 128 over a 2560-wide residual). The targets DeepSeek's DSpark
     /// drafters were trained against.
     Qwen3,
+    // grandphysics: Nanbeige4.3. A llama that runs its layers several times. Each pass has its own KV cache, and the
+    // final norm also stands between two passes.
+    Nanbeige,
 }
 
 impl Arch {
@@ -49,6 +52,7 @@ impl Arch {
             "llama" => Arch::Llama,
             "qwen2" => Arch::Qwen2,
             "qwen3" => Arch::Qwen3,
+            "nanbeige" => Arch::Nanbeige,
             _ => return None,
         })
     }
@@ -58,12 +62,13 @@ impl Arch {
             Arch::Llama => "llama",
             Arch::Qwen2 => "qwen2",
             Arch::Qwen3 => "qwen3",
+            Arch::Nanbeige => "nanbeige",
         }
     }
 }
 
 /// Architecture names this crate implements, for the compatibility probe's message.
-pub const ARCHS: &[&str] = &["llama", "qwen2", "qwen3"];
+pub const ARCHS: &[&str] = &["llama", "qwen2", "qwen3", "nanbeige"];
 
 #[derive(Debug, Clone, Copy)]
 pub struct Config {
@@ -202,7 +207,22 @@ pub struct Model {
     /// Llama 3.x's per-frequency rotary factors (`rope_freqs.weight`, `rope_dim/2`
     /// floats): each angle is divided by its factor. Absent on every other model.
     pub rope_factors: Option<Vec<f32>>,
+    /// The layers of the file. With `cfg.n_layer` larger than this, they run again.
     layers: Vec<Layer>,
+    // grandphysics: whether the final norm also runs between two passes over the layers.
+    loop_norm: bool,
+}
+
+// grandphysics: what an accelerator needs of a layer.
+pub struct Matrix<'a> {
+    pub kind: Format,
+    pub width: usize,
+    pub rows: usize,
+    pub bytes: &'a [u8],
+}
+pub struct LayerWeights<'a> {
+    pub norms: [Vec<f32>; 2],
+    pub matrices: Vec<Matrix<'a>>,
 }
 
 /// Reusable scratch. Allocated once per session so a decode step does no allocation.
@@ -242,6 +262,8 @@ pub struct State {
     /// empty when nothing was converted, so the dense path pays nothing.
     lb_x: Vec<f32>,
     lb_t: Vec<f32>,
+    // grandphysics: a graphics processor that can run the layers of a prompt. `None` reads it here.
+    pub offload: Option<crate::offload::Offloaded>,
 }
 
 impl State {
@@ -310,6 +332,7 @@ impl State {
             inputs: Vec::new(),
             lb_x: Vec::new(),
             lb_t: Vec::new(),
+            offload: None,
         }
     }
 
@@ -540,6 +563,15 @@ impl Model {
         })?;
         let k = |suffix: &str| format!("{}.{suffix}", arch.key_prefix());
         let n_layer = g.u32(&k("block_count"))? as usize;
+        // grandphysics: how often the layers run. `cfg.n_layer` counts every pass, so that every cache is large enough.
+        let loops = match arch {
+            Arch::Nanbeige => g.u32(&k("num_loops")).unwrap_or(1) as usize,
+            _ => 1,
+        };
+        if !(1..=8).contains(&loops) {
+            return Err(format!("implausible number of loops: {loops}"));
+        }
+        let loop_norm = !g.bool(&k("skip_loop_final_norm")).unwrap_or(false);
         let d_model = g.u32(&k("embedding_length"))? as usize;
         let n_head = g.u32(&k("attention.head_count"))? as usize;
         let n_kv_head = g
@@ -564,7 +596,7 @@ impl Model {
             .unwrap_or(d_model / n_head);
         // Qwen3 decouples the head width from the model width; the others must match.
         // grandphysics: MiniCPM5-1B is a llama with wider heads, which the projections already handle.
-        if !matches!(arch, Arch::Qwen3 | Arch::Llama) && head_dim * n_head != d_model {
+        if arch == Arch::Qwen2 && head_dim * n_head != d_model {
             return Err(format!(
                 "head dim {head_dim} × {n_head} heads ≠ embedding length {d_model}"
             ));
@@ -597,8 +629,8 @@ impl Model {
             .map(|f| 1.0 / f);
         let cfg = Config {
             arch,
-            rope_neox: arch != Arch::Llama,
-            n_layer,
+            rope_neox: !matches!(arch, Arch::Llama | Arch::Nanbeige),
+            n_layer: n_layer * loops,
             n_head,
             n_kv_head,
             head_dim,
@@ -638,7 +670,7 @@ impl Model {
         // dequantising a 128-float row per layer per step.
         let bias = |n: &str| -> Result<Option<Vec<f32>>, String> {
             match arch {
-                Arch::Llama | Arch::Qwen3 => Ok(None),
+                Arch::Llama | Arch::Qwen3 | Arch::Nanbeige => Ok(None),
                 Arch::Qwen2 => {
                     let t = get(n)?;
                     let mut v = vec![0.0f32; t.numel() as usize];
@@ -756,6 +788,7 @@ impl Model {
             lb_count: 0,
             rope_factors,
             layers,
+            loop_norm,
         })
     }
 
@@ -914,6 +947,49 @@ impl Model {
     }
 
     /// The file's metadata, for the template detector and the host's telemetry.
+    // grandphysics: the weights of layer `i` of the file for an accelerator: the two norms, then the matrices for
+    // queries, keys, values and output, then gate, up and down. `None` when the layer has something more, such as biases.
+    pub fn layer_weights(&self, i: usize) -> Option<LayerWeights<'_>> {
+        let l = self.layers.get(i)?;
+        if l.bq.is_some() || l.q_norm.is_some() || self.cfg.rope_neox {
+            return None;
+        }
+        fn of<'a>(g: &'a Gguf, w: &Linear) -> Option<Matrix<'a>> {
+            let Linear::Dense(t) = w else { return None };
+            Some(Matrix {
+                kind: t.kind,
+                width: t.dims[0] as usize,
+                rows: t.dims[1] as usize,
+                bytes: g.bytes(t),
+            })
+        }
+        let mut matrices = Vec::with_capacity(7);
+        for w in [&l.wq, &l.wk, &l.wv, &l.wo, &l.gate, &l.up, &l.down] {
+            matrices.push(of(&self.g, w)?);
+        }
+        Some(LayerWeights {
+            norms: [self.vector(&l.attn_norm), self.vector(&l.ffn_norm)],
+            matrices,
+        })
+    }
+
+    // grandphysics: the norm that runs between two passes over the layers, when this model has one.
+    pub fn between_passes(&self) -> Option<Vec<f32>> {
+        (self.loop_norm && self.layers.len() < self.cfg.n_layer)
+            .then(|| self.vector(&self.out_norm))
+    }
+
+    // grandphysics: how many layers the file holds.
+    pub fn stored_layers(&self) -> usize {
+        self.layers.len()
+    }
+
+    fn vector(&self, t: &TensorInfo) -> Vec<f32> {
+        let mut v = vec![0.0; t.numel() as usize];
+        crate::quant::dequant_row(t.kind, self.g.bytes(t), &mut v);
+        v
+    }
+
     pub fn gguf(&self) -> &Gguf {
         &self.g
     }
@@ -999,6 +1075,7 @@ impl Model {
         let claims = Claims::new(total, pool.width(), claim_rows(nb));
         pool.run(|wk, _| {
             let mut tmp = [0.0f32; MAX_BATCH];
+            let mut many = [0.0f32; ROWS * MAX_BATCH];
             claims.drain(wk, |lo, hi| {
                 let mut off = 0usize;
                 for j in jobs {
@@ -1008,7 +1085,19 @@ impl Model {
                     if a < z {
                         let rb = row_bytes(j.w.kind, n);
                         let bytes = self.g.bytes(j.w);
-                        for r in (a - off)..(z - off) {
+                        let (mut r, end) = (a - off, z - off);
+                        // grandphysics: several rows at once where the kernel can, so that the activations
+                        // cross from the second cache once for all of them.
+                        while r + ROWS <= end
+                            && dot_rows(j.w.kind, &bytes[r * rb..(r + ROWS) * rb], acts, &mut many)
+                        {
+                            for (i, &v) in many[..ROWS * nb].iter().enumerate() {
+                                // SAFETY: as below.
+                                unsafe { j.out.set(i % nb * rows + r + i / nb, v) };
+                            }
+                            r += ROWS;
+                        }
+                        for r in r..end {
                             dot_batch(j.w.kind, &bytes[r * rb..(r + 1) * rb], acts, &mut tmp[..nb]);
                             for (b, &v) in tmp[..nb].iter().enumerate() {
                                 // SAFETY: `Claims` hands every index of the concatenated row space to
@@ -1594,8 +1683,27 @@ impl Model {
             st8.x[row * c.d_model..(row + 1) * c.d_model].copy_from_slice(&v);
         }
 
+        // grandphysics: a graphics processor may run every layer of a prompt. The result is the same residual stream and
+        // the same cache, so what follows does not know. When it fails, the layers run here.
+        let t_layers = Instant::now();
+        let mut offloaded = false;
+        if let (Caches::Shared(kv), Some(off), true) =
+            (&mut *caches, &mut st8.offload, st8.tap_layers.is_empty())
+        {
+            offloaded = off.run(kv, nb, &mut st8.x[..nb * c.d_model], positions[0]);
+        }
+
         let kvd = c.kv_dim();
-        for (li, l) in self.layers.iter().enumerate() {
+        for li in 0..if offloaded { 0 } else { c.n_layer } {
+            // grandphysics: a looped model runs the same weights again, with the cache of its own pass.
+            let l = &self.layers[li % self.layers.len()];
+            if li > 0 && li % self.layers.len() == 0 && self.loop_norm {
+                for b in 0..nb {
+                    let (s, e) = (b * c.d_model, (b + 1) * c.d_model);
+                    self.rmsnorm(&st8.x[s..e], &self.out_norm, &mut st8.xb[s..e], stats);
+                    st8.x[s..e].copy_from_slice(&st8.xb[s..e]);
+                }
+            }
             // ---- attention ----
             self.norm_rows(st8, &l.attn_norm, nb, pool, stats);
             {
@@ -1714,6 +1822,11 @@ impl Model {
                     st8.tap[dst..dst + d].copy_from_slice(&st8.x[b * d..(b + 1) * d]);
                 }
             }
+        }
+
+        // grandphysics: the time of this pass decides who reads the next chunks.
+        if let (Caches::Shared(_), Some(off), false) = (&*caches, &mut st8.offload, offloaded) {
+            off.ran_here(nb, t_layers.elapsed());
         }
 
         // ---- output head ----

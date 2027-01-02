@@ -23,6 +23,7 @@ jobs:
       - run: rustup show
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo clippy -p gp-local --features gpu --all-targets -- -D warnings
       - run: cargo test
       - name: Laws hold and cited theorems exist
         run: |

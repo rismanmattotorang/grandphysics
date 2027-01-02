@@ -32,7 +32,8 @@ pub enum Know {
     },
     /// Show how two things are connected, step by step.
     Way { from: String, to: String },
-    /// List the statements whose proof is not complete, those that carry the most first.
+    /// List what is not proved yet: statements with an incomplete proof, those that carry the most first, and the
+    /// open tasks that the authors of the libraries wrote down.
     Open,
     /// Write the whole graph with its ontology, for other programs: json, turtle, jsonld, graphml, mermaid, nodes_csv
     /// or relations_csv.
@@ -48,6 +49,31 @@ pub enum Know {
         #[arg(long)]
         exact: Option<PathBuf>,
     },
+}
+
+/// PhysLib writes an open task as `TODO "..."` or as `informal_lemma name where`, which is a statement in words.
+fn tasks(library: &gp_know::Library) -> Vec<String> {
+    let mut out = vec![];
+    for (root, index) in library.repos() {
+        for m in index.modules.values() {
+            let Ok(text) = std::fs::read_to_string(root.join(&m.path)) else { continue };
+            for (n, line) in text.lines().enumerate() {
+                let task = if let Some(rest) = line.strip_prefix("TODO \"") {
+                    // The text may go on below, up to the closing quote.
+                    let all = text.lines().skip(n + 1).take(12).fold(rest.to_owned(), |t, l| t + " " + l.trim());
+                    all.split('"').next().unwrap_or(rest).to_owned()
+                } else if let Some(rest) =
+                    line.strip_prefix("informal_lemma ").or_else(|| line.strip_prefix("informal_definition "))
+                {
+                    format!("{}, stated in words only", rest.trim_end_matches("where").trim())
+                } else {
+                    continue;
+                };
+                out.push(format!("{task}  {}:{}", m.path, n + 1));
+            }
+        }
+    }
+    out
 }
 
 pub fn run(root: &Path, command: Know) -> Result<()> {
@@ -90,7 +116,9 @@ pub fn run(root: &Path, command: Know) -> Result<()> {
             for o in &all {
                 println!("{:>5} use it  {}  {}:{}", o.carries, o.name, o.source, o.line);
             }
-            println!("{} statements have no complete proof.", all.len());
+            let tasks = tasks(k.library());
+            tasks.iter().for_each(|t| println!("{t}"));
+            println!("{} statements have no complete proof. The authors list {} open tasks.", all.len(), tasks.len());
         }
         Know::Export { format, out } => {
             let text = k.export().write(&format).with_context(|| {

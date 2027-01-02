@@ -12,11 +12,11 @@ motion.
 GrandPhysics
 
 00:00:10.900 --> 00:00:16.700
-An open-source IDE for relearning physics, and for working out what comes next.
+One place to learn physics, to teach it and to work out what comes next.
 
 00:00:17.200 --> 00:00:22.600
 Guess first.
-Every scene asks a question before it answers one.
+For a class: every scene asks a question before it answers one.
 
 00:00:22.800 --> 00:00:30.800
 Then watch what happens.
@@ -24,7 +24,7 @@ Nobody marked the right option. The simulator ran both orbits and measured it.
 
 00:00:31.200 --> 00:00:41.800
 Find the pattern.
-Thirty-one runs of one slider. The curve is Kepler's third law.
+Thirty-one experiments with one slider. The curve is Kepler's third law.
 
 00:00:42.200 --> 00:00:48.600
 Read why it holds.
@@ -34,14 +34,30 @@ The Lean proof and its open goal sit beside the motion.
 Break it, and learn more.
 A careless integrator gains energy. The theorem on the left says exactly how fast.
 
-00:00:55.700 --> 00:01:10.300
-Agents propose.
+00:00:55.700 --> 00:01:02.500
+Ask it.
+The model runs on your own computer, without network and without an account.
+
+00:01:02.700 --> 00:01:10.300
+See what the answer rests on.
+Runs, calculations and theorems, or “not checked”. We shortened the wait of 15 seconds.
+
+00:01:10.700 --> 00:01:16.700
+See how it hangs together.
+36,479 theorems, concepts and simulations, by what they use.
+
+00:01:16.900 --> 00:01:25.300
+Find the way between two ideas.
+From a pendulum to the hydrogen atom, with the reason for each step.
+
+00:01:25.700 --> 00:01:40.300
+For research, agents propose.
 The simulator and the kernel decide.
 
-00:01:10.700 --> 00:01:18.800
+00:01:40.700 --> 00:01:48.800
 Forty-six scenes.
 A pendulum to string theory.
 
-00:01:19.300 --> 00:01:26.600
+00:01:49.300 --> 00:01:56.600
 See the law move.
 Read why it holds.

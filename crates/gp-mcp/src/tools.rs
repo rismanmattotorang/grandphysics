@@ -45,7 +45,7 @@ pub fn list() -> Vec<Value> {
         tool(
             "run_scene",
             "Run a simulation",
-            "Runs a scene and returns its readings at time t, and every law with the measured error and its tolerance.",
+            "Runs a scene and returns its readings at time t, its readings at the end when t is left out and they differ, and every law with the measured error and its tolerance.",
             schema(
                 json!({"scene": scene, "file": file, "params": params, "t": {"type": "number", "description": "Seconds, default 0"}}),
                 &[],
@@ -434,9 +434,17 @@ fn run_scene(a: Run) -> Result<Value> {
         .into_iter()
         .map(|c| json!({"law": c.law, "holds": c.holds(), "error": c.residual, "tolerance": c.tolerance, "proved_as": c.lean}))
         .collect();
-    Ok(
-        json!({"scene": spec.id, "t": a.t, "params": spec.sanitize(&a.params), "readings": scene.frame(a.t).readouts, "laws": laws}),
-    )
+    let readings = scene.frame(a.t).readouts;
+    let mut v =
+        json!({"scene": spec.id, "t": a.t, "params": spec.sanitize(&a.params), "readings": readings, "laws": laws});
+    // At the start many scenes have not reached the settings yet: the black body still heats up.
+    if a.t == 0.0 {
+        let end = scene.frame(spec.duration).readouts;
+        if end.iter().map(|r| r.value).ne(readings.iter().map(|r| r.value)) {
+            v["end"] = json!({"t": spec.duration, "readings": end});
+        }
+    }
+    Ok(v)
 }
 
 fn sweep(a: Sweep) -> Result<Value> {

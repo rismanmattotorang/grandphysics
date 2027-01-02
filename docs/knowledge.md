@@ -23,7 +23,7 @@ At the pinned PhysLib commit the graph has 36,479 things and 156,488 links.
 
 No language model writes into the graph, so it contains no invented fact. Each kind of link may join only certain kinds of things (`Relation::joins`). `gp know check` tests this for every link, and looks up each `uses` link again in the line that it names.
 
-The `uses` links are read from text, because that needs no Lean build. CI compares them with the library as Lean compiled it. 85 % of them are right, and they are 52 % of all compiled ones. Most of the rest never stand in the text: notation, instances and lemmas that tactics find. The others are names that the text could mean and Lean resolves differently.
+The `uses` links are read from text, because that needs no Lean build. CI compares them with the library as Lean compiled it. 93 % of them are right, and they are 50 % of all compiled ones. A field such as `h.energy` counts only when the type that has it is named in the same file. Without that rule 85 % were right, and 52 % were found. Most of the rest never stand in the text: notation, instances and lemmas that tactics find. The others are names that the text could mean and Lean resolves differently.
 
 Concepts were first matched by word stems. That made 513 declarations about *Crystallization* because they say "crystal", and 433 about *Betweenness* because they say "between". Now a name must appear with its own words, in singular or plural, and a short list leaves out names that mean something else in mathematics, such as *Stars* and *Domains*. Half of the concept links went, and the results below stayed the same.
 

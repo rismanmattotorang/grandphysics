@@ -24,7 +24,7 @@ while (queue.length) {
     if (next.href.startsWith(base.href)) queue.push(next.href);
   }
 }
-for (const need of ["play/gp.wasm", "play/data/bindings.json", "grandphysics.pdf", "media/film.mp4", "docs/agents.html"])
+for (const need of ["play/gp.wasm", "play/data/bindings.json", "grandphysics.pdf", "media/film.mp4", "media/film.vtt", "media/poster.jpg", "media/ask.jpg", "docs/agents.html"])
   if (!(await fetch(new URL(need, base), { method: "HEAD" })).ok) problems.push(`missing ${need}`);
 
 const browser = await chromium.launch();

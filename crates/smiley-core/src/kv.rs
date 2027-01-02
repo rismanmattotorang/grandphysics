@@ -130,6 +130,13 @@ pub struct KvCache {
     // nafs-aql: the most positions this cache has held since it was made. The buffers are allocated zeroed and the
     // system backs a page only once it is written, so this, not `max_ctx`, is what the cache occupies in memory.
     high: usize,
+    // grandphysics: changes with every write to positions that were there, so an accelerator knows when its copy is old.
+    stamp: u64,
+}
+
+fn next_stamp() -> u64 {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 }
 
 impl KvCache {
@@ -161,6 +168,7 @@ impl KvCache {
                 && std::env::var("SMILEY_CORE_KV_ROTATE").as_deref() != Ok("0"),
             len: 0,
             high: 0,
+            stamp: next_stamp(),
         }
     }
 
@@ -199,7 +207,36 @@ impl KvCache {
         }
         self.high = self.high.max(self.len).max(len);
         self.len = len;
+        self.stamp = next_stamp();
         true
+    }
+
+    // grandphysics: see the field.
+    pub fn stamp(&self) -> u64 {
+        self.stamp
+    }
+
+    // grandphysics: the stored keys (or values) of one head at positions `from..to`, as the cache holds them.
+    pub fn stored(&self, is_k: bool, layer: usize, head: usize, from: usize, to: usize) -> &[u8] {
+        let size = self.head_dim * self.prec.elem();
+        let at = self.vec_index(layer, head, 0) * size;
+        let buf = if is_k { &self.k } else { &self.v };
+        &buf[at + from * size..at + to * size]
+    }
+
+    // grandphysics: the same, to be written. `advance` has to follow, as after `put`.
+    pub fn stored_mut(
+        &mut self,
+        is_k: bool,
+        layer: usize,
+        head: usize,
+        from: usize,
+        to: usize,
+    ) -> &mut [u8] {
+        let size = self.head_dim * self.prec.elem();
+        let at = self.vec_index(layer, head, 0) * size;
+        let buf = if is_k { &mut self.k } else { &mut self.v };
+        &mut buf[at + from * size..at + to * size]
     }
 
     // nafs-aql: positions currently filled.
@@ -265,6 +302,7 @@ impl KvCache {
         }
         self.high = self.high.max(self.len).max(len);
         self.len = len;
+        self.stamp = next_stamp();
         true
     }
 
@@ -383,6 +421,7 @@ impl KvCache {
     pub fn advance(&mut self, to: usize) {
         self.high = self.high.max(self.len).max(to);
         self.len = to;
+        self.stamp = next_stamp();
     }
 
     /// Whether stored vectors are Hadamard-rotated (`vmath::hadamard`). True for the

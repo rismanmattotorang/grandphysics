@@ -2,6 +2,8 @@
 
 GrandPhysics comes in three forms that share one simulator. The **player** runs in a browser. The **IDE** adds Lean source and proof goals. The **`gp` command** checks scenes, searches libraries and serves tools to agents.
 
+![The gallery of scenes in the player](../images/player-gallery.jpg)
+
 ## Play now
 
 Open the [player](https://rismanmattotorang.github.io/grandphysics/play/). Pick *Orbits and vis-viva* and answer its question before you move a slider.
@@ -61,5 +63,7 @@ Without that step, Lean compiles Mathlib when the first file opens, and this tak
 
 - [Use the player](player.md)
 - [Use the IDE](ide.md)
+- [Teach with it](teach.md)
+- [Explore with it](research.md)
 - [Write a scene](scene-files.md)
 - [Work with agents](agents.md)

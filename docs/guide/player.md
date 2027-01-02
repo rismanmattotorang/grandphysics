@@ -4,6 +4,8 @@
 
 Most scenes open with a question such as "You make the orbit four times as wide. What happens to the period?" Choose an answer. The player then runs both cases, draws the old one in grey behind the new one, and shows the two numbers. The right answer comes from the simulator.
 
+![A question with its answer and both runs](../images/player-question.jpg)
+
 ## Compare runs
 
 *Keep this run* freezes the current motion. Move a slider, and the kept run stays on the stage in grey and in the charts as dashed lines.
@@ -18,6 +20,8 @@ The *Laws* tab lists each law with its measured error and its tolerance. The *Le
 
 ## Read the library
 
+![A theorem with its statement, explanation and uses](../images/player-library.jpg)
+
 Press `L`, or choose *Library*. Every declaration of the cloned libraries is there, sorted by area, whether a scene draws it or not. Search by words of the name or the module, for example `hydrogen energy`. Each line opens to
 
 - the **statement**,
@@ -30,6 +34,8 @@ The address of a declaration is `#library/` and its name, so you can send it to 
 
 ## See how physics hangs together
 
+![The map of the whole library](../images/player-map.jpg)
+
 Press `M`, or choose *see them on a map*. Each dot is a theorem, a definition, a concept or a simulation. Things that use each other lie close together, and what many others use is larger. Drag to move, scroll or pinch to come closer, and choose a dot.
 
 - **Find a thing** takes you to any name, such as `entropy`.
@@ -37,7 +43,7 @@ Press `M`, or choose *see them on a map*. Each dot is a theorem, a definition, a
 - **Find the way to** tells how two things are connected. From the simple pendulum to the hydrogen atom it goes through angular momentum, and each step says why it is there.
 - **Colour by depth** shows what stands on few others, and what stands on a long chain.
 
-In the terminal, `gp know way scene:simple-pendulum scene:hydrogen` prints the same way with the file and line of each step, and `gp know open` lists the statements whose proof is not complete, those that carry the most first.
+In the terminal, `gp know way scene:simple-pendulum scene:hydrogen` prints the same way with the file and line of each step, and `gp know open` lists what the libraries have not proved yet.
 
 ## Share
 

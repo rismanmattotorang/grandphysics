@@ -1,4 +1,4 @@
-//! Gives the agent panel the GrandPhysics tools, with nothing to install: the
+//! Gives the agent panel the physics assistant and the GrandPhysics tools, with nothing to install: the
 //! IDE starts a second copy of itself that only serves them.
 
 use anyhow::Result;
@@ -10,6 +10,8 @@ use project::worktree_store::WorktreeStore;
 use std::{path::PathBuf, sync::Arc};
 
 const FLAG: &str = "--gp-mcp";
+/// The physics assistant. `agent_servers` in the default settings starts it.
+const AGENT: &str = "--gp-agent";
 
 struct Tools;
 
@@ -42,10 +44,17 @@ pub fn register(cx: &mut App) {
     });
 }
 
-/// Serves the tools and returns true when this process was started for that.
+/// Serves the tools or the assistant, and returns true when this process was started for that.
 pub fn serve_if_invoked() -> bool {
     let mut args = std::env::args_os().skip(1);
-    if args.next().is_none_or(|a| a != FLAG) {
+    let first = args.next();
+    if first.as_ref().is_some_and(|a| a == AGENT) {
+        if let Err(error) = gp_agent::acp::run() {
+            eprintln!("{error}");
+        }
+        return true;
+    }
+    if first.is_none_or(|a| a != FLAG) {
         return false;
     }
     let root = args.next().map_or_else(|| PathBuf::from("."), PathBuf::from);

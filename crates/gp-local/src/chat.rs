@@ -103,6 +103,8 @@ pub enum Stop {
     Tools,
     /// The answer reached `max_tokens` or the end of the context.
     Length,
+    /// The model wrote the same words over and over, so the engine stopped it.
+    Circles,
     Cancelled,
 }
 

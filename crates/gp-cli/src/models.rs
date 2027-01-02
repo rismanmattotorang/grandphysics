@@ -125,7 +125,12 @@ pub fn set_model(s: &mut Settings, model: String) -> Result<()> {
     Ok(())
 }
 
-pub fn choose_ai(provider: Option<Provider>, model: Option<String>, server: Option<String>) -> Result<()> {
+pub fn choose_ai(
+    provider: Option<Provider>,
+    model: Option<String>,
+    server: Option<String>,
+    gpu: Option<bool>,
+) -> Result<()> {
     let mut s = settings();
     match provider {
         Some(p) => {
@@ -142,6 +147,11 @@ pub fn choose_ai(provider: Option<Provider>, model: Option<String>, server: Opti
             }
         }
     }
+    if let Some(on) = gpu {
+        ensure!(provider.is_none(), "--gpu goes with `gp ai use local`");
+        ensure!(!on || cfg!(feature = "gpu"), "this program was built without support for graphics processors");
+        s.local.gpu = on;
+    }
     if let Some(m) = model {
         set_model(&mut s, m)?;
     }
@@ -153,7 +163,12 @@ pub fn status() -> Result<()> {
     let s = settings();
     match (s.mode, s.local.engine) {
         (Mode::Local, Engine::BuiltIn) => match chat::local_choice(&s, &Store::default()) {
-            Ok(m) => println!("Local AI with {}. Nothing leaves this machine.", m.name),
+            Ok(m) => {
+                println!("Local AI with {}. Nothing leaves this machine.", m.name);
+                if s.local.gpu {
+                    println!("A graphics processor reads prompts when it is faster.");
+                }
+            }
             Err(e) => println!("Local AI, not ready. {} Run `gp ai download`.", e.message),
         },
         (Mode::Local, Engine::Server) => println!("Local AI through the server at {}.", s.local.server_url),

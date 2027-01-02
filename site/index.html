@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GrandPhysics: see the law move, read why it holds</title>
-<meta name="description" content="An open-source IDE for relearning physics. Live simulations beside the Lean theorems they draw, and agents whose claims are checked.">
+<meta name="description" content="Learn, teach and explore physics with live simulations, the Lean theorems behind them, and an AI assistant that runs on your own computer and shows what its answers rest on.">
 <meta property="og:title" content="GrandPhysics">
 <meta property="og:description" content="See the law move. Read why it holds.">
 <meta property="og:image" content="https://rismanmattotorang.github.io/grandphysics/media/poster.jpg">
@@ -18,7 +18,9 @@
   <a class="brand" href="./" aria-label="GrandPhysics home"><img src="./media/logo-dark.svg" alt="GrandPhysics" width="168" height="32"></a>
   <nav aria-label="Main">
     <a href="#learn">Learn</a>
-    <a href="#agents">Agents</a>
+    <a href="#ask">Ask</a>
+    <a href="#map">Map</a>
+    <a href="#agents">Research</a>
     <a href="#scenes">Scenes</a>
     <a href="./docs/">Docs</a>
     <a href="./grandphysics.pdf">Paper</a>
@@ -31,7 +33,7 @@
   <section class="hero">
     <h1>See the law move.<br>Read why it holds.</h1>
     <div class="lead">
-      <p>GrandPhysics is an open-source IDE for relearning physics. Each simulation runs beside the Lean theorem it draws, and measures its own law while you change it.</p>
+      <p>GrandPhysics is an open-source place to learn, teach and explore physics. Each simulation runs beside the theorem it draws. An AI assistant on your own computer answers questions and shows what each answer rests on.</p>
       <p class="links"><a class="button" href="./play/">Open the player</a><a class="arrow" href="#film">Watch the film</a></p>
     </div>
   </section>
@@ -62,6 +64,12 @@
     </video>
   </section>
 
+  <section class="light uses" aria-label="Who it is for">
+    <div><h3>To learn</h3><p>Guess, watch, and read why. You need no Lean and no account.</p></div>
+    <div><h3>To teach</h3><p>Open a question on the projector, let the class vote, then run both cases. Send the exact setting as a link.</p></div>
+    <div><h3>To explore</h3><p>Sweep a model, test a guess, and try to prove it. What is proved and what is only measured stays apart.</p></div>
+  </section>
+
   <section class="light feature" id="learn">
     <header><h2>Guess first</h2><p>Each scene asks a question before it answers one. You choose, and both cases run over each other. Nobody marks the right option by hand: the simulator measures it.</p></header>
     <img src="./media/question.jpg" alt="A question about an orbit, answered, with both runs drawn over each other" loading="lazy">
@@ -75,18 +83,27 @@
     <img src="./media/ide.jpg" alt="The GrandPhysics IDE with Lean source, proof goals and a live scene" loading="lazy">
   </section>
 
-  <section class="evidence">
-    <h2>A convincing picture can be wrong. So we label the evidence.</h2>
+  <section class="ask" id="ask">
+    <header><h2>Ask it. Then see what the answer rests on.</h2>
+    <p>The assistant runs on your own processor. After one download it needs no network and no account, and your questions stay with you. A program works out the numbers and looks up the theorems, and the model explains them.</p></header>
+    <figure><img src="./media/ask.jpg" alt="The assistant in the IDE answers a question and lists the theorems, runs and calculations that it used" loading="lazy" width="1920" height="912"></figure>
     <div class="cols">
-      <div><h3>Proved</h3><p>The Lean kernel accepted the theorem, for real numbers and under its stated assumptions.</p></div>
-      <div><h3>Checked</h3><p>The simulator measured the error of the law on this run and compared it with a stated tolerance.</p></div>
-      <div><h3>Drawn</h3><p>Pixels. Good for intuition and nothing more.</p></div>
+      <div><h3>On your computer</h3><p>A model of 1.6 GB, chosen to fit your memory. A free choice of five others.</p></div>
+      <div><h3>With its grounds</h3><p>Each answer ends with theorems, runs and calculations, or with the words “not checked”. The program writes that list, not the model.</p></div>
+      <div><h3>Or in the cloud</h3><p>Add a key for Claude, OpenAI, OpenRouter or DeepSeek if you want a larger model. It stays in the keychain of your system.</p></div>
     </div>
+  </section>
+
+  <section class="sky" id="map">
+    <a href="./play/#map"><img src="./media/map.jpg" alt="A map of 36,479 theorems, definitions, concepts and simulations, with names of areas such as quantum mechanics and relativity" loading="lazy" width="1920" height="912"></a>
+    <header><h2>All of it, on one map.</h2>
+    <p>Every theorem, definition, concept and simulation of the library is a dot, and what uses each other lies close together. Choose two, and the map tells how they are connected. A pendulum reaches the hydrogen atom through angular momentum.</p>
+    <p class="links"><a class="button" href="./play/#map">Open the map</a><a class="arrow" href="./play/#map/scene:simple-pendulum%20to%20scene:hydrogen">Follow that way</a></p></header>
   </section>
 
   <section class="agents" id="agents">
     <header><h2>Agents propose.<br>The simulator and the kernel decide.</h2>
-    <p>Ten tools let an agent run scenes, sweep parameters, search Lean libraries and submit proofs. None of them returns a number that a language model made up. They work in the IDE and in any client of the Model Context Protocol.</p></header>
+    <p>Twelve tools let an agent run scenes, sweep parameters, search Lean libraries and submit proofs. None of them returns a number that a language model made up. They work in the IDE and in any client of the Model Context Protocol.</p></header>
     <table>
       <thead><tr><th>Role</th><th>What you use it for</th><th>What stops it from fooling you</th></tr></thead>
       <tbody>
@@ -105,15 +122,24 @@
     <div class="grid"></div>
   </section>
 
+  <section class="evidence">
+    <h2>A convincing picture can be wrong. So we label the evidence.</h2>
+    <div class="cols">
+      <div><h3>Proved</h3><p>The Lean kernel accepted the theorem, for real numbers and under its stated assumptions.</p></div>
+      <div><h3>Checked</h3><p>The simulator measured the error of the law on this run and compared it with a stated tolerance.</p></div>
+      <div><h3>Drawn</h3><p>Pixels. Good for intuition and nothing more.</p></div>
+    </div>
+  </section>
+
   <section class="numbers">
     <h2>Measured, not promised</h2>
     <dl>
       <div><dt>to compute a frame of the slowest scene, median</dt><dd>0.26 ms</dd></div>
-      <div><dt>to index all 2,024 modules of PhysLib</dt><dd>0.10 s</dd></div>
       <div><dt>law checks on the built-in scenes, all passing</dt><dd>122</dd></div>
+      <div><dt>questions answered correctly by the local assistant, none of them used for tuning</dt><dd>31 of 35</dd></div>
       <div><dt>design decisions proved in Lean before they were built</dt><dd>8</dd></div>
     </dl>
-    <p>Times are from a cloud machine with four Xeon cores at 2.3 GHz and no GPU. Whether people learn more with GrandPhysics has not been studied yet. <a href="./grandphysics.pdf">The paper</a> lists what is still open.</p>
+    <p>Times are from a cloud machine with four Xeon cores at 2.3 GHz and no GPU. Whether people learn more with GrandPhysics has not been studied yet. <a href="./grandphysics.pdf">The paper</a> lists what is still open, and we wrote the questions ourselves.</p>
   </section>
 
   <section class="light start" id="start">
@@ -128,9 +154,9 @@
 
 <footer>
   <img src="./media/logo-dark.svg" alt="GrandPhysics" width="168" height="32">
-  <p>Made by the Gaussian R&amp;D Team at <a href="https://gaussian.id">Gaussian.id</a>, #1 Digital Twin company in Indonesia.</p>
+  <p>Made by the Gaussian AI R&amp;D Team of <a href="https://gaussian.id">Gaussian.id</a>, #1 Digital Twin company in Indonesia. The local assistant runs on the engine of <a href="https://github.com/rismanmattotorang/nafsaql">Nafs-Aql</a>.</p>
   <p>GrandPhysics code is under the MIT license. The IDE follows Zed's GPL-3.0-or-later.</p>
-  <nav aria-label="Footer"><a href="./docs/">Docs</a><a href="./docs/specification.html">Specification</a><a href="./docs/roadmap.html">Roadmap</a><a href="./grandphysics.pdf">Paper</a><a href="https://github.com/rismanmattotorang/grandphysics">GitHub</a></nav>
+  <nav aria-label="Footer"><a href="./docs/">Docs</a><a href="./docs/specification.html">Specification</a><a href="./grandphysics.pdf">Paper</a><a href="https://github.com/rismanmattotorang/grandphysics">GitHub</a></nav>
 </footer>
 </body>
 </html>

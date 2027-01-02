@@ -14,6 +14,8 @@ pub struct Layout {
     template: Template,
     /// The template opens the reasoning itself, and the model cannot do without it.
     always_thinks: bool,
+    /// Nanbeige: the template opens the reasoning itself, and every earlier answer has a reasoning block.
+    nanbeige: bool,
 }
 
 const JSON_TOOLS: &str = "\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>";
@@ -22,12 +24,16 @@ const XML_TOOLS: &str = "\n</tools>\n\nTool usage guidelines:\n- You may call ze
 impl Layout {
     /// `source` is the template inside the model file.
     pub fn new(template: Template, source: &str) -> Self {
-        Self { template, always_thinks: source.contains(r"<|im_start|>assistant\n<think>\n") }
+        Self {
+            template,
+            always_thinks: source.contains(r"<|im_start|>assistant\n<think>\n"),
+            nanbeige: source.contains("tool_call_format"),
+        }
     }
 
     /// Whether the model starts in its reasoning, so that the first words are not the answer.
     pub fn opens_thinking(&self, thinking: bool) -> bool {
-        self.always_thinks || (thinking && self.template == Template::MiniCpm5)
+        self.always_thinks || (thinking && (self.nanbeige || self.template == Template::MiniCpm5))
     }
 
     pub fn can_skip_thinking(&self) -> bool {
@@ -81,7 +87,7 @@ impl Layout {
                     let reasoning = if i > turn { m.reasoning.trim_matches('\n') } else { "" };
                     if !reasoning.is_empty() {
                         s.push_str(&format!("<think>\n{reasoning}\n</think>\n\n"));
-                    } else if self.xml() {
+                    } else if self.xml() || self.nanbeige {
                         s.push_str("<think>\n\n</think>\n\n");
                     }
                     s.push_str(m.text.trim_start_matches('\n'));
@@ -272,6 +278,8 @@ pub fn parse_calls(raw: &str, tools: &[ToolSpec]) -> Vec<ToolCall> {
                     after.split_at(end)
                 }
             };
+            // Nanbeige writes a value on lines of its own.
+            let value = value.strip_prefix('\n').map_or(value, |v| v.strip_suffix('\n').unwrap_or(v));
             args.insert(key.to_owned(), Value::String(value.to_owned()));
             p = next;
         }
@@ -452,6 +460,30 @@ mod tests {
     }
 
     #[test]
+    fn nanbeige_matches_its_template() {
+        let l = Layout::new(Template::Qwen3, "{%- set tool_call_format = tool_call_format if ... enable_thinking");
+        let call = ToolCall { id: "1".into(), name: "run_scene".into(), args: json!({"scene": "orbit"}) };
+        let mut a = Message::assistant("");
+        a.reasoning = "Look.".into();
+        a.calls = vec![call.clone()];
+        let m = [
+            Message::system("S"),
+            Message::user("Hi"),
+            Message::assistant("Hello."),
+            Message::user("Run"),
+            a,
+            Message::tool(&call, "{}"),
+        ];
+        assert_eq!(
+            l.render(&m, &[], true),
+            "<|im_start|>system\nS<|im_end|>\n<|im_start|>user\nHi<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nHello.<|im_end|>\n\
+             <|im_start|>user\nRun<|im_end|>\n<|im_start|>assistant\n<think>\nLook.\n</think>\n\n<tool_call>\n{\"name\": \"run_scene\", \"arguments\": {\"scene\":\"orbit\"}}\n</tool_call><|im_end|>\n\
+             <|im_start|>user\n<tool_response>\n{}\n</tool_response><|im_end|>\n<|im_start|>assistant\n<think>\n"
+        );
+        assert!(l.render(&m[..2], &[], false).ends_with("<|im_start|>assistant\n<think>\n\n</think>\n\n"));
+    }
+
+    #[test]
     fn reasoning_answer_and_calls_are_separated() {
         let (m, seen) = read(
             "I need a <b>run</b>.\n</think>\n\nRunning.\n<function name=\"run_scene\"><param name=\"scene\">orbit</param><param name=\"t\">2.5</param></function>",
@@ -474,6 +506,7 @@ mod tests {
             "```json\n{\"name\": \"run_scene\", \"arguments\": {\"scene\": \"orbit\", \"params\": {\"e\": 0.5}}}\n```",
             "<function name=\"run_scene\"><param name=\"scene\">orbit</param><param name=\"params\">{\"e\": 0.5}</param></function>",
             "<function=run_scene><parameter=scene>orbit</parameter><parameter=params>{\"e\": 0.5}</parameter></function>",
+            "<tool_call>\n<function=run_scene>\n<parameter=scene>\norbit\n</parameter>\n<parameter=params>\n{\"e\": 0.5}\n</parameter>\n</function>\n</tool_call>",
             "<function name=\"run_scene\">{\"scene\": \"orbit\", \"params\": {\"e\": 0.5}}</function>",
         ] {
             let (m, _) = read(s, false);

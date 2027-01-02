@@ -17,10 +17,28 @@
     "source": "https://huggingface.co/openbmb/MiniCPM5-2B"
   },
   {
+    "id": "nanbeige43-3b",
+    "name": "Nanbeige4.3 3B",
+    "maker": "Nanbeige Lab",
+    "about": "The highest scores of its size in mathematics, science and the use of tools. It runs its layers twice, so it writes more than three times slower than MiniCPM5 2B.",
+    "repo": "Nanbeige/Nanbeige4.3-3B-GGUF",
+    "revision": "fe50591c889c2beeb957f0bc39a9bec23783846f",
+    "file": "Nanbeige4.3-3B-Q4_K_M.gguf",
+    "bytes": 2793675360,
+    "sha256": "13e6af49c47760a4f05cb438ca6d0828ff351f937e9f3fd78ae87a54b23c67d8",
+    "license": "Apache-2.0",
+    "parameters": "3B",
+    "passes": 2,
+    "kv_bytes_per_token": 180224,
+    "tools": true,
+    "scores": [["AIME 2026", 95.1], ["GPQA Diamond", 89.4], ["IMO", 75.9]],
+    "source": "https://huggingface.co/Nanbeige/Nanbeige4.3-3B"
+  },
+  {
     "id": "minicpm5-1b",
     "name": "MiniCPM5 1B",
     "maker": "OpenBMB",
-    "about": "For machines with little memory. Quick, but it makes more mistakes.",
+    "about": "For machines with little memory. Quick, but it makes more mistakes. It gets no tools, because it answered more questions right without them.",
     "repo": "openbmb/MiniCPM5-1B-GGUF",
     "revision": "5385560dd3e232bcc3577fd9442c332cad2facbd",
     "file": "MiniCPM5-1B-Q4_K_M.gguf",
@@ -29,7 +47,7 @@
     "license": "Apache-2.0",
     "parameters": "1B",
     "kv_bytes_per_token": 24576,
-    "tools": true,
+    "tools": false,
     "scores": [],
     "source": "https://huggingface.co/openbmb/MiniCPM5-1B"
   },

@@ -124,10 +124,10 @@ The research is in [`docs/research/hybrid-ai.md`](docs/research/hybrid-ai.md).
 
 ## Phase 9. Agents
 
-- [ ] One assistant for local and cloud models, in the IDE's agent panel and as `gp ask`
-- [ ] A harness for small models: routing, evidence, repair of tool calls, and a gate that checks the answer
-- [ ] Memory of the conversation and the learner, which the learner can read and delete
-- [ ] A set of physics questions with known answers, and the measured gap between setups
+- [x] One assistant for local and cloud models, in the IDE's agent panel and as `gp ask`
+- [x] A harness for small models: evidence, few tools, repair of tool calls, and a gate that checks the answer
+- [x] Memory of the conversation and the learner, which the learner can read and delete
+- [x] 140 physics questions with known answers, and what the harness changes: on 35 unseen ones the 2B model goes from 23 to 31 right, and the 1B model from 8 to 28. The cloud was tested with mocks only, because the project has no keys.
 
 **Acceptance.** The report states what was measured with real models and what with mocks.
 
@@ -151,8 +151,13 @@ The research is in [`docs/research/hybrid-ai.md`](docs/research/hybrid-ai.md).
 ## Phase 12. Faster engine
 
 - [x] NEON kernels for Apple silicon and other ARM machines, equal to the portable code to the last bit
-- [ ] The looped architecture of Nanbeige4.3 3B
-- [ ] GPU kernels with a tested CPU fallback
+- [x] The looped architecture of Nanbeige4.3 3B, compared with llama.cpp
+- [x] Prompts read four weight rows at a time on Intel and AMD processors, a third faster and equal to the former code to the last bit
+- [ ] The same for ARM
+- [x] Prompts read by a graphics processor through Vulkan, Metal or Direct3D 12, with the processor as a tested fallback
+- [x] The same on a real one: an AMD Radeon Pro 555X through Metal reads 98 to 108 tokens a second, against 63 to 69 on the four busy cores beside it
+- [ ] Graphics processors of other makers. Until they are tested it is off, and `gp ai use local --gpu on` turns it on
+- [ ] The graphics processor for the assistant inside the IDE
 
 ## Later
 
@@ -161,7 +166,7 @@ These need something that development in the cloud cannot supply.
 | Item | Needs |
 |---|---|
 | Signed and notarized macOS application | An Apple developer account |
-| GPU timings, CUDA and ROCm kernels | A machine with the hardware |
+| CUDA and ROCm kernels | A machine with the hardware |
 | TPU backend through PJRT | Access to a TPU |
 | Success rates of AI authors | A budget for model calls |
 | Study with learners | Participants and an approved protocol |

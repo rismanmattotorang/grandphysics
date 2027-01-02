@@ -16,6 +16,7 @@ GrandPhysics is an IDE for relearning physics: Zed with a *Stage* that animates 
 | `crates/smiley-core` | The engine that runs local models, copied from Nafs-Aql. Mark each change with `// grandphysics:`. |
 | `crates/gp-local` | Local models: the list (`models.json`), the machine, downloads, prompts, and the engine's thread |
 | `crates/gp-ai` | One interface to local and cloud models, settings (`ai.json`), keys in the keychain, the list of cloud models (`cloud.json`), screen, kernel gate, repair loop |
+| `crates/gp-agent` | The assistant: one harness for local and cloud models, answer checks, memory, the Agent Client Protocol server. `docs/agents.md` explains it, `eval/questions.json` measures it (`gp ai eval`). |
 | `crates/gp-mcp` | The tool server for agents (`gp mcp`), its five roles, and the store of Lean files and scenes |
 | `crates/gp-wasm` | The simulator for the browser |
 | `crates/gp-cli` | The `gp` command, and the data of the Library page (`src/library.rs`) |
@@ -23,7 +24,7 @@ GrandPhysics is an IDE for relearning physics: Zed with a *Stage* that animates 
 | `ide/grandphysics.patch`, `ide/overlay` | Our changes to Zed and the brand files that replace Zed's |
 | `ide/bundle-*.sh` | Pack the IDE for macOS, Linux and Windows. `.github/workflows/ide.yml` builds, starts and tests all of them. |
 | `web`, `desktop` | React player and its Tauri window |
-| `site` | The website: landing page, film (`site/film`), and `docs.mjs`, which renders `docs/guide`, `SPECS.md` and `ROADMAP.md`. `npm run site` in `web` builds it, and `site/check.mjs` tests the published copy. |
+| `site` | The website: landing page, film and pictures (`site/film`), and `docs.mjs`, which renders `docs/guide` and `SPECS.md`. `npm run site` in `web` builds it, and `site/check.mjs` tests the published copy. |
 | `lean` | Design propositions P1 to P8, and the exporter `GPExport.lean`. `.github/workflows/index.yml` runs it on all of PhysLib. |
 | `verified` | Rust translated to Lean by Charon and Aeneas, with proofs in `lean/Specs.lean` |
 | `zed` | Patched Zed checkout. Ignored by git. Never commit it. |

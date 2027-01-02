@@ -8,7 +8,7 @@ use gp_ai::{Mode, Provider, Settings, chat, meter};
 use gp_local::store::{State, size};
 use gp_local::{Cancel, Fit, Machine, ModelSpec, Store, Thinking, catalog};
 use gpui::{
-    AnyElement, App, Context, Entity, EventEmitter, FocusHandle, Focusable, Global, Render, ScrollHandle, Subscription,
+    AnyElement, App, Context, Entity, EventEmitter, FocusHandle, Focusable, Global, PromptLevel, Render, ScrollHandle, Subscription,
     Task, Window, div, px,
 };
 use std::collections::BTreeMap;
@@ -98,6 +98,7 @@ impl Assistant {
 
     /// Measures the machine, looks for models and asks the keychain, all off the interface thread.
     fn look(&mut self, cx: &mut Context<Self>) {
+        self.settings = Settings::load(&Settings::path()).0;
         let machine = self.machine.clone();
         let work = cx.background_spawn(async move {
             let machine = machine.unwrap_or_else(Machine::detect);
@@ -129,6 +130,8 @@ impl Assistant {
     }
 
     fn change(&mut self, cx: &mut Context<Self>, change: impl FnOnce(&mut Settings)) {
+        // The agent panel changes the same file.
+        self.settings = Settings::load(&Settings::path()).0;
         change(&mut self.settings);
         self.settings = std::mem::take(&mut self.settings).cleaned();
         self.file_note = self
@@ -804,7 +807,7 @@ impl Render for AiSettingsView {
                         cx,
                         |s, on| s.privacy.remember = on,
                     ))
-                    .child(h_flex().child(
+                    .child(h_flex().gap_2().child(
                         Button::new("folder", "Show the files")
                             .style(ButtonStyle::Outlined)
                             .tab_index(0isize)
@@ -813,6 +816,25 @@ impl Render for AiSettingsView {
                                 let dir = gp_local::store::home();
                                 std::fs::create_dir_all(&dir).ok();
                                 cx.reveal_path(&dir.join("ai.json"));
+                            }),
+                    ).child(
+                        Button::new("forget", "Delete conversations and memory…")
+                            .style(ButtonStyle::Outlined)
+                            .tab_index(0isize)
+                            .on_click(|_, window, cx| {
+                                let sure = window.prompt(
+                                    PromptLevel::Warning,
+                                    "Delete all conversations and what the assistant remembers about you?",
+                                    Some("Models, keys and settings stay. This cannot be undone."),
+                                    &["Delete", "Keep"],
+                                    cx,
+                                );
+                                cx.background_spawn(async move {
+                                    if sure.await == Ok(0) {
+                                        gp_agent::acp::forget_everything(&gp_local::store::home());
+                                    }
+                                })
+                                .detach();
                             }),
                     )),
             );
