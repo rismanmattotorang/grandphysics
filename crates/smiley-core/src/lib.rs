@@ -38,6 +38,8 @@ pub mod sample;
 pub mod serve;
 pub mod session;
 #[cfg(target_arch = "x86_64")]
+mod avx512;
+#[cfg(target_arch = "x86_64")]
 pub mod simd;
 pub mod suffix;
 pub mod telem;
@@ -110,6 +112,9 @@ pub fn simd_name() -> &'static str {
     #[cfg(target_arch = "x86_64")]
     {
         if std::arch::is_x86_feature_detected!("avx2") {
+            if avx512::have_vnni() {
+                return "avx2+avx512vnni";
+            }
             if std::arch::is_x86_feature_detected!("fma") {
                 return "avx2+fma";
             }

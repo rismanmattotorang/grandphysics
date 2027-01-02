@@ -665,6 +665,7 @@ unsafe fn q4k_acts<const T: usize>(
 #[target_feature(enable = "avx2,fma,f16c")]
 unsafe fn wide_k<const Q5: bool>(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
     let pf = prefetch_distance();
+    let vnni = crate::avx512::have_vnni();
     let n = acts.len();
     debug_assert!(n <= MAX_WIDE && acts.iter().all(|a| !a.qk.is_empty()));
     let lownib = _mm256_set1_epi8(0x0F);
@@ -689,29 +690,30 @@ unsafe fn wide_k<const Q5: bool>(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
                 q4h[j] = _mm256_or_si256(q4h[j], q5k_high_bits(blk, 2 * j + 1));
             }
         }
-        let mut t = 0;
-        while t < n {
-            let tw = (n - t).min(TILE);
-            let mut sumi = [_mm256_setzero_si256(); 4];
-            match tw {
-                4 => q4k_acts::<4>(&q4l, &q4h, &sc, &acts[t..], sb, &mut sumi),
-                3 => q4k_acts::<3>(&q4l, &q4h, &sc, &acts[t..], sb, &mut sumi),
-                2 => q4k_acts::<2>(&q4l, &q4h, &sc, &acts[t..], sb, &mut sumi),
-                _ => q4k_acts::<1>(&q4l, &q4h, &sc, &acts[t..], sb, &mut sumi),
+        // grandphysics: the sums of all activations first, so that the AVX-512 kernel can take its own tiles.
+        let mut sums = [_mm256_setzero_si256(); MAX_WIDE];
+        if vnni {
+            let scale = |j: usize| {
+                let of = |k: usize| _mm256_set1_epi16(sc[k] as i16);
+                crate::avx512::join_scales(of(2 * j), of(2 * j + 1))
+            };
+            let codes = |j: usize| crate::avx512::join(q4l[j], q4h[j]);
+            let codes = [codes(0), codes(1), codes(2), codes(3)];
+            crate::avx512::sums(&codes, &[scale(0), scale(1), scale(2), scale(3)], acts, sb, &mut sums);
+        } else {
+            for (t, sumi) in (0..n).step_by(TILE).zip(sums.chunks_exact_mut(TILE)) {
+                let sumi = sumi.try_into().unwrap();
+                match (n - t).min(TILE) {
+                    4 => q4k_acts::<4>(&q4l, &q4h, &sc, &acts[t..], sb, sumi),
+                    3 => q4k_acts::<3>(&q4l, &q4h, &sc, &acts[t..], sb, sumi),
+                    2 => q4k_acts::<2>(&q4l, &q4h, &sc, &acts[t..], sb, sumi),
+                    _ => q4k_acts::<1>(&q4l, &q4h, &sc, &acts[t..], sb, sumi),
+                }
             }
-            for u in 0..tw {
-                let a = &acts[t + u];
-                acc[t + u] = q4k_fold(
-                    acc[t + u],
-                    sumi[u],
-                    mins16,
-                    a.bsums.as_ptr().add(sb * 16),
-                    dv,
-                    dminv,
-                    a.dk[sb],
-                );
-            }
-            t += tw;
+        }
+        for (b, a) in acts.iter().enumerate() {
+            let bsums = a.bsums.as_ptr().add(sb * 16);
+            acc[b] = q4k_fold(acc[b], sums[b], mins16, bsums, dv, dminv, a.dk[sb]);
         }
     }
     for b in 0..n {
@@ -746,6 +748,7 @@ unsafe fn q6k_acts<const T: usize>(
 #[target_feature(enable = "avx2,fma,f16c")]
 unsafe fn wide_q6_k(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
     let pf = prefetch_distance();
+    let vnni = crate::avx512::have_vnni();
     let n = acts.len();
     debug_assert!(n <= MAX_WIDE && acts.iter().all(|a| !a.qk.is_empty()));
     let lownib = _mm256_set1_epi8(0x0F);
@@ -778,28 +781,29 @@ unsafe fn wide_q6_k(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
                 codes[c * 4 + g] = _mm256_or_si256(low, _mm256_slli_epi16(hbits, 4));
             }
         }
-        let mut t = 0;
-        while t < n {
-            let tw = (n - t).min(TILE);
-            let mut sumi = [_mm256_setzero_si256(); 4];
-            match tw {
-                4 => q6k_acts::<4>(&codes, &scales, &acts[t..], sb, &mut sumi),
-                3 => q6k_acts::<3>(&codes, &scales, &acts[t..], sb, &mut sumi),
-                2 => q6k_acts::<2>(&codes, &scales, &acts[t..], sb, &mut sumi),
-                _ => q6k_acts::<1>(&codes, &scales, &acts[t..], sb, &mut sumi),
+        // grandphysics: the sums of all activations first, so that the AVX-512 kernel can take its own tiles.
+        let mut sums = [_mm256_setzero_si256(); MAX_WIDE];
+        if vnni {
+            let code = |j: usize| crate::avx512::join(codes[2 * j], codes[2 * j + 1]);
+            let scale = |j: usize| crate::avx512::join_scales(scales[2 * j], scales[2 * j + 1]);
+            let codes = [code(0), code(1), code(2), code(3)];
+            crate::avx512::sums(&codes, &[scale(0), scale(1), scale(2), scale(3)], acts, sb, &mut sums);
+        } else {
+            for (t, sumi) in (0..n).step_by(TILE).zip(sums.chunks_exact_mut(TILE)) {
+                let sumi = sumi.try_into().unwrap();
+                match (n - t).min(TILE) {
+                    4 => q6k_acts::<4>(&codes, &scales, &acts[t..], sb, sumi),
+                    3 => q6k_acts::<3>(&codes, &scales, &acts[t..], sb, sumi),
+                    2 => q6k_acts::<2>(&codes, &scales, &acts[t..], sb, sumi),
+                    _ => q6k_acts::<1>(&codes, &scales, &acts[t..], sb, sumi),
+                }
             }
-            for u in 0..tw {
-                let a = &acts[t + u];
-                let bs = _mm256_loadu_si256(a.bsums.as_ptr().add(sb * 16) as *const __m256i);
-                let off = _mm256_slli_epi32(_mm256_madd_epi16(sc16, bs), 5);
-                let v = _mm256_sub_epi32(sumi[u], off);
-                acc[t + u] = _mm256_fmadd_ps(
-                    _mm256_cvtepi32_ps(v),
-                    _mm256_set1_ps(d * a.dk[sb]),
-                    acc[t + u],
-                );
-            }
-            t += tw;
+        }
+        for (b, a) in acts.iter().enumerate() {
+            let bs = _mm256_loadu_si256(a.bsums.as_ptr().add(sb * 16) as *const __m256i);
+            let off = _mm256_slli_epi32(_mm256_madd_epi16(sc16, bs), 5);
+            let v = _mm256_sub_epi32(sums[b], off);
+            acc[b] = _mm256_fmadd_ps(_mm256_cvtepi32_ps(v), _mm256_set1_ps(d * a.dk[sb]), acc[b]);
         }
     }
     for b in 0..n {

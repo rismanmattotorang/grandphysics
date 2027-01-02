@@ -175,7 +175,7 @@ fn sane(fmt: Format, w: &mut [u8]) {
     for blk in w.chunks_exact_mut(fmt.block_bytes()) {
         match fmt {
             Format::Q8_0 | Format::Q5_0 => fix(blk, 0),
-            Format::Q4_K => {
+            Format::Q4_K | Format::Q5_K => {
                 fix(blk, 0);
                 fix(blk, 2);
             }
@@ -215,6 +215,31 @@ fn batched_kernels_match_the_scalar_specification_at_every_batch_width() {
                     got[b]
                 );
             }
+        }
+    }
+}
+
+/// grandphysics: the kernels for a prompt take tiles of eight on AVX-512 and of four on AVX2. Their integers and the
+/// order of their floats are the same as in the tiled kernels, so a prompt reads the same on every machine.
+#[test]
+fn a_wide_batch_equals_its_tiles_to_the_last_bit() {
+    use smiley_core::quant::dot_batch;
+    for fmt in [Format::Q4_K, Format::Q5_K, Format::Q6_K] {
+        let n = 2048;
+        let mut w = prng_bytes(0xFACE, row_bytes(fmt, n));
+        sane(fmt, &mut w);
+        for nb in [5usize, 8, 13, 31, 128] {
+            let mut acts: Vec<QuantAct> = (0..nb).map(|i| activations(n, 77 + i as u64 * 7919)).collect();
+            // The largest numbers that the quantiser can give.
+            acts[0].fill(&vec![-3.0; n]);
+            acts[1].fill(&vec![3.0; n]);
+            let (mut wide, mut tiled) = (vec![0.0f32; nb], vec![0.0f32; nb]);
+            dot_batch(fmt, &w, &acts, &mut wide);
+            for (a, out) in acts.chunks(4).zip(tiled.chunks_mut(4)) {
+                dot_batch(fmt, &w, a, out);
+            }
+            let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+            assert_eq!(bits(&wide), bits(&tiled), "{} nb={nb}", fmt.label());
         }
     }
 }
