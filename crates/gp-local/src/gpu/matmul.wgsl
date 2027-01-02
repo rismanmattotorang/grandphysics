@@ -13,7 +13,9 @@ struct Mat { blocks: u32, rows: u32, add: u32, a: u32 }
 @group(0) @binding(6) var<storage, read_write> y: array<f32>;
 
 fn dots(c: u32, x: vec4<u32>) -> vec4<i32> {
-    return vec4<i32>(dot4I8Packed(c, x.x), dot4I8Packed(c, x.y), dot4I8Packed(c, x.z), dot4I8Packed(c, x.w));
+    // Each call reads `k` again. With one value for all four, wgpu 31 writes a Metal program that names a variable twice.
+    var k = c;
+    return vec4<i32>(dot4I8Packed(k, x.x), dot4I8Packed(k, x.y), dot4I8Packed(k, x.z), dot4I8Packed(k, x.w));
 }
 
 fn part(word: u32, at: u32) -> i32 {

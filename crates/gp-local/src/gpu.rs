@@ -10,6 +10,7 @@ use smiley_core::gguf::{Format, f16};
 use smiley_core::kv::{KvCache, KvPrec};
 use smiley_core::model::{Matrix, Model};
 use smiley_core::offload::Offload;
+use std::sync::{Arc, Mutex, PoisonError};
 use wgpu::util::DeviceExt;
 
 /// Tokens in one pass, the same as the engine's chunk.
@@ -22,6 +23,19 @@ const QUANTISE: &str = include_str!("gpu/quantise.wgsl");
 const ATTENTION: &str = include_str!("gpu/attention.wgsl");
 
 type Buffer = wgpu::Buffer;
+
+/// The first thing that went wrong on the device, whenever the driver says it.
+#[derive(Clone, Default)]
+struct Wrong(Arc<Mutex<Option<String>>>);
+
+impl Wrong {
+    fn say(&self, e: String) {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).get_or_insert(e);
+    }
+    fn heard(&self) -> Option<String> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).clone()
+    }
+}
 
 struct Kernels {
     nibbles: wgpu::ComputePipeline,
@@ -64,6 +78,7 @@ pub struct Gpu {
     cache: Vec<[Buffer; 2]>,
     passes: Vec<Vec<Pass>>,
     back: Buffer,
+    wrong: Wrong,
     /// What the device holds: the cache's stamp, and the positions that are filled.
     holds: (u64, usize),
 }
@@ -95,16 +110,28 @@ impl Gpu {
             },
             ..Default::default()
         }))?;
-        let scope = device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
-        let wrong = device.push_error_scope(wgpu::ErrorFilter::Validation);
-        let gpu = Self::build(format!("{} ({:?})", info.name, info.backend), device, queue, model, context);
-        if let Some(e) = pollster::block_on(wrong.pop()).or(pollster::block_on(scope.pop())) {
-            bail!("the model does not fit {}: {e}", info.name);
+        // Without this, an error of the driver would end the program.
+        let wrong = Wrong::default();
+        let heard = wrong.clone();
+        device.on_uncaptured_error(Arc::new(move |e| heard.say(e.to_string())));
+        let heard = wrong.clone();
+        device.set_device_lost_callback(move |_, why| heard.say(format!("the device was lost: {why}")));
+        let gpu =
+            Self::build(format!("{} ({:?})", info.name, info.backend), device, queue, model, context, wrong.clone());
+        match wrong.heard() {
+            Some(e) => bail!("{}: {e}", info.name),
+            None => gpu,
         }
-        gpu
     }
 
-    fn build(name: String, device: wgpu::Device, queue: wgpu::Queue, model: &Model, context: usize) -> Result<Self> {
+    fn build(
+        name: String,
+        device: wgpu::Device,
+        queue: wgpu::Queue,
+        model: &Model,
+        context: usize,
+        wrong: Wrong,
+    ) -> Result<Self> {
         let c = model.cfg;
         let (d, qd, kvd, hd) = (c.d_model, c.q_dim(), c.kv_dim(), c.head_dim);
         ensure!(
@@ -247,7 +274,7 @@ impl Gpu {
             usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
-        Ok(Self { name, device, queue, kernels, shape, step, x, cache, passes, back, holds: (0, 0) })
+        Ok(Self { name, device, queue, kernels, shape, step, x, cache, passes, back, wrong, holds: (0, 0) })
     }
 
     /// Sends the positions that the processor has filled and the device has not.
@@ -349,11 +376,9 @@ impl Offload for Gpu {
         ROWS
     }
     fn run(&mut self, kv: &mut KvCache, x: &mut [f32], start: usize) -> Result<(), String> {
-        let lost = self.device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
-        let wrong = self.device.push_error_scope(wgpu::ErrorFilter::Validation);
         let result = self.read(kv, x, start);
-        if let Some(e) = pollster::block_on(wrong.pop()).or(pollster::block_on(lost.pop())) {
-            return Err(e.to_string());
+        if let Some(e) = self.wrong.heard() {
+            return Err(e);
         }
         result.map_err(|e| format!("{e:#}"))
     }
