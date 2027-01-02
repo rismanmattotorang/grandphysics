@@ -30,8 +30,6 @@
   <br><sub>The whole film plays here without sound, in two minutes. <a href="https://rismanmattotorang.github.io/grandphysics/#film">Watch it with sound and captions</a>.</sub>
 </p>
 
-<video src="https://raw.githubusercontent.com/rismanmattotorang/grandphysics/main/site/public/media/film.mp4" controls width="100%"></video>
-
 Textbooks state laws and hide the motion. Simulations show the motion and hide the law. Proof libraries are exact, and nothing in them moves. GrandPhysics puts the three on one screen. Drag the mass and the period changes. Under the picture, a line says whether energy is still conserved, by how much, and which theorem says it has to be.
 
 It is built from the [Zed](https://zed.dev) editor, and it starts with [PhysLib](https://github.com/leanprover-community/physlib), the physics library for Lean 4.
