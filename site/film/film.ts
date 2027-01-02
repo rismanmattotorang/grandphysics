@@ -39,7 +39,7 @@ export const SHOTS: Record<string, Shot> = {
   },
   ask: {
     length: 15,
-    words: [[0.2, 7, "Ask it.", "", "The model runs on your own computer, without network and without an account."], [7.2, 14.8, "See what the answer rests on.", "", "Theorems with their line, measured runs, or “not checked”. Cloud models are a choice."]],
+    words: [[0.2, 7, "Ask it.", "", "The model runs on your own computer, without network and without an account."], [7.2, 14.8, "See what the answer rests on.", "", "Runs, calculations and theorems, or “not checked”. We shortened the wait of 15 seconds."]],
   },
   map: {
     length: 15,

@@ -1,9 +1,9 @@
 // Renders shots of the film. Each shot is a function of time, so every run gives the same pictures.
 //   cd web && npm run build && node ../site/film/render.mjs OUT [shot...]
-// The shots of the IDE need screen recordings, OUT/ide.mp4 and OUT/ask.mp4. ffmpeg joins the shots with the sound of score.py.
+// The shots of the IDE need screen recordings, OUT/ide.mp4 and OUT/ask.mp4, which record.sh makes. ffmpeg joins the shots with the sound of score.py.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
-import { mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const web = new URL("../../web/", import.meta.url);
@@ -41,7 +41,21 @@ const HANDS = {
 };
 
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-const names = only.length ? only : ["open", "title", "predict", "sweep", "ide", "ask", "map", "agents", "scenes", "end"];
+// The order of join.sh.
+const ALL = ["open", "title", "predict", "sweep", "ide", "ask", "map", "agents", "scenes", "end"];
+const names = only.length ? only : ALL;
+
+/** The words of the film as captions, each at its time in the whole film. */
+function captions(shots) {
+  const stamp = (t) => new Date(t * 1000).toISOString().slice(11, 23);
+  let before = 0;
+  let text = "WEBVTT\n";
+  for (const name of ALL) {
+    for (const [from, to, words, , sub] of shots[name].words) text += `\n${stamp(before + from)} --> ${stamp(before + to)}\n${[words, sub].filter(Boolean).join("\n")}\n`;
+    before += shots[name].length;
+  }
+  return text;
+}
 for (const name of names) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, colorScheme: "dark" });
   page.on("pageerror", (e) => console.error(name, e.message));
@@ -51,6 +65,7 @@ for (const name of names) {
   await page.waitForFunction(() => window.film, null, { polling: 100 });
   await page.evaluate(() => document.fonts.ready);
   const length = await page.evaluate((n) => window.film.SHOTS[n].length, name);
+  writeFileSync(`${out}/film.vtt`, captions(await page.evaluate(() => window.film.SHOTS)));
   const encoder = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-crf", "14", "-preset", "veryfast", "-pix_fmt", "yuv420p", `${out}/${name}-shot.mp4`], { stdio: ["pipe", "inherit", "inherit"] });
   let player;
   let stills = [];

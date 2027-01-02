@@ -86,9 +86,51 @@ struct Window<'a, W: Write> {
     call: String,
     /// A calculation that runs. Its result belongs beside it, not behind a click.
     sum: Option<String>,
+    stars: Stars,
+}
+
+/// Turns the stars of a formula into dots: an editor reads `2*pi*r` as Markdown and shows "2pir" with a slanted pi.
+/// Text comes in pieces, so a star waits for the character after it. Code between backticks stays as it is.
+#[derive(Default)]
+struct Stars {
+    before: Option<char>,
+    waits: bool,
+    code: bool,
+}
+
+impl Stars {
+    fn pass(&mut self, text: &str) -> String {
+        let mut out = String::with_capacity(text.len() + 2);
+        for c in text.chars() {
+            if std::mem::take(&mut self.waits) {
+                let times = c.is_alphanumeric() || c == '(';
+                out.push(if times { '·' } else { '*' });
+                self.before = Some('*');
+            }
+            self.code ^= c == '`';
+            let after = self.before.replace(c);
+            if c == '*' && !self.code && after.is_some_and(|p| p.is_alphanumeric() || p == ')') {
+                self.waits = true;
+            } else {
+                out.push(c);
+            }
+        }
+        out
+    }
+    fn rest(&mut self) -> String {
+        if std::mem::take(&mut *self).waits { "*".into() } else { String::new() }
+    }
 }
 
 impl<W: Write> Window<'_, W> {
+    /// Sends the star that still waits for the character after it.
+    fn finish_text(&mut self) {
+        let rest = self.stars.rest();
+        if !rest.is_empty() {
+            let content = json!({"type": "text", "text": rest});
+            self.server.update(self.session, &json!({"sessionUpdate": "agent_message_chunk", "content": content}));
+        }
+    }
     fn settle(&mut self) {
         if let Some(u) = self.found.take() {
             self.server.update(self.session, &u);
@@ -102,8 +144,13 @@ impl<W: Write> Host for Window<'_, W> {
         if !matches!(event, Event::Reading(..)) {
             self.settle();
         }
+        if !matches!(event, Event::Text(_)) {
+            self.finish_text();
+        }
         let update = match event {
-            Event::Text(t) => json!({"sessionUpdate": "agent_message_chunk", "content": text(t)}),
+            Event::Text(t) => {
+                json!({"sessionUpdate": "agent_message_chunk", "content": text(self.stars.pass(&t))})
+            }
             Event::Thinking(t) => json!({"sessionUpdate": "agent_thought_chunk", "content": text(t)}),
             Event::ToolStarted { id, name, title, args } => {
                 let kind = match name.as_str() {
@@ -124,12 +171,15 @@ impl<W: Write> Host for Window<'_, W> {
             }
             Event::ToolEnded { id, ok, text: t, place } => {
                 let status = if ok { "completed" } else { "failed" };
+                // A list of results stays inside, and its first line says nothing in a title.
+                let single = !t.starts_with("- ");
+                let t = Stars::default().pass(&t);
                 let mut u = json!({"sessionUpdate": "tool_call_update", "toolCallId": self.call, "status": status,
                                    "content": [{"type": "content", "content": text(clip(&t, 6000))}]});
                 if let Some((path, line)) = place {
                     u["locations"] = json!([{"path": path, "line": line}]);
                 }
-                if let Some(title) = self.sum.take().filter(|_| ok) {
+                if let Some(title) = self.sum.take().filter(|_| ok && single) {
                     u["title"] = json!(format!("{title} = {t}"));
                 }
                 if id == LOOK {
@@ -451,6 +501,7 @@ impl<W: Write + Send + 'static> Server<W> {
             sum: None,
             looks: String::new(),
             call: String::new(),
+            stars: Stars::default(),
         };
         if let Some(n) = note {
             window.on(Event::Text(format!("*{n}*\n\n")));
@@ -484,6 +535,7 @@ impl<W: Write + Send + 'static> Server<W> {
             }
         };
         window.settle();
+        window.finish_text();
         if first && !session.talk.turns.is_empty() {
             self.update(id, &json!({"sessionUpdate": "session_info_update", "title": session.talk.title()}));
         }
@@ -575,4 +627,25 @@ pub fn forget_everything(home: &Path) -> usize {
     let _ =
         std::fs::remove_file(if home == gp_local::store::home() { Learner::path() } else { home.join("learner.md") });
     n
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Stars;
+
+    #[test]
+    fn a_formula_keeps_its_stars_as_dots() {
+        for (text, shown) in [
+            ("T = 2*pi*sqrt(L/g)", "T = 2·pi·sqrt(L/g)"),
+            ("(a+b)*(c) is *not* **bold (x)** here", "(a+b)·(c) is *not* **bold (x)** here"),
+            ("`2*pi` and 3*", "`2*pi` and 3*"),
+            ("* one\n* two", "* one\n* two"),
+        ] {
+            let mut whole = Stars::default();
+            assert_eq!(whole.pass(text) + &whole.rest(), shown);
+            let mut pieces = Stars::default();
+            let parts: String = text.chars().map(|c| pieces.pass(&c.to_string())).collect();
+            assert_eq!(parts + &pieces.rest(), shown);
+        }
+    }
 }
