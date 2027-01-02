@@ -308,6 +308,63 @@ impl Parser<'_> {
     }
 }
 
+/// Constants that [`calculate`] knows, in SI units: name, value and meaning.
+pub const CONSTANTS: &[(&str, f64, &str)] = &[
+    ("c", 299_792_458.0, "speed of light, m/s"),
+    ("g", 9.80665, "gravity of Earth, m/s²"),
+    ("G", 6.674_30e-11, "gravitational constant"),
+    ("h", 6.626_070_15e-34, "Planck constant, J s"),
+    ("hbar", 1.054_571_817e-34, "reduced Planck constant, J s"),
+    ("kB", 1.380_649e-23, "Boltzmann constant, J/K"),
+    ("qe", 1.602_176_634e-19, "elementary charge, C, and one electronvolt, J"),
+    ("me", 9.109_383_713_9e-31, "mass of the electron, kg"),
+    ("mp", 1.672_621_925_95e-27, "mass of the proton, kg"),
+    ("NA", 6.022_140_76e23, "Avogadro constant, 1/mol"),
+    ("R", 8.314_462_618, "gas constant, J/(mol K)"),
+    ("eps0", 8.854_187_818_8e-12, "electric constant, F/m"),
+    ("ke", 8.987_551_786_2e9, "Coulomb constant, N m²/C²"),
+    ("sigma", 5.670_374_419e-8, "Stefan-Boltzmann constant, W/(m² K⁴)"),
+    ("Msun", 1.988_4e30, "mass of the Sun, kg"),
+    ("Mearth", 5.972_2e24, "mass of the Earth, kg"),
+    ("Rearth", 6.371e6, "radius of the Earth, m"),
+    ("AU", 1.495_978_707e11, "distance from the Earth to the Sun, m"),
+];
+
+/// Works out a formula over numbers, [`FUNCTIONS`] and [`CONSTANTS`]. Steps may come first, as `name = formula`
+/// on lines of their own or before a semicolon. Returns the value of each step.
+pub fn calculate(src: &str) -> Result<Vec<(String, f64)>, String> {
+    let mut names: Vec<String> = CONSTANTS.iter().map(|c| c.0.to_owned()).collect();
+    let mut env: Vec<f64> = CONSTANTS.iter().map(|c| c.1).collect();
+    let mut out = vec![];
+    for step in src.split([';', '\n']).map(str::trim).filter(|s| !s.is_empty()) {
+        let (name, formula) = step.split_once('=').map_or(("", step), |(n, f)| (n.trim(), f));
+        let plain = name.starts_with(|c: char| c.is_ascii_alphabetic())
+            && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
+        if !name.is_empty() && (!plain || name == "pi" || function(name).is_some()) {
+            return Err(format!("{name:?} cannot be a name. Write one formula, or steps such as: v = 3; v^2/2"));
+        }
+        let value = parse(formula, &names)?.eval(&env);
+        if !value.is_finite() {
+            return Err(format!("{formula:?} has no finite value"));
+        }
+        if !name.is_empty() {
+            // A later step replaces an earlier one, and a constant too: `g = 1.62` is a fair thing to write.
+            match names.iter().position(|n| n == name) {
+                Some(i) => env[i] = value,
+                None => {
+                    names.push(name.to_owned());
+                    env.push(value);
+                }
+            }
+        }
+        out.push((name.to_owned(), value));
+        if out.len() > 32 {
+            return Err("at most 32 steps".into());
+        }
+    }
+    if out.is_empty() { Err("there is no formula".into()) } else { Ok(out) }
+}
+
 enum Drawn {
     Line([Expr; 4], Ink),
     Arrow([Expr; 4], Ink),
@@ -584,6 +641,18 @@ pub const SCHEMA_ID: &str = SCENE_SCHEMA;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn calculates_in_steps_and_names_what_is_wrong() {
+        let last = |s: &str| calculate(s).map(|v| v.last().unwrap().1);
+        assert!((last("sqrt(2*20/9.8)").unwrap() - 2.0203).abs() < 1e-4);
+        assert!((last("v = 72/3.6; a = 5\nv^2/(2*a)").unwrap() - 40.0).abs() < 1e-9);
+        assert!((last("g = 1.62; 2*pi*sqrt(1/g)").unwrap() - 4.9365).abs() < 1e-3);
+        assert!((last("h*c/500e-9/qe").unwrap() - 2.4797).abs() < 1e-3);
+        for (bad, word) in [("x+1", "unknown name"), ("1/0", "finite"), ("", "no formula"), ("2 = 3", "name"), ("sin = 3", "name")] {
+            assert!(calculate(bad).unwrap_err().contains(word), "{bad}");
+        }
+    }
 
     #[test]
     fn documented_functions_exist() {

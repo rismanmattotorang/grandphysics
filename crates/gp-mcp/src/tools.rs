@@ -68,6 +68,20 @@ pub fn list() -> Vec<Value> {
             false,
         ),
         tool(
+            "calculate",
+            "Work out a formula",
+            "Evaluates arithmetic exactly as written. Use it for every number that no simulation measures. Convert to SI units first.",
+            schema(
+                json!({"formula": {"type": "string", "description": format!(
+                    "Numbers, + - * / ^ and {}. Steps are allowed: v = 72/3.6; v^2/(2*5). Known constants in SI units: {}.",
+                    gp_sim::dsl::FUNCTIONS,
+                    gp_sim::dsl::CONSTANTS.iter().map(|c| format!("{} ({})", c.0, c.2)).collect::<Vec<_>>().join(", "),
+                )}}),
+                &["formula"],
+            ),
+            false,
+        ),
+        tool(
             "judge_challenge",
             "Get the answer to a scene's question",
             "Runs both settings of the scene's question and returns the right option. Call it only after the learner has answered.",
@@ -229,6 +243,12 @@ struct Name {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct Formula {
+    formula: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct File {
     file: String,
 }
@@ -292,6 +312,7 @@ impl Tools {
             "list_scenes" => parse::<Nothing>(args).map(|_| list_scenes()),
             "run_scene" => parse(args).and_then(run_scene),
             "sweep" => parse(args).and_then(sweep),
+            "calculate" => parse(args).and_then(|a| calculate(&a)),
             "judge_challenge" => parse(args).and_then(judge),
             "find_knowledge" => parse(args).and_then(|a| self.find(&a)),
             "related" => parse(args).and_then(|a| self.related(&a)),
@@ -468,6 +489,17 @@ fn sweep(a: Sweep) -> Result<Value> {
     Ok(
         json!({"scene": spec.id, "t": a.t, "x": {"slider": p.id, "unit": p.unit}, "y": {"reading": a.reading, "unit": unit}, "points": points, "worst_law": worst}),
     )
+}
+
+fn calculate(a: &Formula) -> Result<Value> {
+    let steps = gp_sim::dsl::calculate(&a.formula).map_err(|e| anyhow!(e))?;
+    let named: serde_json::Map<String, Value> =
+        steps.iter().filter(|(n, _)| !n.is_empty()).map(|(n, v)| (n.clone(), json!(v))).collect();
+    let mut out = json!({"value": steps.last().map(|s| s.1)});
+    if !named.is_empty() {
+        out["steps"] = named.into();
+    }
+    Ok(out)
 }
 
 fn judge(a: Which) -> Result<Value> {
