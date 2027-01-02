@@ -1,5 +1,7 @@
 # Use the IDE
 
+![Lean source, a live scene and the open proof goal in one window](../images/ide-goals.jpg)
+
 ## The Stage
 
 Open the command palette and run `stage: open`, or press the play button above a Lean file or a scene file. `stage: open to the side` keeps the source beside it. A click on a Lean reference under the picture opens that declaration at its line.
@@ -28,6 +30,8 @@ Open a Lean project as its own folder, so that its server starts in the right pl
 Open a file that ends in `.gpscene.json` and then the Stage. The picture follows unsaved edits. If a formula is wrong, the Stage shows the error and keeps the last good picture.
 
 ## The agent panel
+
+![The assistant answers beside a live scene](../images/ide-agent.jpg)
 
 The panel opens with the *Physics Assistant*, which runs on your machine. The first time, choose *AI Assistant Settings* to download a model. Then ask, or type `/` to see what else it does:
 

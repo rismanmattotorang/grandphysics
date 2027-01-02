@@ -1,5 +1,5 @@
 // Turns the Markdown that people read on GitHub into the pages of the website.
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const { Marked } = createRequire(new URL("../web/package.json", import.meta.url))("marked");
@@ -9,6 +9,8 @@ const PAGES = [
   ["index", "Start", "docs/guide/start.md"],
   ["player", "Use the player", "docs/guide/player.md"],
   ["ide", "Use the IDE", "docs/guide/ide.md"],
+  ["teach", "Teach with it", "docs/guide/teach.md"],
+  ["research", "Explore with it", "docs/guide/research.md"],
   ["scene-files", "Write a scene", "docs/guide/scene-files.md"],
   ["agents", "Work with agents", "docs/guide/agents.md"],
   ["libraries", "Lean libraries", "docs/guide/libraries.md"],
@@ -34,6 +36,8 @@ const footer = up(cut("<footer>", "</footer>"));
 
 rmSync(at("docs/"), { recursive: true, force: true });
 mkdirSync(at("docs/"));
+// The guide shows the same pictures as the README.
+cpSync(at("../docs/images/"), at("public/images/"), { recursive: true, filter: (f) => !/\.(gif|svg)$/.test(f) });
 for (const [name, title, source] of PAGES) {
   const marked = new Marked({
     renderer: {
@@ -44,6 +48,7 @@ for (const [name, title, source] of PAGES) {
     },
     walkTokens(token) {
       if (token.type === "link") token.href = link(token.href, source);
+      if (token.type === "image") token.href = `../images/${token.href.split("/").pop()}`;
     },
     hooks: { postprocess: (html) => html.replaceAll("<table>", '<div class="wide" tabindex="0"><table>').replaceAll("</table>", "</table></div>").replaceAll("<pre>", '<pre tabindex="0">') },
   });

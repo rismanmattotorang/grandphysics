@@ -7,15 +7,15 @@
 
 <h1 align="center">See the law move. Read why it holds.</h1>
 
-<p align="center">An open-source IDE for relearning physics. Live simulations run beside the Lean theorems they draw,<br>and agents work with tools that check what they claim.</p>
+<p align="center">Learn, teach and explore physics with live simulations, the theorems behind them,<br>and an AI assistant that runs on your own computer and shows what its answers rest on.</p>
 
 <p align="center">
   <a href="https://rismanmattotorang.github.io/grandphysics/"><b>Website</b></a> ·
   <a href="https://rismanmattotorang.github.io/grandphysics/play/"><b>Open the player</b></a> ·
+  <a href="https://rismanmattotorang.github.io/grandphysics/play/#map">Map</a> ·
   <a href="docs/guide/start.md">Guide</a> ·
   <a href="paper/main.pdf">Paper</a> ·
-  <a href="SPECS.md">Specification</a> ·
-  <a href="ROADMAP.md">Roadmap</a>
+  <a href="SPECS.md">Specification</a>
 </p>
 
 <p align="center">
@@ -25,12 +25,15 @@
   <img src="https://img.shields.io/badge/Rust-1.100-0d1426" alt="Rust 1.100">
 </p>
 
-<p align="center"><a href="site/public/media/film.mp4"><img src="docs/images/film.gif" alt="Scenes from the film: a double pendulum, a question about an orbit, the IDE with a Lean proof, and agents whose claims are refused or accepted" width="100%"></a></p>
-<p align="center"><a href="site/public/media/film.mp4">Watch the film with sound, 1:27</a></p>
+@@VIDEO@@
 
 Textbooks state laws and hide the motion. Simulations show the motion and hide the law. Proof libraries are exact, and nothing in them moves. GrandPhysics puts the three on one screen. Drag the mass and the period changes. Under the picture, a line says whether energy is still conserved, by how much, and which theorem says it has to be.
 
 It is built from the [Zed](https://zed.dev) editor, and it starts with [PhysLib](https://github.com/leanprover-community/physlib), the physics library for Lean 4.
+
+| To learn | To teach | To explore |
+|---|---|---|
+| Guess, watch, and read why. You need no Lean and no account. | Open a question on the projector, let the class vote, then run both cases. Send the exact setting as a link. | Sweep a model, test a guess, and try to prove it. What is proved and what is only measured stays apart. |
 
 ## Three things to do first
 
@@ -39,6 +42,29 @@ It is built from the [Zed](https://zed.dev) editor, and it starts with [PhysLib]
 <tr><td><h3>Find the pattern</h3>Sweep any slider against any reading. Period against orbit size gives Kepler's third law, and the chart says whether every law held in every run.</td><td><img src="docs/images/player-sweep.jpg" alt="Orbital period against semi-major axis"></td></tr>
 <tr><td><img src="docs/images/ide-goals.jpg" alt="The IDE with a Lean proof, a spiralling oscillator and the open proof goal"></td><td><h3>Break it, and read why</h3>Switch the oscillator to <i>Explicit Euler</i>. Energy climbs and the check turns red. The theorem beside it says exactly how fast: a factor of 1 + h² at every step.</td></tr>
 </table>
+
+## Ask it, and see what the answer rests on
+
+<img src="docs/images/ide-agent.jpg" alt="The assistant in the IDE answers a question beside a live scene, and lists what the answer rests on" width="100%">
+
+The assistant runs on your own processor. It needs one download of 1.6 GB, and then no network, no account and no graphics card. A program first works out the numbers and looks up the theorems. The model explains them, and a check refuses numbers that do not agree. Every answer ends with its grounds: theorems with their line, runs with their settings, or the words *not checked*.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/assistant-dark.svg">
+  <img src="docs/images/assistant-light.svg" alt="The program looks things up and works out the number, the model explains it, the program checks the words, and you see the answer with its grounds" width="100%">
+</picture>
+
+@@EVAL@@
+
+For a larger model, add your own key for Claude, OpenAI, OpenRouter or DeepSeek. The tools and the checks stay the same. [How the assistant works](docs/agents.md) has the details, and what it cannot do.
+
+## All of it, on one map
+
+<a href="https://rismanmattotorang.github.io/grandphysics/play/#map"><img src="docs/images/player-map.jpg" alt="A map of the whole library with names of its areas" width="100%"></a>
+
+Every theorem, definition, concept and simulation is a dot, 36,479 in all. What uses each other lies close together. Press `M` in the player, find a thing by its name, and see what is around it. Choose a second one, and the map tells how the two are connected and why: a pendulum reaches the hydrogen atom through [angular momentum](https://rismanmattotorang.github.io/grandphysics/play/#map/scene:simple-pendulum%20to%20scene:hydrogen).
+
+Each link names the file and the line that shows it. No language model wrote any of them. [How the graph is built and tested](docs/knowledge.md).
 
 ## Start in two minutes
 
@@ -84,9 +110,7 @@ cd web && npm install && npm run core && npm run data && cd ../desktop && cargo 
 
 ## Agents that cannot fool you
 
-A language model can write a convincing animation of something false. Here it proposes, and the simulator and the Lean kernel decide. Ten tools work in the IDE from the first start and in any client of the [Model Context Protocol](https://modelcontextprotocol.io) through `gp mcp`.
-
-<img src="docs/images/ide-agent.jpg" alt="The agent panel beside a live scene" width="100%">
+A language model can write a convincing animation of something false. Here it proposes, and the simulator and the Lean kernel decide. Twelve tools work in the IDE from the first start and in any client of the [Model Context Protocol](https://modelcontextprotocol.io) through `gp mcp`.
 
 | Role | What you use it for | What stops it from fooling you |
 |---|---|---|
@@ -131,6 +155,7 @@ gp search vis viva
 gp check                                        # every law, every cited theorem
 gp coverage                                     # what can be read and what a scene draws, by area
 gp ai download && gp ask "How long does a ball fall from 20 m?"   # AI on your own machine
+gp know way scene:simple-pendulum scene:hydrogen                  # how two things are connected
 gp ai scene "two coupled pendulums" -o coupled.gpscene.json --provider claude
 gp serve coupled.gpscene.json                   # live in the browser
 ```
@@ -176,12 +201,12 @@ Version 0.1, an early release.
 
 | | |
 |---|---|
-| Works, and is tested | IDE on Linux, web player, desktop player, command line, agent tools, Lean proofs |
+| Works, and is tested | IDE on Linux, web player, map, desktop player, command line, local assistant, agent tools, Lean proofs |
 | Builds, passes its tests and plays a scene on hosted machines, not signed | IDE on macOS, for Intel and Apple silicon, and on Windows |
 | Written but not tested | Calls to the live model services, real GPU hardware |
 | Not started | TPU and other accelerators, a study with learners |
 
-Whether people learn more with GrandPhysics is an open question. The [roadmap](ROADMAP.md) says what comes next and how each phase is tested.
+Whether people learn more with GrandPhysics is an open question.
 
 ## Contribute
 
@@ -191,4 +216,6 @@ A good first contribution is a scene. Pick a definition from PhysLib that you wi
 
 [MIT](LICENSE) for everything written for GrandPhysics. The patch to Zed and the built IDE follow Zed's GPL-3.0-or-later. [`NOTICE.md`](NOTICE.md) explains the split.
 
-<p align="center"><br>Made by the Gaussian R&D Team at <a href="https://gaussian.id">Gaussian.id</a>, #1 Digital Twin company in Indonesia.</p>
+The engine for local models and the first version of the graph algorithms come from [Nafs-Aql](https://github.com/rismanmattotorang/nafsaql) (Apache-2.0).
+
+<p align="center"><br>Made by the Gaussian AI R&D Team of <a href="https://gaussian.id">Gaussian.id</a>, #1 Digital Twin company in Indonesia.</p>

@@ -551,6 +551,7 @@ export default function LibraryMap({ core, theme, place, logo }: { core: Core; t
   };
 
   const ink = theme.inks;
+  const hasOpen = useMemo(() => a?.flags.some((f) => f & OPEN), [a]);
   const more = a && from !== undefined ? page(a, from) : null;
   return (
     <main className="map">
@@ -600,7 +601,7 @@ export default function LibraryMap({ core, theme, place, logo }: { core: Core; t
               [ink.secondary, "Simulation"],
               [ink.tertiary, "Concept"],
               [ink.muted, "Note in a file"],
-              [ink.warm, "Proof not complete"],
+              ...(hasOpen ? [[ink.warm, "Proof not complete"]] : []),
             ].map(([c, text]) => (
               <span key={text}>
                 <i style={{ background: c }} /> {text}
