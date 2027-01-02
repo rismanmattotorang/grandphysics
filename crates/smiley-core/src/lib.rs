@@ -63,6 +63,7 @@ pub use session::{Session, SessionCfg};
 ///   pre-tokenizer (`tokenizer::PRE_TYPES`) — each transcribed from llama.cpp and
 ///   checked against `llama-tokenize`; a near-miss tokenizer produces confident
 ///   wrong text, so nothing else is approximated;
+/// * a `llama` SentencePiece vocabulary;
 /// * a ChatML or Llama 3 chat template (`template::TEMPLATES`), detected from the
 ///   file's own `tokenizer.chat_template`;
 /// * rope scaling only as Llama 3's factor table or a linear factor;
@@ -81,13 +82,15 @@ pub fn check_compatible(g: &Gguf) -> Result<(), String> {
         ));
     }
     let tok = g.str("tokenizer.ggml.model").unwrap_or("unknown");
-    if tok != "gpt2" {
+    // grandphysics: SentencePiece vocabularies, which name no pre-tokenizer that matters.
+    let spm = tok == "llama";
+    if tok != "gpt2" && !spm {
         return Err(format!(
-            "tokenizer {tok:?} — Smiley Core reads gpt2 byte-level BPE vocabularies"
+            "tokenizer {tok:?} — Smiley Core reads gpt2 byte-level BPE and llama SentencePiece vocabularies"
         ));
     }
     let pre = g.str("tokenizer.ggml.pre").unwrap_or("smollm");
-    if tokenizer::PreType::from_name(pre).is_none() {
+    if !spm && tokenizer::PreType::from_name(pre).is_none() {
         return Err(format!(
             "pre-tokenizer {pre:?} — Smiley Core implements {}",
             tokenizer::PRE_TYPES.join(", ")
