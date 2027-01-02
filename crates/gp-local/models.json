@@ -38,7 +38,7 @@
     "id": "minicpm5-1b",
     "name": "MiniCPM5 1B",
     "maker": "OpenBMB",
-    "about": "For machines with little memory. Quick, but it makes more mistakes.",
+    "about": "For machines with little memory. Quick, but it makes more mistakes. It gets no tools, because it answered more questions right without them.",
     "repo": "openbmb/MiniCPM5-1B-GGUF",
     "revision": "5385560dd3e232bcc3577fd9442c332cad2facbd",
     "file": "MiniCPM5-1B-Q4_K_M.gguf",
@@ -47,7 +47,7 @@
     "license": "Apache-2.0",
     "parameters": "1B",
     "kv_bytes_per_token": 24576,
-    "tools": true,
+    "tools": false,
     "scores": [],
     "source": "https://huggingface.co/openbmb/MiniCPM5-1B"
   },

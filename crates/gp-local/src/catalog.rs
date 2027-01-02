@@ -26,7 +26,7 @@ pub struct ModelSpec {
     #[serde(default = "once")]
     pub passes: u32,
     pub kv_bytes_per_token: u64,
-    /// Whether it was trained to call tools.
+    /// Whether it gets tools. Some models were not trained for them, or do worse with them in our measurements.
     pub tools: bool,
     /// Percentages that the maker published for the full-precision model.
     pub scores: Vec<(String, f64)>,
@@ -88,9 +88,12 @@ pub fn for_machine(m: &Machine) -> Vec<(&'static ModelSpec, Fit)> {
     list
 }
 
-/// The model to use when the learner has not chosen one.
+/// The model to use when the learner has not chosen one. One with tools is better, and one without is better than none.
 pub fn default_for(m: &Machine) -> Option<&'static ModelSpec> {
-    for_machine(m).into_iter().find(|(s, _)| s.tools).map(|(s, _)| s)
+    let mut list = for_machine(m);
+    let best = list.first()?.1;
+    list.retain(|(_, fit)| *fit == best);
+    list.iter().find(|(s, _)| s.tools).or_else(|| list.iter().min_by_key(|(s, _)| s.bytes)).map(|(s, _)| *s)
 }
 
 #[cfg(test)]
