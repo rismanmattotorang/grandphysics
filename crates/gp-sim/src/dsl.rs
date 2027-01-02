@@ -649,7 +649,9 @@ mod tests {
         assert!((last("v = 72/3.6; a = 5\nv^2/(2*a)").unwrap() - 40.0).abs() < 1e-9);
         assert!((last("g = 1.62; 2*pi*sqrt(1/g)").unwrap() - 4.9365).abs() < 1e-3);
         assert!((last("h*c/500e-9/qe").unwrap() - 2.4797).abs() < 1e-3);
-        for (bad, word) in [("x+1", "unknown name"), ("1/0", "finite"), ("", "no formula"), ("2 = 3", "name"), ("sin = 3", "name")] {
+        for (bad, word) in
+            [("x+1", "unknown name"), ("1/0", "finite"), ("", "no formula"), ("2 = 3", "name"), ("sin = 3", "name")]
+        {
             assert!(calculate(bad).unwrap_err().contains(word), "{bad}");
         }
     }

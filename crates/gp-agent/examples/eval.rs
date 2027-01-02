@@ -49,12 +49,15 @@ fn right(q: &Question, text: &str) -> bool {
         let got = gate::numbers(line).last().map(|n| n.1);
         return got.is_some_and(|g| ((g - want) / want).abs() <= q.tolerance);
     }
-    let has = |w: &str| w.split('|').any(|w| line.to_lowercase().split(|c: char| !c.is_alphabetic()).any(|x| x.starts_with(w)));
+    let has = |w: &str| {
+        w.split('|').any(|w| line.to_lowercase().split(|c: char| !c.is_alphabetic()).any(|x| x.starts_with(w)))
+    };
     if !q.right.is_empty() {
         return has(&q.right) && !has(&q.wrong);
     }
+    // One name only, as the question asks. A list of guesses is no answer.
     let names = gate::names(line);
-    q.gold.iter().any(|g| names.contains(g))
+    names.len() == 1 && q.gold.iter().any(|g| names.contains(g))
 }
 
 fn main() -> anyhow::Result<()> {
@@ -82,10 +85,16 @@ fn main() -> anyhow::Result<()> {
         settings.cloud.provider = Provider::ALL.into_iter().find(|x| x.id() == p).expect("a provider");
     }
     let all: Vec<Question> = serde_json::from_str(include_str!("../eval/questions.json"))?;
-    let all: Vec<_> = all.into_iter().filter(|q| match &only {
-        Some(o) => o.split(',').any(|i| i == q.id),
-        None => q.split == split,
-    }).enumerate().filter(|(i, _)| i % parts == part).map(|(_, q)| q).collect();
+    let all: Vec<_> = all
+        .into_iter()
+        .filter(|q| match &only {
+            Some(o) => o.split(',').any(|i| i == q.id),
+            None => q.split == split,
+        })
+        .enumerate()
+        .filter(|(i, _)| i % parts == part)
+        .map(|(_, q)| q)
+        .collect();
     let tools = Arc::new(gp_mcp::Tools::new(".".into()));
     tools.knowledge();
     let chat = gp_ai::connect(&settings)?;
@@ -98,12 +107,15 @@ fn main() -> anyhow::Result<()> {
         let limits = Limits { thinking, steps: 8, answer_tokens: 1024 };
         let text = format!("{} {FORMAT}", q.question);
         let assistant = Assistant::new(tools.clone());
-        let r = assistant.answer(&*chat, help, limits, &mut vec![], &text, None, &Cancel::default(), &mut |e| match e {
-            Event::Call(c) => log.push(format!("  call {} {}", c.name, c.args)),
-            Event::Result { text, .. } => log.push(format!("  -> {}", text.chars().take(400).collect::<String>().replace('\n', " | "))),
-            Event::Refused(f) => log.push(format!("  refused {f:?}")),
-            _ => {}
-        });
+        let r =
+            assistant.answer(&*chat, help, limits, &mut vec![], &text, None, &Cancel::default(), &mut |e| match e {
+                Event::Call(c) => log.push(format!("  call {} {}", c.name, c.args)),
+                Event::Result { text, .. } => {
+                    log.push(format!("  -> {}", text.chars().take(400).collect::<String>().replace('\n', " | ")))
+                }
+                Event::Refused(f) => log.push(format!("  refused {f:?}")),
+                _ => {}
+            });
         let (a, error) = match r {
             Ok(a) => (a, String::new()),
             Err(e) => (Answer::default(), e.to_string()),
@@ -112,14 +124,30 @@ fn main() -> anyhow::Result<()> {
         let s = began.elapsed().as_secs_f64();
         good += ok as usize;
         seconds += s;
-        println!("{} {} {:<8} {s:>5.0} s {} steps  {}", if ok { "right" } else { "WRONG" }, q.id, q.kind, a.steps, result(&a.text).trim().replace('\n', " ").chars().take(90).collect::<String>());
+        println!(
+            "{} {} {:<8} {s:>5.0} s {} steps  {}",
+            if ok { "right" } else { "WRONG" },
+            q.id,
+            q.kind,
+            a.steps,
+            result(&a.text).trim().replace('\n', " ").chars().take(90).collect::<String>()
+        );
         if !ok && !quiet {
             println!("  Q {}\n{}\n  A {} {error}\n  faults {:?}", q.question, log.join("\n"), a.text, a.faults);
         }
         if let Some(f) = &mut out {
-            writeln!(f, "{}", json!({"id": q.id, "kind": q.kind, "split": q.split, "model": chat.name(), "help": format!("{help:?}"), "thinking": thinking, "right": ok, "seconds": s, "steps": a.steps, "faults": a.faults.len(), "read": a.usage.input - a.usage.cached, "written": a.usage.output, "answer": a.text, "error": error}))?;
+            writeln!(
+                f,
+                "{}",
+                json!({"id": q.id, "kind": q.kind, "split": q.split, "model": chat.name(), "help": format!("{help:?}"), "thinking": thinking, "right": ok, "seconds": s, "steps": a.steps, "faults": a.faults.len(), "read": a.usage.input - a.usage.cached, "written": a.usage.output, "answer": a.text, "error": error})
+            )?;
         }
     }
-    println!("{help:?} {thinking:?} {}: {good} of {} right, {:.0} s for each", chat.name(), all.len(), seconds / all.len().max(1) as f64);
+    println!(
+        "{help:?} {thinking:?} {}: {good} of {} right, {:.0} s for each",
+        chat.name(),
+        all.len(),
+        seconds / all.len().max(1) as f64
+    );
     Ok(())
 }

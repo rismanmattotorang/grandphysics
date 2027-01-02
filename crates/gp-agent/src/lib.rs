@@ -34,7 +34,11 @@ pub enum Event {
     Reading(usize, usize),
     Reasoning(String),
     Call(ToolCall),
-    Result { id: String, ok: bool, text: String },
+    Result {
+        id: String,
+        ok: bool,
+        text: String,
+    },
     /// The gate sent the answer back.
     Refused(Vec<Fault>),
 }
@@ -124,6 +128,14 @@ impl Assistant {
         let mut asked = question.to_owned();
         let mut out = Answer::default();
         let mut specs = specs;
+        // What the program itself can say when the model fails.
+        let mut worked = None;
+        if guided && quantities::wants(question) == quantities::Wants::Name {
+            let found = toolbox::named(&self.tools, question, scene, 6);
+            if !found.is_empty() {
+                return self.choose(chat, history, question, &found, cancel, on);
+            }
+        }
         if guided {
             let notes = toolbox::evidence(&self.tools, question, scene);
             if !notes.is_empty() {
@@ -131,10 +143,12 @@ impl Assistant {
                 // A small model that holds the result and sees tools calls them anyway, and wrongly. This was the
                 // main cause of wrong answers, so tools come only when nothing could be worked out.
                 let wants = quantities::wants(question);
-                let solved = !out.grounds.is_empty() || matches!(wants, quantities::Wants::Name | quantities::Wants::Words);
+                let solved =
+                    !out.grounds.is_empty() || matches!(wants, quantities::Wants::Name | quantities::Wants::Words);
                 if solved {
                     specs.clear();
                 }
+                worked = notes.iter().find(|n| n.ground.is_some()).map(|n| n.text.clone());
                 let notes: String = notes.into_iter().map(|n| format!("- {}\n", n.text)).collect();
                 results.extend(gate::numbers(&notes).into_iter().map(|n| n.1));
                 asked = format!("Notes:\n{notes}\nQuestion: {question}");
@@ -150,7 +164,8 @@ impl Assistant {
         loop {
             out.steps += 1;
             // What is already worked out needs no long thought.
-            let thinking = if guided && !out.grounds.is_empty() && specs.is_empty() { Thinking::Quick } else { limits.thinking };
+            let thinking =
+                if guided && !out.grounds.is_empty() && specs.is_empty() { Thinking::Quick } else { limits.thinking };
             let req = ChatRequest {
                 messages: history.clone(),
                 tools: specs.clone(),
@@ -217,7 +232,9 @@ impl Assistant {
                         results.retain(|r| !given.contains(r));
                         let named = || gate::names(&out.text).iter().next().is_some();
                         match quantities::wants(question) {
-                            quantities::Wants::Number if !gate::has_result(&out.text, &results) => f.push(Fault::NoResult),
+                            quantities::Wants::Number if !gate::has_result(&out.text, &results) => {
+                                f.push(Fault::NoResult)
+                            }
                             quantities::Wants::Name if !named() => f.push(Fault::NoName),
                             _ => {}
                         }
@@ -227,6 +244,13 @@ impl Assistant {
                 _ => vec![],
             };
             if out.faults.is_empty() || refusals == REFUSALS || out.steps >= limits.steps {
+                if let Some(note) = worked.filter(|_| !out.faults.is_empty()) {
+                    // The number is known, and only the words of the model are wrong. So they go, and the number stays.
+                    out.text =
+                        format!("The model did not explain this well. Here is what was worked out for it. {note}");
+                    out.faults.clear();
+                    history.last_mut().expect("the answer").text.clone_from(&out.text);
+                }
                 return Ok(out);
             }
             refusals += 1;
@@ -242,6 +266,54 @@ impl Assistant {
                 history.push(Message::user(message));
             }
         }
+    }
+
+    /// Lets a small model point at a declaration. It reads a list well, and copies a long name badly.
+    fn choose(
+        &self,
+        chat: &dyn Chat,
+        history: &mut Vec<Message>,
+        question: &str,
+        found: &[(String, String)],
+        cancel: &Cancel,
+        on: &mut dyn FnMut(Event),
+    ) -> problem::Result<Answer> {
+        let list: String = found.iter().zip(1..).map(|((n, t), i)| format!("{i}. {n}: {t}\n")).collect();
+        let ask = format!(
+            "{list}\nQuestion: {question}\n\nWhich of these {} answers the question? Write only its number, or 0 if none does.",
+            found.len()
+        );
+        let req = ChatRequest {
+            messages: vec![
+                Message::system("You match questions to theorems of a physics library."),
+                Message::user(ask),
+            ],
+            tools: vec![],
+            thinking: Thinking::Quick,
+            reasoning_limit: None,
+            max_tokens: 12,
+        };
+        let reply = chat.chat(&req, cancel, &mut |d| {
+            if let Delta::Reading(a, b) = d {
+                on(Event::Reading(a, b));
+            }
+        })?;
+        let mut out = Answer { steps: 1, cancelled: reply.stop == Stop::Cancelled, ..Answer::default() };
+        add(&mut out.usage, &reply.usage);
+        let n = gate::numbers(&reply.message.text).first().map_or(0, |n| n.1 as usize);
+        out.text = match n.checked_sub(1).and_then(|i| found.get(i)) {
+            Some((name, text)) => {
+                out.grounds.push(Ground { tool: "read_declaration".into(), what: name.clone() });
+                format!("The library has `{name}`. {text}")
+            }
+            None => {
+                let near: Vec<_> = found.iter().take(3).map(|(n, _)| format!("`{n}`")).collect();
+                format!("I found no declaration that answers this. The nearest ones are {}.", near.join(", "))
+            }
+        };
+        history.push(Message::user(question.to_owned()));
+        history.push(Message { text: out.text.clone(), ..reply.message });
+        Ok(out)
     }
 
     fn faults(&self, text: &str, known: &[f64]) -> Vec<Fault> {

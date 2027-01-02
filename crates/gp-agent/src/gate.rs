@@ -87,7 +87,13 @@ fn power_of_ten(b: &[char], mut i: usize) -> Option<(i32, usize)> {
     }
     if b.get(i) == Some(&'\\') {
         let word: String = b[i..].iter().take(6).collect();
-        i += if word == "\\times" { 6 } else if word.starts_with("\\cdot") { 5 } else { return None };
+        i += if word == "\\times" {
+            6
+        } else if word.starts_with("\\cdot") {
+            5
+        } else {
+            return None;
+        };
     } else if matches!(b.get(i), Some('×' | '·' | '*' | 'x')) {
         i += 1;
     } else {
@@ -196,7 +202,9 @@ pub fn feedback(faults: &[Fault], tools: bool) -> String {
     if faults.contains(&Fault::NoResult) || !numbers.is_empty() && !tools {
         s += " Do not work anything out again. Repeat the result from the note that fits the question, with its unit.";
     } else if !numbers.is_empty() {
-        s += &format!(" No tool returned these numbers: {numbers}. Get them with calculate or run_scene, and then answer.");
+        s += &format!(
+            " No tool returned these numbers: {numbers}. Get them with calculate or run_scene, and then answer."
+        );
     }
     if faults.contains(&Fault::NoName) {
         s += " Write one of the names from the notes, in full and with its dots.";
@@ -218,7 +226,10 @@ mod tests {
     #[test]
     fn numbers_are_read_as_people_write_them() {
         assert_eq!(values("It takes 2.02 s, not 1,200 or -3.5."), [2.02, 1200.0, -3.5]);
-        assert_eq!(values("3.0e8 m/s, 3 × 10^8, 6.6 \\times 10^{-34}, 10⁻³, 1.5·10⁸"), [3.0e8, 3e8, 6.6e-34, 1e-3, 1.5e8]);
+        assert_eq!(
+            values("3.0e8 m/s, 3 × 10^8, 6.6 \\times 10^{-34}, 10⁻³, 1.5·10⁸"),
+            [3.0e8, 3e8, 6.6e-34, 1e-3, 1.5e8]
+        );
         assert_eq!(values("H2O, x1 and v_2"), [] as [f64; 0]);
         assert_eq!(values("from 5-7 kg in 2026."), [5.0, 7.0, 2026.0]);
     }

@@ -115,6 +115,30 @@ pub struct Note {
     pub ground: Option<Ground>,
 }
 
+/// The declarations of the library that fit a question: the name, and what it says.
+///
+/// A question for a theorem gets theorems, and one for a definition gets definitions.
+pub fn named(tools: &Tools, question: &str, scene: Option<&str>, most: usize) -> Vec<(String, String)> {
+    let low = question.to_lowercase();
+    let proved = ["theorem", "lemma", "prove", "states"].iter().any(|w| low.contains(w));
+    let defined = !proved && low.contains("defin");
+    let library = tools.knowledge().library();
+    let fits = |name: &str| {
+        library.find(name).is_none_or(|(_, _, d)| {
+            let theorem = matches!(d.kind, gp_lean::DeclKind::Theorem | gp_lean::DeclKind::Lemma);
+            !(proved && !theorem || defined && theorem)
+        })
+    };
+    let found = tools.knowledge().search(&Query { text: question, scene, limit: 40, max_chars: 60_000 });
+    found
+        .into_iter()
+        // An open proof teaches a small model nothing.
+        .filter(|p| p.kind == "declaration" && !p.text.starts_with("The proof is not complete") && fits(&p.title))
+        .take(most)
+        .map(|p| (p.title, squash(&p.text, 160)))
+        .collect()
+}
+
 /// What fits a question: formulas and simulations, run with its numbers where they fit, and theorems.
 ///
 /// Every line that does not help makes a small model worse, so the kind of question decides what is shown.
@@ -130,15 +154,17 @@ pub fn evidence(tools: &Tools, question: &str, scene: Option<&str>) -> Vec<Note>
     let scenes: Vec<&SceneSpec> = ids.into_iter().filter_map(|id| catalog.iter().find(|s| s.id == id)).collect();
     let ground = |tool: &str, what: String| Some(Ground { tool: tool.into(), what });
     let theorems = |most: usize| {
-        // An open proof teaches a small model nothing.
-        let told = found.iter().filter(|p| p.kind == "declaration" && !p.text.starts_with("The proof is not complete"));
-        told.take(most).map(|p| Note { text: format!("The name {} stands for: {}", p.title, squash(&p.text, 160)), ground: None }).collect::<Vec<_>>()
+        let all = named(tools, question, scene, most);
+        all.into_iter()
+            .map(|(n, t)| Note { text: format!("The name {n} stands for: {t}"), ground: None })
+            .collect::<Vec<_>>()
     };
     let wants = wants(question);
     if wants == Wants::Name {
         return theorems(6);
     }
     let formulas = worked(question, if wants == Wants::Words { 1 } else { 3 });
+    let best = formulas.first().and_then(|n| Some((n.value?, n.used)));
     let mut out: Vec<Note> = formulas
         .into_iter()
         .map(|n| Note { ground: n.worked.and_then(|w| ground("calculate", w)), text: n.text })
@@ -153,12 +179,28 @@ pub fn evidence(tools: &Tools, question: &str, scene: Option<&str>) -> Vec<Note>
     }
     if wants == Wants::Number {
         for s in scenes.iter().take(3) {
-            if let Some((params, shown)) = measured(question, s) {
-                let set: Vec<_> = params.iter().map(|(k, v)| format!("{k} = {}", short(*v))).collect();
-                out.push(Note {
-                    text: format!("Simulation \"{}\". {shown}", s.id),
+            if let Some(m) = measured(question, s) {
+                let set: Vec<_> = m.params.iter().map(|(k, v)| format!("{k} = {}", short(*v))).collect();
+                let note = |text: &str| Note {
+                    text: format!("Simulation \"{}\". {text}", s.id),
                     ground: ground("run_scene", format!("{} with {}", s.id, set.join(", "))),
-                });
+                };
+                if m.exact {
+                    return vec![note(&m.text)];
+                }
+                if let Some(((value, kind), used)) = best {
+                    // A formula and a simulation that say the same leave nothing to choose.
+                    if let Some(text) = m.agrees(value, kind) {
+                        out.truncate(1);
+                        out.push(note(&text));
+                        return out;
+                    }
+                    // A simulation that leaves out a number of the question answers another one.
+                    if m.used < used {
+                        continue;
+                    }
+                }
+                out.push(note(&m.text));
             }
         }
     }
@@ -174,7 +216,8 @@ pub fn evidence(tools: &Tools, question: &str, scene: Option<&str>) -> Vec<Note>
 fn number(v: &Value) -> Option<f64> {
     v.as_f64().or_else(|| {
         let s = v.as_str()?.trim();
-        let end = s.find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | '-' | '+' | 'e' | 'E'))).unwrap_or(s.len());
+        let end =
+            s.find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | '-' | '+' | 'e' | 'E'))).unwrap_or(s.len());
         s[..end].parse().ok()
     })
 }
@@ -191,7 +234,8 @@ fn meant<'a>(spec: &'a SceneSpec, key: &str) -> Option<&'a ParamSpec> {
         .find(|p| p.id == key)
         .or_else(|| all().find(|p| plain(&p.id) == k || plain(&p.symbol) == k || plain(&p.label) == k))
         .or_else(|| {
-            let mut near = all().filter(|p| k.len() > 2 && (plain(&p.label).contains(&k) || k.contains(&plain(&p.label))));
+            let mut near =
+                all().filter(|p| k.len() > 2 && (plain(&p.label).contains(&k) || k.contains(&plain(&p.label))));
             near.next().filter(|_| near.next().is_none())
         })
 }
@@ -299,7 +343,13 @@ fn brief(name: &str, args: &Value, v: &Value) -> String {
             let mut s = String::new();
             for r in v["readings"].as_array().into_iter().flatten() {
                 let value = r["value"].as_f64().unwrap_or(f64::NAN);
-                let _ = writeln!(s, "{} = {} {}", r["label"].as_str().unwrap_or(""), short(value), r["unit"].as_str().unwrap_or(""));
+                let _ = writeln!(
+                    s,
+                    "{} = {} {}",
+                    r["label"].as_str().unwrap_or(""),
+                    short(value),
+                    r["unit"].as_str().unwrap_or("")
+                );
             }
             let given = args["params"].as_object();
             let kept: Vec<_> = v["params"]
@@ -337,7 +387,8 @@ mod tests {
         ] {
             assert_eq!(repair_run(&args)["params"], json!({"a": 1.5}), "{args}");
         }
-        let run = repair_run(&json!({"scene": "harmonic-oscillator", "params": {"method": "Explicit Euler"}, "t": "99"}));
+        let run =
+            repair_run(&json!({"scene": "harmonic-oscillator", "params": {"method": "Explicit Euler"}, "t": "99"}));
         assert_eq!(run, json!({"scene": "harmonic-oscillator", "params": {"method": 2}, "t": 12.0}));
         // What nobody can guess stays wrong, so that the tool can say so.
         assert_eq!(repair_run(&json!({"scene": "orbit", "params": {"colour": 1}}))["params"], json!({"colour": 1}));
@@ -353,7 +404,13 @@ mod tests {
 
     #[test]
     fn numbers_are_short() {
-        for (v, s) in [(2.0203050, "2.0203"), (1200.0, "1200"), (9.11e-31, "9.1100e-31"), (0.1111111, "0.11111"), (-1.51, "-1.51")] {
+        for (v, s) in [
+            (2.0203050, "2.0203"),
+            (1200.0, "1200"),
+            (9.11e-31, "9.1100e-31"),
+            (0.1111111, "0.11111"),
+            (-1.51, "-1.51"),
+        ] {
             assert_eq!(short(v), s);
         }
     }

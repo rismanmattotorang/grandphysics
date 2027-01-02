@@ -1,0 +1,23 @@
+[package]
+name = "gp-graph"
+description = "Analytics, layout and export of knowledge graphs, based on the graph code of Nafs-Aql"
+version.workspace = true
+edition.workspace = true
+# The parts that come from Nafs-Aql are under Apache-2.0, see LICENSE-NAFS-AQL. Our own are under MIT.
+license = "MIT AND Apache-2.0"
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[features]
+default = ["threads"]
+# Off in the browser, which has one thread for this.
+threads = ["dep:rayon"]
+
+[lints]
+workspace = true
+
+[dependencies]
+rayon = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true

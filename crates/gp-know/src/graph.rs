@@ -53,6 +53,21 @@ pub enum Relation {
 }
 
 impl Relation {
+    /// In the order of the enum, each with what it means.
+    pub const ALL: [(Self, &'static str); 7] = [
+        (Relation::Uses, "The text of a declaration names another one"),
+        (Relation::Draws, "A scene simulates a definition"),
+        (Relation::Checks, "A scene measures itself against a theorem"),
+        (Relation::PartOf, "A declaration stands in the section that a note explains"),
+        (Relation::About, "A text contains a name of a concept"),
+        (Relation::Broader, "A concept belongs to a wider one"),
+        (Relation::Related, "Two concepts that their authors list together"),
+    ];
+
+    pub fn name(self) -> &'static str {
+        ["uses", "draws", "checks", "part_of", "about", "broader", "related"][self as usize]
+    }
+
     pub fn joins(self) -> (&'static [Kind], &'static [Kind]) {
         use Kind::*;
         match self {

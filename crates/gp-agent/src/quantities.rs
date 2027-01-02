@@ -218,7 +218,8 @@ fn quantities(question: &str) -> Vec<Quantity> {
     }
     // "Squeezed to one tenth of its volume" is a factor of ten.
     if ["squeez", "compress"].iter().any(|w| low.contains(w)) {
-        for q in out.iter().filter(|q| q.kind.is_empty() && q.value > 0.0 && q.value < 1.0).cloned().collect::<Vec<_>>() {
+        for q in out.iter().filter(|q| q.kind.is_empty() && q.value > 0.0 && q.value < 1.0).cloned().collect::<Vec<_>>()
+        {
             let near = ["squeeze", "factor", "volume", "before", "after"].map(str::to_owned).to_vec();
             out.push(Quantity { value: 1.0 / q.value, near, ..q });
         }
@@ -248,7 +249,11 @@ fn stem(w: &str) -> String {
 
 /// Gives each slot a quantity of its kind. A slot stays empty when nothing fits, or when two fit equally well.
 fn fill(slots: &[Slot], found: &[Quantity]) -> HashMap<String, f64> {
-    let kind = |unit: &str| unit_at(unit).filter(|u| u.2 == unit.len()).map_or((1.0, if unit.is_empty() { "" } else { "?" }), |u| (u.0, u.1));
+    let kind = |unit: &str| {
+        unit_at(unit)
+            .filter(|u| u.2 == unit.len())
+            .map_or((1.0, if unit.is_empty() { "" } else { "?" }), |u| (u.0, u.1))
+    };
     let mut pairs: Vec<(i32, usize, usize)> = vec![];
     for (i, s) in slots.iter().enumerate() {
         let k = kind(s.unit).1;
@@ -257,8 +262,16 @@ fn fill(slots: &[Slot], found: &[Quantity]) -> HashMap<String, f64> {
         let all = found.iter().filter(|q| q.kind == k).count();
         for (j, q) in found.iter().enumerate().filter(|(_, q)| q.kind == k) {
             let named = q.symbol.as_deref().is_some_and(|x| x == s.id.to_lowercase());
-            let shared = q.near.iter().filter(|w| !matches!(w.as_str(), "a" | "an" | "the" | "of" | "at" | "in" | "is" | "it" | "and") && label.contains(&stem(w))).count() as i32;
-            let order = (label.contains("first") && first(found, j) || label.contains("secon") && !first(found, j)) as i32;
+            let shared = q
+                .near
+                .iter()
+                .filter(|w| {
+                    !matches!(w.as_str(), "a" | "an" | "the" | "of" | "at" | "in" | "is" | "it" | "and")
+                        && label.contains(&stem(w))
+                })
+                .count() as i32;
+            let order =
+                (label.contains("first") && first(found, j) || label.contains("secon") && !first(found, j)) as i32;
             let alone = (!k.is_empty() && rivals == 1 && all == 1) as i32;
             // A bare number fits only what it is named after.
             let score = 8 * named as i32 + 2 * shared + 2 * order + alone;
@@ -282,7 +295,8 @@ fn fill(slots: &[Slot], found: &[Quantity]) -> HashMap<String, f64> {
         out.insert(slots[i].id.to_owned(), found[j].value / kind(slots[i].unit).0);
     }
     // When one slot and one quantity of a kind are left over, they belong together.
-    for (i, s) in slots.iter().enumerate().filter(|(i, s)| !taken.contains(i) && !s.unit.is_empty()).collect::<Vec<_>>() {
+    for (i, s) in slots.iter().enumerate().filter(|(i, s)| !taken.contains(i) && !s.unit.is_empty()).collect::<Vec<_>>()
+    {
         let k = kind(s.unit).1;
         let free: Vec<usize> = (0..found.len()).filter(|j| found[*j].kind == k && !used.contains(j)).collect();
         let others = slots.iter().enumerate().filter(|(n, o)| !taken.contains(n) && kind(o.unit).1 == k).count();
@@ -351,7 +365,9 @@ impl Formula {
 /// How often each word appears in the list, so that rare words decide.
 fn rank(question: &str, least: f64) -> Vec<&'static Formula> {
     static SHARE: OnceLock<HashMap<String, f64>> = OnceLock::new();
-    let of = |f: &Formula| -> HashSet<String> { words(&format!("{} {}", f.name, f.words)).iter().map(|w| stem(w)).collect() };
+    let of = |f: &Formula| -> HashSet<String> {
+        words(&format!("{} {}", f.name, f.words)).iter().map(|w| stem(w)).collect()
+    };
     let weight = SHARE.get_or_init(|| {
         let mut n: HashMap<String, f64> = HashMap::new();
         for f in formulas() {
@@ -391,12 +407,30 @@ fn multiple(question: &str, found: &[Quantity]) -> Option<f64> {
     if !["factor", "fraction", "share", "how many times", "times as", "what happens"].iter().any(|w| low.contains(w)) {
         return None;
     }
-    let spoken = [("double", 2.0), ("twice", 2.0), ("triple", 3.0), ("three times", 3.0), ("four times", 4.0), ("five times", 5.0)];
-    let more = [("nine times", 9.0), ("ten times", 10.0), ("halve", 0.5), ("half", 0.5), ("quadruple", 4.0), ("six times", 6.0), ("eight times", 8.0)];
+    let spoken = [
+        ("double", 2.0),
+        ("twice", 2.0),
+        ("triple", 3.0),
+        ("three times", 3.0),
+        ("four times", 4.0),
+        ("five times", 5.0),
+    ];
+    let more = [
+        ("nine times", 9.0),
+        ("ten times", 10.0),
+        ("halve", 0.5),
+        ("half", 0.5),
+        ("quadruple", 4.0),
+        ("six times", 6.0),
+        ("eight times", 8.0),
+    ];
     if let Some(x) = spoken.iter().chain(&more).find(|(w, _)| low.contains(w)) {
         return Some(x.1);
     }
-    if let Some(q) = found.iter().find(|q| q.kind.is_empty() && q.near.iter().any(|w| matches!(w.as_str(), "times" | "multiplied" | "factor"))) {
+    if let Some(q) = found
+        .iter()
+        .find(|q| q.kind.is_empty() && q.near.iter().any(|w| matches!(w.as_str(), "times" | "multiplied" | "factor")))
+    {
         return Some(q.value);
     }
     match found {
@@ -427,7 +461,30 @@ pub fn wants(question: &str) -> Wants {
     } else if multiple(question, &found).is_some() {
         Wants::Factor
     } else if (!found.is_empty() || !wanted(question).is_empty())
-        && has(&["how long", "how much", "how many", "how far", "how fast", "how old", "how wide", "how high", "how large", "how big", "how hot", "what is the", "what is its", "what are the", "at which", "which angle", "what temperature", "calculate", "compute", "find the", "what speed", "what force"])
+        && has(&[
+            "how long",
+            "how much",
+            "how many",
+            "how far",
+            "how fast",
+            "how old",
+            "how wide",
+            "how high",
+            "how large",
+            "how big",
+            "how hot",
+            "what is the",
+            "what is its",
+            "what are the",
+            "at which",
+            "which angle",
+            "what temperature",
+            "calculate",
+            "compute",
+            "find the",
+            "what speed",
+            "what force",
+        ])
     {
         Wants::Number
     } else {
@@ -439,6 +496,10 @@ pub fn wants(question: &str) -> Wants {
 pub struct Note {
     pub text: String,
     pub worked: Option<String>,
+    /// The result in SI units, and what kind of quantity it is.
+    pub value: Option<(f64, &'static str)>,
+    /// How many numbers of the question went into it.
+    pub used: usize,
 }
 
 /// Formulas that fit the question, with its numbers put in where they fit.
@@ -454,13 +515,27 @@ pub fn worked(question: &str, most: usize) -> Vec<Note> {
         let vars = f.sorted();
         let meaning: Vec<_> = vars
             .iter()
-            .map(|(k, v)| if v.unit.is_empty() { format!("{k} = {}", v.label) } else { format!("{k} = {} in {}", v.label, v.unit) })
+            .map(|(k, v)| {
+                if v.unit.is_empty() {
+                    format!("{k} = {}", v.label)
+                } else {
+                    format!("{k} = {} in {}", v.label, v.unit)
+                }
+            })
             .collect();
         let mut text = format!("Formula. {}: {}, where {}.", f.name, f.formula, meaning.join(", "));
         let mut result = None;
+        let (mut value, mut used) = (None, 0);
         if let Some(x) = factor {
+            // Only what the question changes, when it says so by name.
+            let low = words(question);
+            let changed = |v: &Var| words(&v.label).iter().any(|w| w.len() > 3 && low.contains(w));
+            let any = vars.iter().any(|(_, v)| changed(v));
+            // The same place has the same gravity, unless the question says otherwise.
+            let still = |k: &str| k == "gravity" && !low.iter().any(|w| w == "gravity" || w == "planet" || w == "moon");
             let goes: Vec<_> = vars
                 .iter()
+                .filter(|(k, v)| (!any || changed(v)) && !still(k))
                 .filter_map(|(k, v)| {
                     let p = f.power(k)?;
                     let name = v.label.split(',').next().unwrap_or(k);
@@ -474,6 +549,7 @@ pub fn worked(question: &str, most: usize) -> Vec<Note> {
         } else {
             let slots: Vec<_> = vars.iter().map(|(k, v)| Slot { id: k, label: &v.label, unit: &v.unit }).collect();
             let mut values = fill(&slots, &found);
+            used = values.len();
             for (var, by_word) in &f.choices {
                 let low = words(question);
                 let fits = by_word.iter().filter(|(_, w)| w.split(' ').any(|w| low.iter().any(|l| l == w)));
@@ -487,13 +563,15 @@ pub fn worked(question: &str, most: usize) -> Vec<Note> {
             if values.len() == vars.len()
                 && let Some(y) = {
                     // A question may give its own gravity.
-                    let own = found.iter().find(|q| q.kind == "m/s²" && q.symbol.as_deref() == Some("g")).map(|q| q.value);
+                    let own =
+                        found.iter().find(|q| q.kind == "m/s²" && q.symbol.as_deref() == Some("g")).map(|q| q.value);
                     let mut all = values.clone();
                     all.extend(own.map(|g| ("g".to_owned(), g)));
                     f.value(&all)
                 }
             {
                 let put: Vec<_> = vars.iter().map(|(k, _)| format!("{k} = {}", short(values[*k]))).collect();
+                value = Some(unit_at(&f.unit).filter(|u| u.2 == f.unit.len()).map_or((y, ""), |u| (y * u.0, u.1)));
                 let mut shown = format!("{} {}", short(y), f.unit).trim().to_owned();
                 // One number only. Given two, a small model takes the wrong one.
                 if let Some(whole) = f.unit.strip_suffix("/m²")
@@ -511,15 +589,35 @@ pub fn worked(question: &str, most: usize) -> Vec<Note> {
                 result = Some(format!("{} with {}", f.formula, put.join(", ")));
             }
         }
-        out.push((result.is_none(), Note { text, worked: result }));
+        out.push((result.is_none(), Note { text, worked: result, value, used }));
     }
     // What could be worked out fits the question better.
     out.sort_by_key(|n| n.0);
     out.into_iter().take(most).map(|n| n.1).collect()
 }
 
+/// A simulation that ran with the numbers of a question.
+pub struct Measured {
+    pub params: Params,
+    pub text: String,
+    /// The question asks for a reading by its name, and no slider had to be guessed.
+    pub exact: bool,
+    pub used: usize,
+    set: String,
+    /// Each reading in words, in SI units, and its kind.
+    readings: Vec<(String, f64, &'static str)>,
+}
+
+impl Measured {
+    /// Only the reading that says the same as a formula, if there is one.
+    pub fn agrees(&self, value: f64, kind: &str) -> Option<String> {
+        let same = |r: &&(String, f64, &str)| r.2 == kind && (r.1 - value).abs() <= 5e-3 * value.abs();
+        self.readings.iter().find(same).map(|r| format!("{} it shows the same: {}.", self.set, r.0))
+    }
+}
+
 /// A simulation with the numbers of the question, if they name at least one slider.
-pub fn measured(question: &str, spec: &SceneSpec) -> Option<(Params, String)> {
+pub fn measured(question: &str, spec: &SceneSpec) -> Option<Measured> {
     let found = quantities(question);
     let low = words(question);
     let slots: Vec<_> = spec
@@ -529,6 +627,7 @@ pub fn measured(question: &str, spec: &SceneSpec) -> Option<(Params, String)> {
         .map(|p| Slot { id: &p.id, label: &p.label, unit: &p.unit })
         .collect();
     let mut params: Params = fill(&slots, &found).into_iter().collect();
+    let used = params.len();
     if params.iter().any(|(k, v)| spec.params.iter().any(|p| &p.id == k && !(p.min..=p.max).contains(v))) {
         return None;
     }
@@ -545,22 +644,69 @@ pub fn measured(question: &str, spec: &SceneSpec) -> Option<(Params, String)> {
     let (_, scene) = gp_sim::open(&spec.id, &params)?;
     // A number of the question that fits no slider means that the simulation shows something else.
     let kinds: HashSet<&str> = slots.iter().filter_map(|s| unit_at(s.unit).map(|u| u.1)).collect();
-    if found.iter().any(|q| kinds.contains(q.kind) && !params.iter().any(|(k, v)| {
-        let unit = spec.params.iter().find(|p| &p.id == k).and_then(|p| unit_at(&p.unit)).map_or(1.0, |u| u.0);
-        (v * unit - q.value).abs() <= 1e-9 * q.value.abs()
-    })) {
+    if found.iter().any(|q| {
+        kinds.contains(q.kind)
+            && !params.iter().any(|(k, v)| {
+                let unit = spec.params.iter().find(|p| &p.id == k).and_then(|p| unit_at(&p.unit)).map_or(1.0, |u| u.0);
+                (v * unit - q.value).abs() <= 1e-9 * q.value.abs()
+            })
+    }) {
         return None;
     }
-    let (a, b) = (scene.frame(0.0).readouts, scene.frame(spec.duration).readouts);
-    let still = |a: f64, b: f64| (a - b).abs() <= 1e-9 * a.abs().max(1e-300);
+    let asked = wanted(question);
+    let same = |a: f64, b: f64| (a - b).abs() <= 1e-9 * a.abs().max(1e-300);
     let show = |r: &gp_scene::Readout| format!("{} {} {}", r.label, short(r.value), r.unit).trim().to_owned();
-    let fixed = a.iter().zip(&b).filter(|(a, b)| still(a.value, b.value)).map(|(a, _)| show(a));
-    let moving = a.iter().zip(&b).filter(|(a, b)| !still(a.value, b.value)).map(|(_, b)| format!("{} at the end", show(b)));
-    let shown: Vec<_> = fixed.chain(moving).collect();
+    let mut shown: Vec<(gp_scene::Readout, String)> = vec![];
+    for (a, b) in scene.frame(0.0).readouts.into_iter().zip(scene.frame(spec.duration).readouts) {
+        // A reading that repeats a number of the question answers nothing.
+        let (size, kind) = unit_at(&b.unit).map_or((1.0, ""), |u| (u.0, u.1));
+        if !kind.is_empty() && found.iter().any(|q| q.kind == kind && same(b.value * size, q.value)) {
+            continue;
+        }
+        let text = if same(a.value, b.value) { show(&b) } else { format!("{} at the end", show(&b)) };
+        // What holds all the time comes first.
+        let place = if same(a.value, b.value) {
+            shown.iter().filter(|s| !s.1.ends_with("at the end")).count()
+        } else {
+            shown.len()
+        };
+        shown.insert(place, (b, text));
+    }
+    if !asked.is_empty()
+        && !shown.iter().any(|(r, _)| unit_at(&r.unit).is_some_and(|u| asked.iter().any(|a| a.2 == u.1)))
+    {
+        return None;
+    }
+    let question = question.to_lowercase();
+    let named: Vec<_> = shown
+        .iter()
+        .filter(|(r, _)| r.label.contains(' ') && question.contains(&r.label.to_lowercase()))
+        .cloned()
+        .collect();
+    let by_name = !named.is_empty();
+    if by_name {
+        shown = named;
+    }
+    let readings = shown.iter().map(|(r, text)| {
+        let (size, kind) = unit_at(&r.unit).filter(|u| u.2 == r.unit.len()).map_or((1.0, ""), |u| (u.0, u.1));
+        (text.clone(), r.value * size, kind)
+    });
+    let readings: Vec<_> = readings.collect();
+    let shown: Vec<_> = shown.into_iter().map(|s| s.1).collect();
+    if shown.is_empty() {
+        return None;
+    }
     let put: Vec<_> = params.iter().map(|(k, v)| format!("{k} = {}", short(*v))).collect();
-    let left: Vec<_> = spec.params.iter().filter(|p| !params.contains_key(&p.id)).map(|p| format!("{} = {}", p.id, short(p.default))).collect();
+    let left: Vec<_> = spec
+        .params
+        .iter()
+        .filter(|p| !params.contains_key(&p.id))
+        .map(|p| format!("{} = {}", p.id, short(p.default)))
+        .collect();
     let kept = if left.is_empty() { String::new() } else { format!(" ({} by default)", left.join(", ")) };
-    Some((params, format!("With {}{kept} it shows: {}.", put.join(", "), shown.join("; "))))
+    let set = format!("With {}{kept}", put.join(", "));
+    let text = format!("{set} it shows: {}.", shown.join("; "));
+    Some(Measured { exact: by_name && left.is_empty(), params, text, used, set, readings })
 }
 
 #[cfg(test)]
@@ -570,10 +716,16 @@ mod tests {
     #[test]
     fn every_formula_can_be_worked_out() {
         for f in formulas() {
-            let v: HashMap<String, f64> = f.sorted().iter().enumerate().map(|(i, (k, _))| ((*k).clone(), 0.31 + 0.1 * i as f64)).collect();
+            let v: HashMap<String, f64> =
+                f.sorted().iter().enumerate().map(|(i, (k, _))| ((*k).clone(), 0.31 + 0.1 * i as f64)).collect();
             assert!(f.value(&v).is_some(), "{}", f.name);
             for (k, x) in &f.vars {
-                assert!(x.unit.is_empty() || unit_at(&x.unit).is_some_and(|u| u.2 == x.unit.len()), "{} {k} {}", f.name, x.unit);
+                assert!(
+                    x.unit.is_empty() || unit_at(&x.unit).is_some_and(|u| u.2 == x.unit.len()),
+                    "{} {k} {}",
+                    f.name,
+                    x.unit
+                );
             }
         }
     }
@@ -583,13 +735,18 @@ mod tests {
         let note = |q: &str| worked(q, 1).remove(0).text;
         let t = note("What is the kinetic energy of a 900 kg car at 36 km/h, in kilojoules?");
         assert!(t.contains("m = 900, v = 10") && t.contains("is 45 kilojoules"), "{t}");
-        let t = note("A lens has a focal length of 20 cm and the object is 60 cm away. Where is the image, in centimetres?");
+        let t = note(
+            "A lens has a focal length of 20 cm and the object is 60 cm away. Where is the image, in centimetres?",
+        );
         assert!(t.contains("is 30 centimetres"), "{t}");
         let t = note("The radius of a circular orbit doubles. By what factor does the speed of the satellite change?");
-        let u = note("Light goes into diamond (index 2.4) from air (index 1.0) at 30 degrees from the normal. What is the angle of refraction?");
+        let u = note(
+            "Light goes into diamond (index 2.4) from air (index 1.0) at 30 degrees from the normal. What is the angle of refraction?",
+        );
         assert!(u.contains("n1 = 1, w = 30, n2 = 2.4"), "{u}");
         assert!(u.contains("result is 12.025 °"), "{u}");
-        let t = note("Argon at 200 K is compressed to one eighth of its volume, adiabatically. What is its temperature?");
+        let t =
+            note("Argon at 200 K is compressed to one eighth of its volume, adiabatically. What is its temperature?");
         assert!(t.contains("is 800 K"), "{t}");
         let t = note("The radius of a circular orbit doubles. By what factor does the speed of the satellite change?");
         assert!(t.contains("2 times the radius of the orbit gives 0.70711 times"), "{t}");
@@ -605,9 +762,14 @@ mod tests {
     #[test]
     fn a_simulation_takes_the_numbers_of_the_question() {
         let spec = gp_sim::catalog().into_iter().find(|s| s.id == "harmonic-oscillator").unwrap();
-        let (params, text) = measured("A mass of 1 kg on a spring with 16 N/m: what is the period?", &spec).unwrap();
+        let Measured { params, text, .. } =
+            measured("A mass of 1 kg on a spring with 16 N/m: what is the period?", &spec).unwrap();
         assert_eq!((params["m"], params["k"]), (1.0, 16.0));
         assert!(text.contains("Period 1.5708 s"), "{text}");
         assert!(measured("A mass of 100 kg hangs on a spring.", &spec).is_none(), "outside the range");
+        let spec = gp_sim::catalog().into_iter().find(|s| s.id == "simple-pendulum").unwrap();
+        let m = measured("A pendulum of 2 m is let go at 120 degrees at 9.8 m/s². What is its true period?", &spec)
+            .unwrap();
+        assert!(m.exact && !m.text.contains("Small-angle"), "{}", m.text);
     }
 }

@@ -22,6 +22,7 @@ sha2 = "0.10"
 gp-agent = { path = "crates/gp-agent" }
 gp-ai = { path = "crates/gp-ai" }
 gp-compute = { path = "crates/gp-compute" }
+gp-graph = { path = "crates/gp-graph" }
 gp-know = { path = "crates/gp-know" }
 gp-lean = { path = "crates/gp-lean" }
 gp-local = { path = "crates/gp-local" }
