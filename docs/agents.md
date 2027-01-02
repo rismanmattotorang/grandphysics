@@ -47,17 +47,18 @@ The set has 140 physics questions in `crates/gp-agent/eval/questions.json`. We t
 
 | | MiniCPM5 2B with the program | MiniCPM5 2B alone | MiniCPM5 1B with the program | MiniCPM5 1B alone |
 |---|---|---|---|---|
-| Numbers (13) | 13 | @2n | 11 | @1n |
-| Concepts, multiple choice (5) | 4 | @2c | 3 | @1c |
-| Simulations (13) | 12 | @2s | 11 | @1s |
-| Library (4) | 2 | @2l | 3 | @1l |
-| All (35) | **31 (89 %)** | @2a | **28 (80 %)** | @1a |
-| Half of the answers within | 4 s | @2t | 4 s | @1t |
-| Nine of ten answers within | 39 s | @2p | 29 s | @1p |
+| Numbers (13) | 13 | 9 | 11 | 5 |
+| Concepts, multiple choice (5) | 4 | 4 | 3 | 1 |
+| Simulations (13) | 12 | 10 | 11 | 2 |
+| Library (4) | 2 | 0 | 3 | 0 |
+| All (35) | **31 (89 %)** | 23 (66 %) | **28 (80 %)** | 8 (23 %) |
+| Half of the answers within | 4 s | 23 s | 4 s | 17 s |
+| Nine of ten answers within | 39 s | 29 s | 29 s | 73 s |
 
 - On the 105 questions used for tuning, the 2B model has 96 right (91 %). The two parts agree, so the program did not merely learn the questions.
 - 35 questions are few. The true rate of the 2B model may lie anywhere between 74 % and 95 % (Wilson interval, 95 %).
 - One team wrote the questions, the 92 formulas and the program. The questions are of the kind that the program is made for: one law, given quantities, one number. Questions of others will be harder. The text of some questions of the `test` part was on screen before the last changes. None of them was used for a change.
+- The marking asks for a number in decimals and for the full name of a declaration. The models alone lost answers that way which are right, such as 625/12 and 3√3: three for the 2B model and two for the 1B model. If these count, they have 26 and 10 of 35. The program always writes the number out. A model alone can hardly know the names in the library, so that row says little about it.
 - The two models alone ran while other programs used the machine, so their times are upper limits.
 - The 1B model works without tools. In an earlier comparison it got worse with them, because it cannot fill in formulas.
 - Fast answers are those where the program had the result before the model began. A question without a formula or a scene takes half a minute.

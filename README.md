@@ -59,8 +59,8 @@ The assistant runs on your own processor. It needs one download of 1.6 GB, and t
 
 | 35 physics questions that were not used for tuning | With GrandPhysics around it | The model alone |
 |---|---|---|
-| MiniCPM5 2B, the default | **31 right**, half of them within 4 seconds | @2a |
-| MiniCPM5 1B, for small machines | **28 right** | @1a |
+| MiniCPM5 2B, the default | **31 right**, half of them within 4 seconds | 23 right, or 26 if results left as a formula count |
+| MiniCPM5 1B, for small machines | **28 right** | 8 right, or 10 |
 
 We wrote the questions ourselves, and 35 are few. The [report](docs/agents.md#measurements) has every number and its limits.
 
