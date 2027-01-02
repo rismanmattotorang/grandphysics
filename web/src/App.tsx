@@ -19,9 +19,12 @@ import { type Theme, useTheme } from "./theme";
 const Cloud = lazy(() => import("./Cloud"));
 
 const Library = lazy(() => import("./Library"));
+const MapPage = lazy(() => import("./MapPage"));
 
 const LIVE = "live";
 const LIBRARY = /^library(?:\/(.*))?$/;
+/** `#map/<id>` chooses a thing, and `#map/<id>|<id>` asks how two are connected. No id has a bar in it. */
+const MAP = /^map(?:\/(.*))?$/;
 const SPEEDS = [0.25, 0.5, 1, 2];
 
 export interface Binding {
@@ -241,6 +244,7 @@ const KEYS = [
   ["[ ]", "Previous or next scene"],
   ["G", "All scenes"],
   ["L", "The whole library"],
+  ["M", "The map of the library"],
   ["/", "Search"],
   ["?", "This list"],
 ];
@@ -557,7 +561,8 @@ export function App({ core, bindings }: { core: Core; bindings: Bindings }) {
   const live = route.id === LIVE;
   const spec = catalog.find((s) => s.id === route.id);
   const place = LIBRARY.exec(route.id);
-  const title = place ? "Library" : spec?.title;
+  const onMap = MAP.exec(route.id);
+  const title = place ? "Library" : onMap ? "Map" : spec?.title;
 
   useEffect(() => {
     document.title = title ? `${title} · GrandPhysics` : "GrandPhysics";
@@ -571,6 +576,7 @@ export function App({ core, bindings }: { core: Core; bindings: Bindings }) {
         document.getElementById("search")?.focus();
       } else if (e.key === "g") location.hash = "";
       else if (e.key === "l") location.hash = "library";
+      else if (e.key === "m") location.hash = "map";
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
@@ -581,6 +587,13 @@ export function App({ core, bindings }: { core: Core; bindings: Bindings }) {
     return (
       <Suspense fallback={null}>
         <Library bindings={bindings} catalog={catalog} place={place[1] ?? ""} logo={logo} />
+      </Suspense>
+    );
+  }
+  if (onMap) {
+    return (
+      <Suspense fallback={null}>
+        <MapPage core={core} bindings={bindings} catalog={catalog} theme={theme} place={onMap[1] ?? ""} logo={logo} />
       </Suspense>
     );
   }

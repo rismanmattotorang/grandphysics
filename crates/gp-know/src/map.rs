@@ -164,6 +164,8 @@ impl Knowledge {
                 let mut name = match best.or_else(wide) {
                     Some((path, _)) => {
                         let parts: Vec<&str> = path.split('/').skip(1).filter(|p| *p != "Basic").collect();
+                        let parts: Vec<&str> =
+                            parts.iter().zip([""].iter().chain(&parts)).filter(|(p, q)| p != q).map(|p| *p.0).collect();
                         let last: Vec<_> = parts[parts.len().saturating_sub(2)..].iter().map(|p| spaced(p)).collect();
                         last.join(", ")
                     }

@@ -324,6 +324,47 @@ pub fn write(
     Ok(())
 }
 
+/// The words that go with `map.bin`.
+#[derive(Serialize)]
+struct MapWords<'a> {
+    groups: &'a [gp_know::Group],
+    modularity: f64,
+    /// How each relation reads from its first end, and from its second.
+    relations: Vec<(&'static str, &'static str)>,
+    kinds: [&'static str; 4],
+    /// `decl:` and the other ids, in the order of the map.
+    ids: Vec<&'a str>,
+    /// Names of the things whose id does not tell them, by their place in the map.
+    titles: BTreeMap<u32, &'a str>,
+    files: Vec<&'a str>,
+    /// The file of each thing in `files`, and its line.
+    at: Vec<(u32, u32)>,
+}
+
+/// Writes `map.json` and `map.bin`, the whole graph with a place for everything.
+pub fn write_map(dir: &Path, know: &Knowledge) -> Result<()> {
+    let map = know.map();
+    let nodes = &know.graph().nodes;
+    let files: BTreeSet<&str> = nodes.iter().map(|n| n.source.as_str()).collect();
+    let files: Vec<&str> = files.into_iter().collect();
+    let words = MapWords {
+        groups: &map.groups,
+        modularity: map.modularity,
+        relations: Relation::ALL.iter().map(|(r, _)| r.words()).collect(),
+        kinds: [Kind::Declaration, Kind::Doc, Kind::Scene, Kind::Concept].map(Kind::name),
+        ids: nodes.iter().map(|n| n.id.as_str()).collect(),
+        titles: nodes.iter().zip(0..).filter(|(n, _)| n.kind != Kind::Declaration).map(|(n, i)| (i, n.title.as_str())).collect(),
+        at: nodes
+            .iter()
+            .map(|n| (files.binary_search(&n.source.as_str()).map_or(0, |i| i as u32), n.line.unwrap_or(0)))
+            .collect(),
+        files,
+    };
+    std::fs::write(dir.join("map.json"), serde_json::to_string(&words)?)?;
+    std::fs::write(dir.join("map.bin"), map.atlas.to_bytes())?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

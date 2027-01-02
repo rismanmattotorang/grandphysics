@@ -107,10 +107,27 @@ export interface Opened {
 export type Params = Record<string, number>;
 export type Source = { id: string } | { file: string };
 
+/** A thing that stands around another one, with a place of its own. */
+export interface Place {
+  thing: number;
+  x: number;
+  y: number;
+  r: number;
+}
+
+/** A step on the way between two things. */
+export interface Step {
+  to: number;
+  forward: boolean;
+  relation: number;
+  line: number;
+}
+
 interface Abi {
   memory: WebAssembly.Memory;
   gp_alloc(len: number): number;
   gp_call(ptr: number, len: number): number;
+  gp_map(ptr: number, len: number): number;
   gp_free_result(ptr: number): void;
 }
 
@@ -144,5 +161,13 @@ export class Core {
   sample = (source: Source, params: Params, t: number) =>
     this.call<{ readouts: Readout[]; worst_law: number }>({ op: "sample", ...source, params, t });
   judge = (source: Source) => this.call<Verdict>({ op: "judge", ...source });
+  /** Loads the map of the library. The two calls below need it. */
+  map(bytes: Uint8Array): boolean {
+    const ptr = this.abi.gp_alloc(bytes.length);
+    new Uint8Array(this.abi.memory.buffer, ptr, bytes.length).set(bytes);
+    return this.abi.gp_map(ptr, bytes.length) === 1;
+  }
+  around = (thing: number, most: number) => this.call<Place[]>({ op: "around", thing, most });
+  way = (from: number, to: number) => this.call<Step[] | null>({ op: "way", from, to });
   close = (scene: number) => this.call<null>({ op: "close", scene });
 }

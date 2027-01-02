@@ -30,6 +30,20 @@ pub enum Know {
         #[arg(long, default_value_t = 20)]
         limit: usize,
     },
+    /// Show how two things are connected, such as `gp know way scene:orbit scene:planck`.
+    Way { from: String, to: String },
+    /// List statements whose proof has a gap, those that other declarations stand on first.
+    Open {
+        #[arg(long, default_value_t = 20)]
+        limit: usize,
+    },
+    /// Write the graph with its ontology for other tools, such as Gephi, Neo4j or a store for RDF.
+    Export {
+        /// json, turtle, jsonld, graphml, mermaid, nodes_csv or relations_csv.
+        format: String,
+        /// The file to write.
+        out: PathBuf,
+    },
     /// Count the graph, and read every link again in the file that it came from.
     Check {
         /// Also compare with an index that `lean/GPExport.lean` wrote.
@@ -61,6 +75,37 @@ pub fn run(root: &Path, command: Know) -> Result<()> {
             for l in found.with_context(|| format!("nothing has the id {id:?}"))? {
                 println!("{:<22} {}  [{}]", l.relation, l.id, l.shown_in);
             }
+        }
+        Know::Way { from, to } => {
+            // The name of a declaration is enough, as in `related`.
+            let id = |s: &str| match k.graph().get(s) {
+                Some(_) => Ok(s.to_owned()),
+                None => {
+                    let full = format!("decl:{s}");
+                    k.graph().get(&full).map(|_| full).with_context(|| format!("nothing has the id {s:?}"))
+                }
+            };
+            let (from, to) = (id(&from)?, id(&to)?);
+            println!("{from}");
+            for w in k.way(&from, &to).context("no links connect the two")? {
+                println!("  {:<22} {}  [{}]", w.relation, w.id, w.shown_in);
+            }
+        }
+        Know::Open { limit } => {
+            let all = k.open_proofs();
+            println!("{} statements have a proof with a gap.", all.len());
+            for o in all.iter().take(limit) {
+                println!("{:>6} stand on {}  [{}:{}]", o.carries, o.name, o.source, o.line);
+            }
+        }
+        Know::Export { format, out } => {
+            let g = k.export();
+            let wrong = g.validate();
+            ensure!(wrong.is_empty(), "the graph does not fit its ontology: {}", wrong[0].message);
+            let names: Vec<_> = gp_graph::FORMATS.iter().map(|f| f.0).collect();
+            let text = g.write(&format).with_context(|| format!("the formats are {}", names.join(", ")))?;
+            std::fs::write(&out, text)?;
+            println!("{} things and {} links are in {}.", g.things.len(), g.links.len(), out.display());
         }
         Know::Check { exact } => {
             let g = k.graph();

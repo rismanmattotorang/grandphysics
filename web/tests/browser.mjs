@@ -129,10 +129,39 @@ try {
   }
   console.log(`${listed} declarations in ${areas.length} areas can be read.`);
 
+  // The map: choose by name, look around, ask for a way, and read the same from the keyboard.
+  await page.goto(`${url}#map`);
+  await page.locator("h1", { hasText: "The map of the library" }).waitFor();
+  const words = await (await fetch(`${url}data/map.json`)).json();
+  await page.locator("aside p", { hasText: words.ids.length.toLocaleString("en") }).waitFor();
+  await page.keyboard.press("/");
+  await page.keyboard.type("harmonic oscillator");
+  await page.keyboard.press("Enter");
+  await page.locator(".map h1", { hasText: "Harmonic oscillator" }).waitFor();
+  await page.locator(".map h3", { hasText: "Draws" }).waitFor();
+  const drawn = () => page.evaluate(() => {
+    const c = document.querySelectorAll(".map canvas")[1];
+    return c.getContext("2d").getImageData(0, 0, c.width, c.height).data.reduce((n, v, i) => n + (i % 4 === 3 && v > 0), 0);
+  });
+  await page.waitForTimeout(600);
+  const whole = await drawn();
+  await page.locator("button", { hasText: "Look around it" }).click();
+  await page.waitForTimeout(600);
+  assert((await drawn()) > whole, "the view around a thing shows more words");
+  await page.locator(".map aside input").fill("Quantum oscillator");
+  await page.keyboard.press("Enter");
+  await page.locator(".way li").last().filter({ hasText: "Quantum oscillator" }).waitFor();
+  await page.locator(".way a").first().click();
+  await page.locator(".map summary", { hasText: "Statement and source" }).click();
+  await page.locator(".map .lean pre").first().waitFor();
+  await page.goto(`${url}#map/${encodeURIComponent("decl:No.such.thing")}`);
+  await page.locator(".map .error", { hasText: "No.such.thing" }).waitFor();
+  console.log(`${words.ids.length} things are on the map, in ${words.groups.length} groups.`);
+
   // A phone in the dark, without sideways scrolling.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "dark" });
-  for (const id of ["", "#library", areas[0], ...ids]) {
+  for (const id of ["", "#library", "#map", areas[0], ...ids]) {
     await page.goto(url + id);
     await page.waitForTimeout(60);
     assert((await overflow()) <= 0, `${id || "the gallery"} scrolls sideways`);

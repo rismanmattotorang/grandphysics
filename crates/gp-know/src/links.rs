@@ -54,6 +54,10 @@ impl<'a> Names<'a> {
         }
         // `h.momentum_const`: nothing says what `h` is, but only one declaration ends like this.
         let (_, end) = token.rsplit_once('.')?;
+        // `Real.sqrt` is the root of Mathlib, and not the only `sqrt` of this library.
+        if !local && token.starts_with(char::is_uppercase) {
+            return None;
+        }
         if end.chars().count() < 4 || SHARED.contains(&end) {
             return None;
         }
@@ -248,6 +252,15 @@ mod tests {
         let found = of_file(src, &decls, &[0, 1, 2, 3, 4], &names);
         let targets: Vec<Vec<u32>> = found.iter().map(|u| u.iter().map(|u| u.target).collect()).collect();
         assert_eq!(targets, [vec![], vec![], vec![1], vec![0], vec![1]]);
+    }
+
+    #[test]
+    fn a_name_from_another_library_is_not_guessed() {
+        let src = "def Mat.sqrtOf : Nat := 1\n\nlemma one : Real.sqrtOf 2 = 1 := rfl\n\nlemma two (M : Mat) : M.sqrtOf = 1 := rfl\n";
+        let decls = gp_lean::extract(src);
+        let names = Names::new(decls.iter().zip(0..).map(|(d, i)| (d.name.as_str(), i)));
+        let found = of_file(src, &decls, &[0, 1, 2], &names);
+        assert_eq!(found.iter().map(Vec::len).collect::<Vec<_>>(), [0, 0, 1]);
     }
 
     #[test]

@@ -196,3 +196,38 @@ dd { margin: 0; }
   .transport button:last-child { justify-self: end; width: auto; }
   .menu div { right: auto; left: 0; }
 }
+
+/* The map of the library */
+main.map { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 0; padding: 0; height: 100dvh; overflow: hidden; }
+.map .ground { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.map canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.map canvas:focus-visible { outline-offset: -3px; }
+.map .ground header { position: absolute; top: 16px; left: 16px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; pointer-events: none; }
+.map .ground header > * { pointer-events: auto; }
+.map .ground header .pick { width: min(360px, 70vw); }
+.map .tools { position: absolute; left: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+.map .tools button { background: var(--bg); }
+.map .tools button:hover { background: var(--panel); }
+.map .wait { position: absolute; top: 45%; left: 0; right: 0; padding: 0 24px; text-align: center; }
+.map aside { border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; padding: 20px; background: var(--bg); overflow-wrap: anywhere; }
+.map h1 { font-size: 21px; }
+.map h1.name { font-size: 18px; }
+.map h2 { margin-top: 8px; }
+.map h3 { font-size: 13px; font-weight: 600; margin: 4px 0; }
+.map h3 small, .map .ties small, .map .way small { color: var(--muted); font-weight: 400; }
+.map .ties, .map .way { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 14px; }
+.map .ties small, .map .way small { display: block; font-size: 12px; }
+.map .way { border-left: 2px solid var(--line); padding-left: 14px; gap: 12px; }
+.map details summary { cursor: pointer; }
+.map .lean pre { white-space: pre-wrap; }
+.pick { position: relative; }
+.pick input { width: 100%; min-height: 36px; }
+.pick ul { position: absolute; z-index: 2; top: 100%; left: 0; right: 0; margin: 4px 0 0; padding: 4px; list-style: none; max-height: 50vh; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgb(13 20 38 / 0.18); font-size: 14px; }
+.pick li { padding: 6px 8px; border-radius: 6px; cursor: pointer; overflow-wrap: anywhere; }
+.pick li[aria-selected="true"], .pick li:hover { background: var(--panel); }
+.pick li small { color: var(--muted); }
+a.button { display: inline-flex; align-items: center; justify-self: start; align-self: start; min-height: 32px; padding: 0 14px; border-radius: 8px; background: var(--accent); color: var(--bg); text-decoration: none; }
+@media (max-width: 860px) {
+  main.map { grid-template-columns: 1fr; grid-template-rows: minmax(0, 58fr) minmax(0, 42fr); }
+  .map aside { border-left: 0; border-top: 1px solid var(--line); }
+}

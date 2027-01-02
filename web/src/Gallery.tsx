@@ -71,6 +71,7 @@ export function Gallery({ core, catalog, theme, logo, declarations }: { core: Co
         <p>
           {catalog.length} simulations stand on {theorems} Lean declarations. Predict, run, and compare what you expected with what is proved.{" "}
           {declarations > 0 && <a href="#library">Read all {declarations.toLocaleString("en")} declarations</a>}
+          {declarations > 0 && <>{" "}or <a href="#map">see them as a map</a></>}
         </p>
         <input type="search" id="search" placeholder="Search scenes and theorems" aria-label="Search scenes and theorems" value={query} onChange={(e) => setQuery(e.target.value)} />
       </header>

@@ -2,15 +2,23 @@
 
 For whoever continues the work, with nothing but this repository. Read `CLAUDE.md` first for the map, commands and rules, then `ROADMAP.md`. Update this note with every push that changes the state.
 
-## State (2 January 2027, 01:30 UTC)
+## State (2 January 2027, 06:05 UTC)
 
-`main` holds Phases 0 to 8, 10 and 11, and the vector kernels for ARM machines (pull request 11, merged).
+The owner stopped the work in this account at 01:38 UTC. Nothing runs here any more, and no check-in is scheduled. This is the last push from it.
 
 | Pull request | What | State |
 |---|---|---|
-| 9, `claude/project-thread-0qnphv` | IDE packages for Linux, Windows and macOS | Tests pass on all four machines, and the Linux and Windows packages are built. IDE run 53220130909 still builds the two Mac packages and then starts each package and takes a picture (artifacts `window-*`, also as base64 after `PICTURE` in the log). When a Mac picture shows the spring pendulum in the Stage, combine with `main` and merge. |
-| 12, `claude/project-thread-2yqjz8` | The assistant (`crates/gp-agent`), the graph crate (`crates/gp-graph`), and everything below | In progress. All new work goes here. |
-| 3 | Updates an old branch | Not needed. The owner can close it. |
+| 9 | IDE packages for Linux, Windows and macOS | Merged. All jobs of IDE run 53220130909 passed, the two Mac builds and the four start jobs too. Nobody has looked at the Mac pictures in this account (`PICTURE` in the logs). |
+| 13 | The graph crate and a map of the library | Merged from another branch, `claude/project-thread-g2zoar`. |
+| 12, `claude/project-thread-2yqjz8` | The assistant (`crates/gp-agent`), and this account's own map page | Open, and not ready to merge. |
+
+**Before you continue on pull request 12:** pull request 13 and this branch both hold `crates/gp-graph`, a map export and a map page. This branch has not been combined with `main` since, and the two have not been compared. Choose one map first. Where nothing is better here, take the files of `main` and keep only the assistant.
+
+Known faults of this branch:
+
+- `cargo clippy` with `-D warnings` fails, so CI is red: `chunks_exact` with a constant size in `crates/gp-graph/src/atlas.rs`, lines 120 and 122 (use `as_chunks`). It stopped there, so there may be more behind it.
+- `npm test` has not run since the map test was added to `web/tests/browser.mjs`. The preview server did not start, because Vite's command lock was held by another preview that was open. Stop any preview, then run it.
+- The whole Rust test suite has not run on the last commit. Type check and build of `web` pass.
 
 ### What the owner asked for, in order
 
@@ -49,7 +57,7 @@ Left: the `dev` misses a55, a59, a61 (ideas) and a63, a65, a67 (1B picks the wro
 - `links.rs` now knows names that the text binds (arguments, `fun`, `variable`). That removed 6,160 links such as those to a declaration called `a`. Search stayed the same (71 % in the first five on all questions). The comparison with the compiled library runs in `index.yml`, and its new numbers belong in `docs/knowledge.md`.
 - `docs/knowledge.md` gives wrong totals: 36,479 things is right, not 36,567.
 
-Left: `gp export` writes `map.json` and `map.bin` (`Atlas::to_bytes`), a map page in `web` drawn with WebGL2 (whole library, what is around a thing, the way between two things; `gp-wasm` has `gp_map`, `around` and `way` ready), `gp know way|open|export`, tests, `NOTICE.md`, `docs/knowledge.md`, `CLAUDE.md`.
+Written on this branch: `gp export` writes `map.json` and `map.bin`, `gp know way|open|export`, and the map page (`web/src/MapPage.tsx`, `mapview.ts`, `atlas.ts`) with the whole library, what is around a thing, and the way between two things. Left: the faults above, new measurements, `NOTICE.md`, `docs/knowledge.md`, `CLAUDE.md`. Check first what `main` already has.
 
 ### Smiley Core
 

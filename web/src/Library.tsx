@@ -10,7 +10,7 @@ interface Module {
   kinds: string;
 }
 
-interface Area {
+export interface Area {
   repo: string;
   id: string;
   title: string;
@@ -56,7 +56,7 @@ interface File {
 
 type Full = Record<string, File>;
 
-interface Row {
+export interface Row {
   area: Area;
   module: string;
   name: string;
@@ -83,7 +83,7 @@ function read<T>(path: string): Promise<T> {
   return fresh;
 }
 
-function useFile<T>(path: string | null) {
+export function useFile<T>(path: string | null) {
   const [state, set] = useState<{ data: T | null; failed: boolean }>({ data: null, failed: false });
   useEffect(() => {
     if (!path) return;
@@ -100,7 +100,7 @@ function useFile<T>(path: string | null) {
   return state;
 }
 
-const rows = (area: Area): Row[] => area.modules.flatMap((m) => m.names.map((name, at) => ({ area, module: m.module, name, theorem: m.kinds[at] === "t", at })));
+export const rows = (area: Area): Row[] => area.modules.flatMap((m) => m.names.map((name, at) => ({ area, module: m.module, name, theorem: m.kinds[at] === "t", at })));
 const count = (area: Area) => area.modules.reduce((n, m) => n + m.names.length, 0);
 const english = (n: number) => n.toLocaleString("en");
 
@@ -119,7 +119,7 @@ function Topics({ ids, topics }: { ids: string[]; topics: Topic[] }) {
   });
 }
 
-function Statement({ row, bindings, scenes }: { row: Row; bindings: Bindings; scenes: Spec[] }) {
+export function Statement({ row, bindings, scenes, map = true }: { row: Row; bindings: Bindings; scenes: Spec[]; map?: boolean }) {
   const { data, failed } = useFile<Full>(`./data/library/${row.area.id}.json`);
   const file = data?.[row.module];
   const d = file?.decls[row.at];
@@ -173,6 +173,7 @@ function Statement({ row, bindings, scenes }: { row: Row; bindings: Bindings; sc
             See it move: {s.title}
           </a>
         ))}
+        {map && <a href={`#map/${encodeURIComponent(`decl:${d.name}`)}`}>See it on the map</a>}
         {library?.url.startsWith("https://github.com/") && (
           <a href={`${library.url}/blob/${library.commit}/${file.path}#L${d.line}-L${d.end}`} target="_blank" rel="noreferrer">
             Open it on GitHub
@@ -255,6 +256,9 @@ export default function Library({ bindings, catalog, place, logo }: { bindings: 
             <option value="theorem">Theorems</option>
             <option value="definition">Definitions</option>
           </select>
+          <a className="button" href="#map">
+            See it as a map
+          </a>
         </div>
       </header>
       {failed && (

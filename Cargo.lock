@@ -1199,6 +1199,7 @@ dependencies = [
  "clap",
  "gp-ai",
  "gp-compute",
+ "gp-graph",
  "gp-know",
  "gp-lean",
  "gp-local",
