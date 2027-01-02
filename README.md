@@ -25,7 +25,12 @@
   <img src="https://img.shields.io/badge/Rust-1.100-0d1426" alt="Rust 1.100">
 </p>
 
-@@VIDEO@@
+<p align="center">
+  <a href="https://rismanmattotorang.github.io/grandphysics/#film"><img src="docs/images/film.webp" alt="The film: a question about an orbit and its answer, a Lean proof beside a moving oscillator, the assistant with the grounds of its answer, and the map of the library" width="100%"></a>
+  <br><sub>The whole film plays here without sound, in two minutes. <a href="https://rismanmattotorang.github.io/grandphysics/#film">Watch it with sound and captions</a>.</sub>
+</p>
+
+<video src="https://raw.githubusercontent.com/rismanmattotorang/grandphysics/main/site/public/media/film.mp4" controls width="100%"></video>
 
 Textbooks state laws and hide the motion. Simulations show the motion and hide the law. Proof libraries are exact, and nothing in them moves. GrandPhysics puts the three on one screen. Drag the mass and the period changes. Under the picture, a line says whether energy is still conserved, by how much, and which theorem says it has to be.
 
@@ -54,7 +59,12 @@ The assistant runs on your own processor. It needs one download of 1.6 GB, and t
   <img src="docs/images/assistant-light.svg" alt="The program looks things up and works out the number, the model explains it, the program checks the words, and you see the answer with its grounds" width="100%">
 </picture>
 
-@@EVAL@@
+| 35 physics questions that were not used for tuning | With GrandPhysics around it | The model alone |
+|---|---|---|
+| MiniCPM5 2B, the default | **31 right**, half of them within 4 seconds | @2a |
+| MiniCPM5 1B, for small machines | **28 right** | @1a |
+
+We wrote the questions ourselves, and 35 are few. The [report](docs/agents.md#measurements) has every number and its limits.
 
 For a larger model, add your own key for Claude, OpenAI, OpenRouter or DeepSeek. The tools and the checks stay the same. [How the assistant works](docs/agents.md) has the details, and what it cannot do.
 

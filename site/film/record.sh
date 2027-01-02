@@ -41,5 +41,5 @@ click 912 112; click 1030 190; click 300 140; xdotool mousemove 560 620; sleep 1
 film "$data/whole.mp4" 50
 sleep 1; xdotool type --delay 45 "How long does a pendulum of 2 m take for one swing?"; sleep 0.6; xdotool key Return
 wait $camera
-# The wait for the answer, 15 seconds here, runs at eight times the speed. The film says so.
-ffmpeg -y -loglevel error -i "$data/whole.mp4" -filter_complex "[0:v]split=3[a][b][c];[a]trim=0.6:4.6,setpts=PTS-STARTPTS[x];[b]trim=4.6:19.4,setpts=(PTS-STARTPTS)/8[y];[c]trim=19.4:28.8,setpts=PTS-STARTPTS[z];[x][y][z]concat=n=3:v=1,fps=30" -c:v libx264 -preset veryfast -crf 12 "$out/ask.mp4"
+# The wait for the answer, 15 seconds here, runs at eight times the speed. The film says so. Then the camera moves closer to the answer.
+ffmpeg -y -loglevel error -i "$data/whole.mp4" -filter_complex "[0:v]fps=30,split=4[a][b][c][d];[a]trim=0.6:4.6,setpts=PTS-STARTPTS[x];[b]trim=4.6:19.4,setpts=(PTS-STARTPTS)/8[y];[c]trim=19.4:20.8,setpts=PTS-STARTPTS[z];[d]trim=20.8:28.8,setpts=PTS-STARTPTS,crop=1120:532:0:30,scale=1920:912[w];[x][y][z][w]concat=n=4:v=1,fps=30" -c:v libx264 -preset veryfast -crf 12 "$out/ask.mp4"

@@ -43,22 +43,24 @@ When a provider cannot be reached before its first word, a local model answers a
 
 ## Measurements
 
-On 1 January 2027, with the 24 `test` questions of `eval/questions.json`, which no one had used for tuning. The machine is a container with four cores of a server processor and no GPU. Thinking is *Balanced*.
+The set has 140 physics questions in `crates/gp-agent/eval/questions.json`. We tuned the program on the 105 of the `dev` part. The 35 of the `test` part ran once for each column on 2 January 2027, after the last change to the program. The machine is a container with four cores of a server processor at 2.3 GHz and no GPU. Thinking is *Balanced*.
 
-| | MiniCPM5 2B with the harness | MiniCPM5 2B alone | MiniCPM5 1B alone |
-|---|---|---|---|
-| Numbers (10) | 10 | 8 | 4 |
-| Concepts, multiple choice (6) | 3 | 4 | 4 |
-| Simulations (4) | 4 | 2 | 1 |
-| Library (4) | 3 | 0 | 0 |
-| All (24) | **20 (83 %)** | 14 (58 %) | 9 (38 %) |
-| Half of the answers within | 49 s | 26 s | 13 s |
+| | MiniCPM5 2B with the program | MiniCPM5 2B alone | MiniCPM5 1B with the program | MiniCPM5 1B alone |
+|---|---|---|---|---|
+| Numbers (13) | 13 | @2n | 11 | @1n |
+| Concepts, multiple choice (5) | 4 | @2c | 3 | @1c |
+| Simulations (13) | 12 | @2s | 11 | @1s |
+| Library (4) | 2 | @2l | 3 | @1l |
+| All (35) | **31 (89 %)** | @2a | **28 (80 %)** | @1a |
+| Half of the answers within | 4 s | @2t | 4 s | @1t |
+| Nine of ten answers within | 39 s | @2p | 29 s | @1p |
 
-- 24 questions are few. A difference of two or three can be chance.
-- The harness helps with numbers, simulations and the library. It does not help with concepts.
-- Other programs ran on the machine during parts of these runs, so the times are upper limits.
-- Two changes came after the run of the 2B model: the engine stops a text that goes in circles, and a model loses its tools after the last step. They were not measured again.
-- **The 1B model gets worse with tools.** In a run that was stopped after six number questions, all six were wrong. Alone, it had three of the same six right. It cannot fill in the formulas.
+- On the 105 questions used for tuning, the 2B model has 96 right (91 %). The two parts agree, so the program did not merely learn the questions.
+- 35 questions are few. The true rate of the 2B model may lie anywhere between 74 % and 95 % (Wilson interval, 95 %).
+- One team wrote the questions, the 92 formulas and the program. The questions are of the kind that the program is made for: one law, given quantities, one number. Questions of others will be harder. The text of some questions of the `test` part was on screen before the last changes. None of them was used for a change.
+- The two models alone ran while other programs used the machine, so their times are upper limits.
+- The 1B model works without tools. In an earlier comparison it got worse with them, because it cannot fill in formulas.
+- Fast answers are those where the program had the result before the model began. A question without a formula or a scene takes half a minute.
 - **Cloud models were not measured.** The project has no keys, so the cloud path is tested with mock servers only. With a key: `gp ai key set claude`, then `gp ai eval --provider claude`.
 
 The raw answers are in `crates/gp-agent/eval/results`.
@@ -68,7 +70,7 @@ The raw answers are in `crates/gp-agent/eval/results`.
 - The checks find wrong arithmetic and invented names. They do not find a wrong idea in correct words. *Not checked* marks an answer that rests on the model alone.
 - An equation with units or letters in it is not computed again.
 - The library is searched in English.
-- A search that misses the right theorem is not repaired by a small model. One of the four library questions of the test half failed for this reason.
+- A search that misses the right theorem is not repaired by a small model. Two of the four library questions of the `test` part failed for the 2B model. In one of the two it found the right declaration and gave its short name, and the marking asks for the full one.
 - No study with learners has been done.
 
 ## Sources
