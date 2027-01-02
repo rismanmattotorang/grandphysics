@@ -173,6 +173,7 @@ impl Knowledge {
                 // Without one, the largest folder of physics.
                 let wide = || count.iter().filter(|(p, _)| p.matches('/').count() == 1).max_by_key(|(p, c)| (**c, **p));
                 let mut name = match best.or_else(wide) {
+                    Some((path, _)) if path.starts_with("scripts") => "Tools for Lean".to_owned(),
                     Some((path, _)) => {
                         let parts: Vec<&str> = path.split('/').skip(1).filter(|p| *p != "Basic").collect();
                         let mut last: Vec<_> =
