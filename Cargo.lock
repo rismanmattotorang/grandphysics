@@ -1159,6 +1159,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "gp-agent"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "gp-ai",
+ "gp-know",
+ "gp-lean",
+ "gp-local",
+ "gp-mcp",
+ "gp-scene",
+ "gp-sim",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "gp-ai"
 version = "0.1.0"
 dependencies = [
@@ -1181,6 +1197,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
+ "gp-agent",
  "gp-ai",
  "gp-compute",
  "gp-know",

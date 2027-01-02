@@ -26,6 +26,8 @@ pub enum Format {
     Q5_0,
     Q8_0,
     Q4_K,
+    // grandphysics: the official Nanbeige4.3 file stores some of its matrices this way.
+    Q5_K,
     Q6_K,
 }
 
@@ -38,6 +40,7 @@ impl Format {
             6 => Format::Q5_0,
             8 => Format::Q8_0,
             12 => Format::Q4_K,
+            13 => Format::Q5_K,
             14 => Format::Q6_K,
             _ => return None,
         })
@@ -48,7 +51,7 @@ impl Format {
         match self {
             Format::F32 | Format::F16 => 1,
             Format::Q5_0 | Format::Q8_0 => 32,
-            Format::Q4_K | Format::Q6_K => 256,
+            Format::Q4_K | Format::Q5_K | Format::Q6_K => 256,
         }
     }
 
@@ -60,6 +63,7 @@ impl Format {
             Format::Q5_0 => 22,  // f16 d + u8 qh[4] + u8 qs[16]
             Format::Q8_0 => 34,  // f16 d + i8 qs[32]
             Format::Q4_K => 144, // f16 d + f16 dmin + u8 scales[12] + u8 qs[128]
+            Format::Q5_K => 176, // the same + u8 qh[32] before qs
             Format::Q6_K => 210, // u8 ql[128] + u8 qh[64] + i8 scales[16] + f16 d
         }
     }
@@ -78,6 +82,7 @@ impl Format {
             Format::Q5_0 => "Q5_0",
             Format::Q8_0 => "Q8_0",
             Format::Q4_K => "Q4_K",
+            Format::Q5_K => "Q5_K",
             Format::Q6_K => "Q6_K",
         }
     }
@@ -236,7 +241,7 @@ impl Gguf {
             let kind = Format::from_id(tid).ok_or_else(|| {
                 format!(
                     "gguf: tensor {name} uses ggml type {tid}, which Smiley Core does not \
-                     implement. Supported: F32, F16, Q5_0, Q8_0, Q4_K, Q6_K."
+                     implement. Supported: F32, F16, Q5_0, Q8_0, Q4_K, Q5_K, Q6_K."
                 )
             })?;
             let offset = c.u64()?;
@@ -378,6 +383,14 @@ impl Gguf {
         match self.meta.get(k) {
             Some(Value::ArrI32(v)) => Ok(v),
             _ => Err(format!("gguf: missing or non-i32-array metadata {k:?}")),
+        }
+    }
+
+    // grandphysics: the scores of a SentencePiece vocabulary.
+    pub fn arr_f32(&self, k: &str) -> Result<&[f32], String> {
+        match self.meta.get(k) {
+            Some(Value::ArrF32(v)) => Ok(v),
+            _ => Err(format!("gguf: missing or non-f32-array metadata {k:?}")),
         }
     }
 }

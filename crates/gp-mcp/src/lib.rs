@@ -9,7 +9,8 @@ mod roles;
 mod tools;
 
 pub use gp_know::Library;
-pub use tools::Tools;
+pub use roles::get as role;
+pub use tools::{Tools, list as tools};
 
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};

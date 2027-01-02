@@ -22,12 +22,19 @@ pub struct ModelSpec {
     pub sha256: String,
     pub license: String,
     pub parameters: String,
+    /// How often the model runs its layers for one token.
+    #[serde(default = "once")]
+    pub passes: u32,
     pub kv_bytes_per_token: u64,
-    /// Whether it was trained to call tools.
+    /// Whether it gets tools. Some models were not trained for them, or do worse with them in our measurements.
     pub tools: bool,
     /// Percentages that the maker published for the full-precision model.
     pub scores: Vec<(String, f64)>,
     pub source: String,
+}
+
+fn once() -> u32 {
+    1
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -45,10 +52,10 @@ impl ModelSpec {
         self.bytes + 2 * self.kv_bytes_per_token * context as u64 + 300_000_000
     }
 
-    /// Tokens written per second. Every token reads all weights once, and the engine
+    /// Tokens written per second. Every token reads all weights once in each pass, and the engine
     /// reaches about 70% of the bandwidth that the probe measures.
     pub fn speed(&self, m: &Machine) -> f64 {
-        0.7 * m.bandwidth / self.bytes as f64
+        0.7 * m.bandwidth / (self.bytes * u64::from(self.passes)) as f64
     }
 
     pub fn fit(&self, m: &Machine) -> Fit {
@@ -81,9 +88,12 @@ pub fn for_machine(m: &Machine) -> Vec<(&'static ModelSpec, Fit)> {
     list
 }
 
-/// The model to use when the learner has not chosen one.
+/// The model to use when the learner has not chosen one. One with tools is better, and one without is better than none.
 pub fn default_for(m: &Machine) -> Option<&'static ModelSpec> {
-    for_machine(m).into_iter().find(|(s, _)| s.tools).map(|(s, _)| s)
+    let mut list = for_machine(m);
+    let best = list.first()?.1;
+    list.retain(|(_, fit)| *fit == best);
+    list.iter().find(|(s, _)| s.tools).or_else(|| list.iter().min_by_key(|(s, _)| s.bytes)).map(|(s, _)| *s)
 }
 
 #[cfg(test)]

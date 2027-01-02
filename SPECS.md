@@ -105,7 +105,7 @@ Files end in `.gpscene.json` and have the schema `grandphysics.scene/1`. The [ex
 | `conserved` | Formulas that must stay constant, each with a tolerance |
 | `challenge` | An optional question, see [Challenges](#challenges) |
 
-Formulas have `+ - * / ^`, parentheses, the constant `pi`, and `sin cos tan asin acos atan sinh cosh tanh exp ln sqrt abs sign floor step min max atan2 hypot mod`.
+Formulas have `+ - * / ^`, parentheses, the constant `pi`, and `sin cos tan asin acos atan sinh cosh tanh exp ln log10 sqrt abs sign floor step min max atan2 hypot mod`.
 
 Limits: 64 KB per file, 12 state variables, 200 shapes, 8 trails, 2,000 characters per formula, depth 48, 600 seconds. Unknown fields and names must be errors. Opening a file must terminate, and must not read, write or connect to anything.
 
@@ -208,13 +208,28 @@ Rules:
 - `check_lean` must refuse imports that can run programs (`Lean`, `Lake`, `Init`, `Std`). It is not a sandbox: a draft runs in the elaborator with the rights of the user.
 - The server reads the project folder and opens no network connection.
 
+### The assistant
+
+`crates/gp-agent` is the assistant of the IDE's agent panel and of `gp ask`. It is one program for every model of [section 16](#16-local-and-cloud-ai). [docs/agents.md](docs/agents.md) has the design and the measurements.
+
+- **Same abilities.** A question, `/quiz`, `/scene`, `/prove`, `/experiment`, `/referee`, `/tutor`, `/memory` and `/forget` must work with a local and with a cloud model.
+- **Small models.** A model on this machine gets five tools, and passages from the library before its question. The beginning of its prompt must never change, or it would be read again each time. For `/scene` and `/prove` the program leads, and the model only drafts.
+- **Checks.** Each equation in an answer is computed again, and each Lean name is looked up. When one is wrong, the learner sees what was wrong and a second answer.
+- **Grounds.** An answer ends with what it rests on: proved or defined in the library, accepted by the kernel, simulated, calculated, or not checked. The program writes this, never the model.
+- **Quizzes.** The simulator decides which option is right, without a model.
+- **End.** A model that repeats itself, or reaches the limit of steps, must be stopped.
+- **Memory.** Conversations and the learner's page are files that the learner can read and delete. Nothing is written when the setting is off.
+- **Away.** When the provider cannot be reached before the first word, a local model answers and says so.
+- **Protocol.** `gp agent` speaks the [Agent Client Protocol](https://agentclientprotocol.com), version 1, over standard input and output. The IDE starts the same server by itself.
+
 ## 12. IDE
 
 - **Overlay.** `ide/apply.sh` must turn a clean checkout of the pinned commit into the IDE with no manual step. `ide/export.sh` must reproduce the patch from that tree. (P3)
 - **Cuts.** Automatic update, feedback, onboarding, journal, debugger and collaboration panels are removed. (P4)
 - **Stage.** Lists the scenes, plays, pauses, scrubs and restarts, has a slider for each parameter, and shows charts, readouts, laws and Lean references. A click on a reference must open its source at the right line.
 - **Questions.** A scene shows its challenge, and a picked option runs both settings over each other. Any run can be kept for comparison.
-- **Agent tools.** The agent panel must offer the tools of section 11 from the first start, with nothing to install.
+- **Assistant.** The agent panel opens with the assistant of section 11 and a local model. It needs no account, no key and no set-up except one download. Links in an answer open the declaration at its line, or the simulation.
+- **Agent tools.** Zed's own agent stays available as *Code Agent*, with the tools of section 11 from the first start.
 - **AI settings.** One page, `stage::OpenAiSettings`, has every setting of [section 16](#16-local-and-cloud-ai), downloads and removes models, and tests keys. A download goes on when the page is closed. A pasted key must leave the page at once.
 - **Scene files.** The Stage must follow unsaved edits. An invalid file must show its error and keep the last good picture.
 - **Responsiveness.** Scenes open off the interface thread. While one opens, only the newest request may wait. (P5)
@@ -319,7 +334,7 @@ Every failure has a sentence on what happened and one on what the user can do ne
 
 ### Commands
 
-`gp ask`, and `gp ai models`, `download`, `verify`, `remove`, `status`, `use` and `key set|test|remove`.
+`gp ask`, `gp agent`, and `gp ai models`, `download`, `verify`, `remove`, `status`, `use`, `eval` and `key set|test|remove`.
 
 ## 17. Knowledge
 

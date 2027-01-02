@@ -472,6 +472,18 @@ pub(crate) fn scale_min_k4(j: usize, q: &[u8]) -> (u8, u8) {
     }
 }
 
+// grandphysics: a Q5_K super-block is a Q4_K one with a fifth bit for each weight. The 32 bytes `qh` stand between the
+// scales and the nibbles, and sub-block `is` has its bits in bit `is` of them.
+#[inline(always)]
+fn k_code(fmt: Format, blk: &[u8], is: usize, l: usize) -> u8 {
+    let qs = if fmt == Format::Q5_K { 48 } else { 16 };
+    let low = (blk[qs + (is / 2) * 32 + l] >> (4 * (is % 2))) & 0x0F;
+    match fmt {
+        Format::Q5_K => low | (((blk[16 + l] >> is) & 1) << 4),
+        _ => low,
+    }
+}
+
 #[inline(always)]
 fn h(b: &[u8], i: usize) -> f32 {
     f16(u16::from_le_bytes([b[i], b[i + 1]]))
@@ -556,6 +568,18 @@ pub fn dequant_row(fmt: Format, w: &[u8], y: &mut [f32]) {
                         for l in 0..32 {
                             o[l] = d1 * (qs[base + l] >> 4) as f32 - m1;
                         }
+                    }
+                }
+            }
+        }
+        Format::Q5_K => {
+            for (blk, out) in w.chunks_exact(176).zip(y.chunks_exact_mut(256)) {
+                let (d, dmin) = (h(blk, 0), h(blk, 2));
+                for is in 0..8 {
+                    let (sc, m) = scale_min_k4(is, &blk[4..16]);
+                    for l in 0..32 {
+                        out[is * 32 + l] =
+                            d * sc as f32 * k_code(fmt, blk, is, l) as f32 - dmin * m as f32;
                     }
                 }
             }
@@ -723,6 +747,28 @@ pub fn dot_scalar(fmt: Format, w: &[u8], a: &QuantAct) -> f32 {
                     summ += m as i32 * (bs[2 * is] as i32 + bs[2 * is + 1] as i32);
                 }
                 acc += a.dk[sb] * (d * sumi as f32 - dmin * summ as f32);
+            }
+            acc
+        }
+        Format::Q5_K => {
+            assert!(
+                !a.qk.is_empty(),
+                "a k-quant row needs a multiple-of-256 activation"
+            );
+            let mut acc = 0.0f32;
+            for (sb, blk) in w.chunks_exact(176).enumerate() {
+                let (mut sumi, mut summ) = (0i32, 0i32);
+                for is in 0..8 {
+                    let (sc, m) = scale_min_k4(is, &blk[4..16]);
+                    let act = &a.qk[sb * 256 + is * 32..][..32];
+                    let s: i32 = (0..32)
+                        .map(|l| k_code(fmt, blk, is, l) as i32 * act[l] as i32)
+                        .sum();
+                    sumi += sc as i32 * s;
+                    summ += m as i32
+                        * (a.bsums[sb * 16 + 2 * is] as i32 + a.bsums[sb * 16 + 2 * is + 1] as i32);
+                }
+                acc += a.dk[sb] * (h(blk, 0) * sumi as f32 - h(blk, 2) * summ as f32);
             }
             acc
         }
@@ -900,7 +946,7 @@ mod tests {
         for blk in w.chunks_exact_mut(sz) {
             match fmt {
                 Format::Q8_0 | Format::Q5_0 => fix(blk, 0),
-                Format::Q4_K => {
+                Format::Q4_K | Format::Q5_K => {
                     fix(blk, 0);
                     fix(blk, 2);
                 }
@@ -935,7 +981,7 @@ mod tests {
         // Reference: dot of the decoded weights against the *reconstructed*
         // activation, which is what the fused kernel actually computes — the
         // per-256 representation for the k-quants, the per-32 one otherwise.
-        let kq = matches!(fmt, Format::Q4_K | Format::Q6_K);
+        let kq = matches!(fmt, Format::Q4_K | Format::Q5_K | Format::Q6_K);
         let mut want = 0.0f64;
         for i in 0..n {
             let act = if kq {
@@ -999,6 +1045,11 @@ mod tests {
     #[test]
     fn fused_dot_matches_reference_decode_q4_k() {
         fused_equals_reference(Format::Q4_K, 2560);
+    }
+
+    #[test]
+    fn fused_dot_matches_reference_decode_q5_k() {
+        fused_equals_reference(Format::Q5_K, 2560);
     }
 
     #[test]

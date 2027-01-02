@@ -11,6 +11,7 @@ use smiley_core::kv::KvPrec;
 use smiley_core::model::{Model, keep};
 use smiley_core::serve::{Engine, Finish, SlotCfg, SlotId};
 use smiley_core::template::Template;
+use std::collections::{HashSet, VecDeque};
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
@@ -56,6 +57,33 @@ enum Event {
 
 /// What ends the reasoning when its budget is spent. The model then answers with what it has.
 const TIME_IS_UP: &str = "\n\nI have thought long enough. I will answer now with the best result so far.\n</think>\n\n";
+
+/// Notices when a text goes in circles: most of its last words, taken six at a time, stood in it before.
+#[derive(Default)]
+struct Circles {
+    last: [u32; Self::RUN],
+    seen: HashSet<[u32; Self::RUN]>,
+    old: VecDeque<bool>,
+    count: usize,
+}
+
+impl Circles {
+    const RUN: usize = 6;
+    const WINDOW: usize = 256;
+
+    /// Takes the next token. True when the text has to stop.
+    fn push(&mut self, token: u32) -> bool {
+        self.last.rotate_left(1);
+        self.last[Self::RUN - 1] = token;
+        let old = !self.seen.insert(self.last);
+        self.old.push_back(old);
+        self.count += usize::from(old);
+        if self.old.len() > Self::WINDOW {
+            self.count -= usize::from(self.old.pop_front() == Some(true));
+        }
+        self.old.len() == Self::WINDOW && self.count * 5 >= Self::WINDOW * 4
+    }
+}
 
 fn budget(t: Thinking) -> usize {
     match t {
@@ -111,7 +139,8 @@ impl LocalEngine {
 
     /// Answers a conversation. `on` sees each piece as it is written.
     pub fn chat(&self, req: &ChatRequest, cancel: &Cancel, mut on: impl FnMut(Delta)) -> Result<Reply> {
-        let think = req.thinking != Thinking::Quick;
+        // With nothing left to think with, a model that can skip it does not begin.
+        let think = req.thinking != Thinking::Quick && req.reasoning_limit != Some(0);
         let starts_thinking = self.layout.opens_thinking(think);
         let prompt = self.model.tk.encode(&self.layout.render(&req.messages, &req.tools, think));
         let room = self.context.saturating_sub(prompt.len());
@@ -148,6 +177,7 @@ struct Active {
     id: SlotId,
     job: Job,
     splitter: Splitter,
+    circles: Circles,
     /// Everything written so far, for a prompt that goes on after the reasoning was cut.
     written: Vec<u32>,
     reasoning: usize,
@@ -177,6 +207,7 @@ fn run(mut engine: Engine, model: &Model, template: Template, queue: &Receiver<J
                     reasoning: 0,
                     answer: 0,
                     cut: false,
+                    circles: Circles::default(),
                     usage: Usage { input: job.prompt.len() as u64, ..Usage::default() },
                     job,
                 }),
@@ -205,7 +236,25 @@ fn run(mut engine: Engine, model: &Model, template: Template, queue: &Receiver<J
                 a.splitter.push(&e.text, |p, t| {
                     let _ = out.send(Event::Delta(delta(p, t)));
                 });
-                if was_thinking { a.reasoning += 1 } else { a.answer += 1 }
+                if was_thinking {
+                    a.reasoning += 1
+                } else {
+                    a.answer += 1
+                }
+                let circles = a.circles.push(e.token);
+                if circles && a.splitter.is_thinking() && !a.cut {
+                    // It has nothing new to think, so the answer may begin.
+                    a.job.budget = a.reasoning;
+                    a.circles = Circles::default();
+                } else if circles && e.finish.is_none() {
+                    if let Some(c) = engine.cost(a.id) {
+                        a.usage.read_s += c.prefill_s;
+                        a.usage.write_s += c.decode_s;
+                    }
+                    engine.cancel(a.id);
+                    finish(active.swap_remove(at), Ok(Stop::Circles));
+                    continue;
+                }
             }
             if let Some(c) = &e.cost {
                 // A prompt that goes on after a cut is not a new input.
@@ -283,12 +332,40 @@ fn slot(job: &Job, stop: &[u32], max_tokens: usize) -> SlotCfg {
 fn finish(a: Active, how: Result<Stop, String>) {
     let out = a.job.out.clone();
     let done = how.map(|stop| {
-        let message = a.splitter.finish(&a.job.tools, |p, t| {
+        let mut message = a.splitter.finish(&a.job.tools, |p, t| {
             let _ = out.send(Event::Delta(delta(p, t)));
         });
+        // The conversation must not keep our own words, or a small model repeats them in its next answer.
+        let ours = TIME_IS_UP.trim().trim_end_matches("</think>").trim();
+        if let Some(own) = message.reasoning.strip_suffix(ours) {
+            message.reasoning = own.trim_end().to_owned();
+        }
         let stop = if stop == Stop::Done && !message.calls.is_empty() { Stop::Tools } else { stop };
         let usage = Usage { output: (a.reasoning + a.answer) as u64, ..a.usage };
         Reply { message, stop, usage }
     });
     let _ = a.job.out.send(Event::Done(Box::new(done)));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_text_in_circles_is_noticed_and_a_normal_one_is_not() {
+        let stops = |text: Vec<u32>| {
+            let mut c = Circles::default();
+            text.into_iter().position(|t| c.push(t))
+        };
+        // Words drawn from a small vocabulary, as in a table of numbers.
+        let mut s = 7u32;
+        let mut word = || {
+            s = s.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            s >> 24
+        };
+        assert_eq!(stops((0..4000).map(|_| word()).collect()), None);
+        // The same sentence again and again, with a number that changes now and then.
+        let at = stops((0..4000).map(|i| if i % 97 == 0 { i } else { i % 24 }).collect()).unwrap();
+        assert!(at < 600, "{at}");
+    }
 }

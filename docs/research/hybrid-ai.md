@@ -37,6 +37,7 @@ A model is in the list only if it meets all of these:
 |---|---|---|---|---|
 | [MiniCPM5 2B](https://huggingface.co/openbmb/MiniCPM5-2B), the default | 1.6 GB | Apache-2.0 | AIME 2026 86.5, GPQA Diamond 70.2, MATH-500 94.6, BFCL v4 66.6 | Yes |
 | [MiniCPM5 1B](https://huggingface.co/openbmb/MiniCPM5-1B), for little memory | 0.7 GB | Apache-2.0 | none in its text | Yes |
+| [Nanbeige4.3 3B](https://huggingface.co/Nanbeige/Nanbeige4.3-3B) | 2.8 GB | Apache-2.0 | AIME 2026 95.1, GPQA Diamond 89.4, IMO 75.9 | Yes |
 | [Qwen3 4B Thinking 2507](https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507) | 2.5 GB | Apache-2.0 | AIME 2025 81.3, GPQA Diamond 65.8 | Yes |
 | [VibeThinker 3B](https://huggingface.co/WeiboAI/VibeThinker-3B) | 1.9 GB | MIT | IMO-AnswerBench 76.4 | No |
 | [OpenReasoning Nemotron 14B](https://huggingface.co/nvidia/OpenReasoning-Nemotron-14B) | 9.0 GB | CC-BY-4.0 | AIME 2025 82.0, GPQA Diamond 71.6 | No |
@@ -45,11 +46,12 @@ These scores are for the full-precision models with long reasoning. A 4-bit file
 
 **Why MiniCPM5 2B and not a Qwen model.** The request named small Qwen variants as an example. MiniCPM5 2B is smaller than Qwen3 4B, its maker reports higher scores in mathematics, science and tool use, and it writes almost twice as fast. Qwen3 4B stays in the list.
 
+**Nanbeige4.3 3B** reports the best scores of its size. Its 22 layers run twice for each token, and its official file uses a SentencePiece vocabulary and the Q5_K format, so the engine learned all three. We compared it with llama.cpp (build 13842) on one prompt with the most likely word each time: the tokens were the same until two words had equal probability, and the text after that said the same. Its tokenizer gave the same tokens as the `sentencepiece` library on our 16 samples. It is not the default, because it reads 3.6 times as many bytes for each word as MiniCPM5 2B.
+
 **Not chosen:**
 
 - Qwen3 1.7B got the sign of gravity wrong in our test question.
 - DeepSeek-R1-0528-Qwen3-8B needs a context scaling that the engine lacks, and scores lower than the 2B default on AIME 2025 (76.3).
-- Nanbeige4.3 3B reports the best scores of its size (AIME 2026 95.1, GPQA 89.4). It repeats its layers in a loop, which the engine cannot do yet. It is the first candidate for a new architecture.
 - Qwen4 35B-A3B needs a GPU to be pleasant. It works through a [local server](#acceleration).
 
 ### Speed
@@ -109,4 +111,4 @@ The harness is the program around the model: what it is shown, which tools it ma
 
 Smiley Core has no GPU code. A learner with an NVIDIA, AMD or Apple GPU can run a local server such as Ollama, LM Studio or llama.cpp, and GrandPhysics uses it like a local model: no key, and nothing leaves the machine. The container has no GPU, so this path is tested against a server on the CPU only.
 
-Next steps for the engine, by expected gain: the looped architecture of Nanbeige, then GPU kernels through `wgpu`, which `gp-compute` uses already.
+Next step for the engine: GPU kernels through `wgpu`, which `gp-compute` uses already.

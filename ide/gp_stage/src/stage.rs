@@ -1,6 +1,6 @@
 use crate::paint::{self, Palette, number};
 use crate::sources::{Go, Sources};
-use crate::{AskLibrary, Open, OpenToTheSide, Restart, TogglePlay};
+use crate::{AskLibrary, Open, OpenScene, OpenToTheSide, Restart, TogglePlay};
 use editor::Editor;
 use gp_mcp::Library;
 use gp_scene::{Chart, Domain, LawCheck, ParamSpec, Params, Role, SceneSpec, Verdict};
@@ -118,6 +118,10 @@ impl StageView {
             let pane = workspace.active_pane().clone();
             Self::show(workspace, pane, Wanted::Question, true, window, cx);
         });
+        workspace.register_action(|workspace, open: &OpenScene, window, cx| {
+            let pane = workspace.active_pane().clone();
+            Self::show(workspace, pane, Wanted::Scene(open.scene.clone()), false, window, cx);
+        });
     }
 
     /// Whether the editor offers the stage for this file.
@@ -218,15 +222,28 @@ impl StageView {
             _buffer: None,
             _sources,
         };
+        this.tell_assistant();
+        cx.on_release(|_, _| gp_agent::acp::OpenScene::tell(&gp_local::store::home(), None)).detach();
         this.follow(cx);
         this.reload(cx);
         this
+    }
+
+    /// The assistant then knows what "this" is in a question.
+    fn tell_assistant(&self) {
+        let open = if let Source::BuiltIn(id) = &self.source { Some(id.as_str()) } else { None };
+        gp_agent::acp::OpenScene::tell(&gp_local::store::home(), open);
     }
 
     fn want(&mut self, wanted: Wanted, cx: &mut Context<Self>) {
         self.asking = matches!(wanted, Wanted::Question);
         match wanted {
             Wanted::Anything | Wanted::Question => {}
+            Wanted::Scene(id) => {
+                if self.catalog.iter().any(|s| s.id == id) {
+                    self.select(Source::BuiltIn(id), cx);
+                }
+            }
             Wanted::Buffer(buffer) => {
                 self._buffer = Some(cx.subscribe(&buffer, |this, _, event: &BufferEvent, cx| {
                     if matches!(event, BufferEvent::Edited { .. } | BufferEvent::Reloaded) {
@@ -256,6 +273,7 @@ impl StageView {
             self._buffer = None;
         }
         self.source = source;
+        self.tell_assistant();
         self.follow(cx);
         self.list_open = false;
         self.params.clear();
@@ -847,6 +865,8 @@ enum Wanted {
     Question,
     Buffer(Entity<Buffer>),
     SceneFor(PathBuf),
+    /// A built-in scene by its id.
+    Scene(String),
 }
 
 fn snap(p: &ParamSpec, v: f64) -> f64 {

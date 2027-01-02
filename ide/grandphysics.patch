@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 12f7338..d7a7190 100644
+index 12f7338..d3bfef5 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -23,7 +23,7 @@ dependencies = [
@@ -255,10 +255,26 @@ index 12f7338..d7a7190 100644
   "anyhow",
   "chrono",
   "clap",
-@@ -7434,6 +7568,146 @@ dependencies = [
+@@ -7434,6 +7568,164 @@ dependencies = [
   "uuid",
  ]
  
++[[package]]
++name = "gp-agent"
++version = "0.1.0"
++dependencies = [
++ "anyhow",
++ "gp-ai",
++ "gp-know",
++ "gp-lean",
++ "gp-local",
++ "gp-mcp",
++ "gp-scene",
++ "gp-sim",
++ "serde",
++ "serde_json",
++]
++
 +[[package]]
 +name = "gp-ai"
 +version = "0.1.0"
@@ -374,6 +390,7 @@ index 12f7338..d7a7190 100644
 + "editor",
 + "extension",
 + "futures 0.3.34",
++ "gp-agent",
 + "gp-ai",
 + "gp-know",
 + "gp-local",
@@ -387,6 +404,7 @@ index 12f7338..d7a7190 100644
 + "menu",
 + "multi_buffer",
 + "project",
++ "schemars 1.0.4",
 + "serde",
 + "serde_json",
 + "text",
@@ -402,7 +420,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "gpu-allocator"
  version = "0.28.0"
-@@ -8600,26 +8874,29 @@ dependencies = [
+@@ -8600,26 +8892,29 @@ dependencies = [
  
  [[package]]
  name = "hyper-util"
@@ -436,7 +454,7 @@ index 12f7338..d7a7190 100644
  ]
  
  [[package]]
-@@ -9014,13 +9291,23 @@ dependencies = [
+@@ -9014,13 +9309,23 @@ dependencies = [
   "libc",
  ]
  
@@ -461,7 +479,7 @@ index 12f7338..d7a7190 100644
   "hybrid-array",
  ]
  
-@@ -9645,6 +9932,23 @@ dependencies = [
+@@ -9645,6 +9950,23 @@ dependencies = [
   "zed_actions",
  ]
  
@@ -485,7 +503,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "khronos-egl"
  version = "6.0.0"
-@@ -9888,7 +10192,7 @@ name = "language_models"
+@@ -9888,7 +10210,7 @@ name = "language_models"
  version = "0.1.0"
  dependencies = [
   "ai_onboarding",
@@ -494,7 +512,7 @@ index 12f7338..d7a7190 100644
   "anyhow",
   "async-compression",
   "aws-config",
-@@ -9950,7 +10254,7 @@ dependencies = [
+@@ -9950,7 +10272,7 @@ dependencies = [
  name = "language_models_cloud"
  version = "0.1.0"
  dependencies = [
@@ -503,7 +521,7 @@ index 12f7338..d7a7190 100644
   "anyhow",
   "cloud_api_client",
   "cloud_llm_client",
-@@ -11811,7 +12115,7 @@ dependencies = [
+@@ -11811,7 +12133,7 @@ dependencies = [
   "openssl-probe",
   "openssl-sys",
   "schannel",
@@ -512,7 +530,7 @@ index 12f7338..d7a7190 100644
   "security-framework-sys",
   "tempfile",
  ]
-@@ -11882,6 +12186,19 @@ version = "1.0.6"
+@@ -11882,6 +12204,19 @@ version = "1.0.6"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
  
@@ -532,7 +550,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "nix"
  version = "0.30.1"
-@@ -12756,13 +13073,13 @@ version = "0.7.3"
+@@ -12756,13 +13091,13 @@ version = "0.7.3"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "3ec8290d90d67eebc9b4cbd26536f222c52a4ef99c449ee4d462057e70af2fc8"
  dependencies = [
@@ -548,7 +566,7 @@ index 12f7338..d7a7190 100644
   "endi",
   "futures-lite 2.6.1",
   "futures-util",
-@@ -12886,7 +13203,7 @@ dependencies = [
+@@ -12886,7 +13221,7 @@ dependencies = [
  name = "opencode"
  version = "0.1.0"
  dependencies = [
@@ -557,7 +575,7 @@ index 12f7338..d7a7190 100644
   "anyhow",
   "futures 0.3.34",
   "google_ai",
-@@ -15180,6 +15497,7 @@ version = "0.11.18"
+@@ -15180,6 +15515,7 @@ version = "0.11.18"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "a9746dbde176634f4f2f1faf2404e30a31b2bc1e9cafb5329c95d8177a18c9fc"
  dependencies = [
@@ -565,7 +583,7 @@ index 12f7338..d7a7190 100644
   "bytes 1.12.1",
   "getrandom 0.4.1",
   "lru-slab",
-@@ -15466,9 +15784,9 @@ dependencies = [
+@@ -15466,9 +15802,9 @@ dependencies = [
  
  [[package]]
  name = "rayon"
@@ -577,7 +595,7 @@ index 12f7338..d7a7190 100644
  dependencies = [
   "either",
   "rayon-core",
-@@ -15973,6 +16291,41 @@ dependencies = [
+@@ -15973,6 +16309,41 @@ dependencies = [
   "web-sys",
  ]
  
@@ -619,7 +637,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "reqwest_client"
  version = "0.1.0"
-@@ -16258,6 +16611,16 @@ dependencies = [
+@@ -16258,6 +16629,16 @@ dependencies = [
   "walkdir",
  ]
  
@@ -636,7 +654,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "rust_decimal"
  version = "1.39.0"
-@@ -16355,7 +16718,7 @@ dependencies = [
+@@ -16355,7 +16736,7 @@ dependencies = [
   "openssl-probe",
   "rustls-pki-types",
   "schannel",
@@ -645,7 +663,7 @@ index 12f7338..d7a7190 100644
  ]
  
  [[package]]
-@@ -16401,7 +16764,7 @@ dependencies = [
+@@ -16401,7 +16782,7 @@ dependencies = [
   "rustls-native-certs",
   "rustls-platform-verifier-android",
   "rustls-webpki",
@@ -654,7 +672,7 @@ index 12f7338..d7a7190 100644
   "security-framework-sys",
   "webpki-root-certs",
   "windows-sys 0.61.2",
-@@ -16819,6 +17182,38 @@ dependencies = [
+@@ -16819,6 +17200,38 @@ dependencies = [
   "zeroize",
  ]
  
@@ -693,7 +711,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "security-framework"
  version = "3.5.1"
-@@ -16863,6 +17258,9 @@ name = "send_wrapper"
+@@ -16863,6 +17276,9 @@ name = "send_wrapper"
  version = "0.6.0"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "cd0b0ec5f1c1ca621c432a25813d8d60c88abe6d3e08a3eb9cf37d97a0fe3d73"
@@ -703,7 +721,7 @@ index 12f7338..d7a7190 100644
  
  [[package]]
  name = "serde"
-@@ -17592,6 +17990,13 @@ dependencies = [
+@@ -17592,6 +18008,13 @@ dependencies = [
   "syn 2.0.117",
  ]
  
@@ -717,7 +735,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "smol"
  version = "2.0.2"
-@@ -18467,6 +18872,20 @@ dependencies = [
+@@ -18467,6 +18890,20 @@ dependencies = [
   "windows 0.56.0",
  ]
  
@@ -738,7 +756,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "sysinfo"
  version = "0.39.6"
-@@ -19500,6 +19919,30 @@ dependencies = [
+@@ -19500,6 +19937,30 @@ dependencies = [
   "url",
  ]
  
@@ -769,7 +787,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "tower-layer"
  version = "0.3.3"
-@@ -19799,6 +20242,15 @@ name = "tree-sitter-language"
+@@ -19799,6 +20260,15 @@ name = "tree-sitter-language"
  version = "0.1.8"
  source = "git+https://github.com/tree-sitter/tree-sitter?rev=80e2aa24464f4388d5436f9f13cd02bb46f0ff9c#80e2aa24464f4388d5436f9f13cd02bb46f0ff9c"
  
@@ -785,7 +803,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "tree-sitter-md"
  version = "0.3.2"
-@@ -20149,6 +20601,39 @@ version = "0.9.0"
+@@ -20149,6 +20619,39 @@ version = "0.9.0"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
  
@@ -825,7 +843,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "url"
  version = "2.5.9"
-@@ -20212,6 +20697,12 @@ dependencies = [
+@@ -20212,6 +20715,12 @@ dependencies = [
   "arrayvec",
  ]
  
@@ -838,7 +856,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "utf8_iter"
  version = "1.0.4"
-@@ -22857,6 +23348,16 @@ version = "0.3.10"
+@@ -22857,6 +23366,16 @@ version = "0.3.10"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "bec9e4a500ca8864c5b47b8b482a73d62e4237670e5b5f1d6b9e3cae50f28f2b"
  
@@ -855,7 +873,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "xim-ctext"
  version = "0.3.0"
-@@ -23053,6 +23554,45 @@ dependencies = [
+@@ -23053,6 +23572,45 @@ dependencies = [
   "synstructure 0.14.0",
  ]
  
@@ -901,7 +919,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "zbus"
  version = "5.19.0"
-@@ -23084,8 +23624,8 @@ dependencies = [
+@@ -23084,8 +23642,8 @@ dependencies = [
   "windows-sys 0.61.2",
   "winnow 1.0.2",
   "zbus_macros 5.19.0",
@@ -912,7 +930,7 @@ index 12f7338..d7a7190 100644
  ]
  
  [[package]]
-@@ -23124,7 +23664,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -23124,7 +23682,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "6998de05217a084b7578728a9443d04ea4cd80f2a0839b8d78770b76ccd45863"
  dependencies = [
   "zbus_xml",
@@ -921,7 +939,7 @@ index 12f7338..d7a7190 100644
  ]
  
  [[package]]
-@@ -23138,7 +23678,20 @@ dependencies = [
+@@ -23138,7 +23696,20 @@ dependencies = [
   "syn 2.0.117",
   "zbus-lockstep",
   "zbus_xml",
@@ -943,7 +961,7 @@ index 12f7338..d7a7190 100644
  ]
  
  [[package]]
-@@ -23151,9 +23704,9 @@ dependencies = [
+@@ -23151,9 +23722,9 @@ dependencies = [
   "proc-macro2",
   "quote",
   "syn 3.0.3",
@@ -956,7 +974,7 @@ index 12f7338..d7a7190 100644
  ]
  
  [[package]]
-@@ -23168,6 +23721,17 @@ dependencies = [
+@@ -23168,6 +23739,17 @@ dependencies = [
   "zbus_utils",
  ]
  
@@ -974,7 +992,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "zbus_names"
  version = "4.3.5"
-@@ -23176,7 +23740,7 @@ checksum = "812a12be4ead7a59e18ea8f047d08add0066b73bc62fc1467066a2472ae088dd"
+@@ -23176,7 +23758,7 @@ checksum = "812a12be4ead7a59e18ea8f047d08add0066b73bc62fc1467066a2472ae088dd"
  dependencies = [
   "serde",
   "winnow 1.0.2",
@@ -983,7 +1001,7 @@ index 12f7338..d7a7190 100644
  ]
  
  [[package]]
-@@ -23200,8 +23764,8 @@ checksum = "a8067892e940ed1727dea64690378601603b31d62dfde019a5335fbb7c0e0ed9"
+@@ -23200,8 +23782,8 @@ checksum = "a8067892e940ed1727dea64690378601603b31d62dfde019a5335fbb7c0e0ed9"
  dependencies = [
   "quick-xml 0.39.3",
   "serde",
@@ -994,7 +1012,7 @@ index 12f7338..d7a7190 100644
  ]
  
  [[package]]
-@@ -23233,7 +23797,6 @@ dependencies = [
+@@ -23233,7 +23815,6 @@ dependencies = [
   "assets",
   "audio",
   "auto_update",
@@ -1002,7 +1020,7 @@ index 12f7338..d7a7190 100644
   "breadcrumbs",
   "call",
   "call_hierarchy",
-@@ -23244,19 +23807,13 @@ dependencies = [
+@@ -23244,19 +23825,13 @@ dependencies = [
   "client",
   "clock",
   "codestral",
@@ -1022,7 +1040,7 @@ index 12f7338..d7a7190 100644
   "dev_container",
   "diagnostics",
   "edit_prediction",
-@@ -23269,7 +23826,6 @@ dependencies = [
+@@ -23269,7 +23844,6 @@ dependencies = [
   "extension_host",
   "extensions_ui",
   "feature_flags",
@@ -1030,7 +1048,7 @@ index 12f7338..d7a7190 100644
   "file_finder",
   "fs",
   "futures 0.3.34",
-@@ -23278,6 +23834,7 @@ dependencies = [
+@@ -23278,6 +23852,7 @@ dependencies = [
   "git_ui",
   "git_ui_core",
   "go_to_line",
@@ -1038,7 +1056,7 @@ index 12f7338..d7a7190 100644
   "gpui",
   "gpui_http_client",
   "gpui_platform",
-@@ -23289,7 +23846,6 @@ dependencies = [
+@@ -23289,7 +23864,6 @@ dependencies = [
   "inspector_ui",
   "install_cli",
   "itertools 0.14.0",
@@ -1046,7 +1064,7 @@ index 12f7338..d7a7190 100644
   "json_schema_store",
   "keymap_editor",
   "language",
-@@ -23313,7 +23869,6 @@ dependencies = [
+@@ -23313,7 +23887,6 @@ dependencies = [
   "miniprofiler_ui",
   "nix 0.30.1",
   "notifications",
@@ -1054,7 +1072,7 @@ index 12f7338..d7a7190 100644
   "outline",
   "outline_panel",
   "parking_lot",
-@@ -23881,6 +24436,19 @@ dependencies = [
+@@ -23881,6 +24454,19 @@ dependencies = [
   "zune-core",
  ]
  
@@ -1074,7 +1092,7 @@ index 12f7338..d7a7190 100644
  [[package]]
  name = "zvariant"
  version = "5.15.1"
-@@ -23892,8 +24460,21 @@ dependencies = [
+@@ -23892,8 +24478,21 @@ dependencies = [
   "serde",
   "winnow 1.0.2",
   "zcheapstr",
@@ -1098,7 +1116,7 @@ index 12f7338..d7a7190 100644
  ]
  
  [[package]]
-@@ -23906,7 +24487,18 @@ dependencies = [
+@@ -23906,7 +24505,18 @@ dependencies = [
   "proc-macro2",
   "quote",
   "syn 3.0.3",
@@ -1205,7 +1223,7 @@ index 258714e..ba7f5bf 100644
  llama_cpp = { codegen-units = 1 }
  lmstudio = { codegen-units = 1 }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 64bf9f3..9198184 100644
+index 64bf9f3..36a7e5b 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -636,13 +636,13 @@
@@ -1245,21 +1263,75 @@ index 64bf9f3..9198184 100644
    // How to render LSP `textDocument/documentColor` colors in the editor.
    //
    // Possible values:
+@@ -3043,7 +3043,14 @@
+   // Configures context servers for use by the agent.
+   "context_servers": {},
+   // Configures agent servers available in the agent panel.
+-  "agent_servers": {},
++  "agent_servers": {
++    // The assistant for physics. It follows the page "AI Assistant Settings".
++    "Physics Assistant": {
++      "type": "custom",
++      "command": "grandphysics",
++      "args": ["--gp-agent"],
++    },
++  },
+   "debugger": {
+     "stepping_granularity": "line",
+     "save_breakpoints": true,
 diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
-index 18e8f8c..256108b 100644
+index 18e8f8c..b303a6e 100644
 --- a/crates/agent_ui/src/agent_panel.rs
 +++ b/crates/agent_ui/src/agent_panel.rs
-@@ -6023,7 +6023,7 @@ impl AgentPanel {
+@@ -1672,7 +1672,9 @@ impl AgentPanel {
+             pending_serialization: None,
+             new_user_onboarding: onboarding,
+             thread_store,
+-            selected_agent: Agent::default(),
++            selected_agent: Agent::Custom {
++                id: "Physics Assistant".into(),
++            },
+             _thread_view_subscription: None,
+             _active_thread_focus_subscription: None,
+             new_user_onboarding_upsell_dismissed: AtomicBool::new(OnboardingUpsell::dismissed(cx)),
+@@ -6023,7 +6025,7 @@ impl AgentPanel {
                  Some(ContextMenu::build(window, cx, |menu, _window, cx| {
                      menu.context(focus_handle.clone())
                          .item(
 -                            ContextMenuEntry::new("Zed Agent")
-+                            ContextMenuEntry::new("GrandPhysics Agent")
++                            ContextMenuEntry::new("Code Agent")
                                  .when(
                                      !showing_terminal && is_agent_selected(Agent::NativeAgent),
                                      |this| this.action(Box::new(NewThread)),
+@@ -6413,23 +6415,12 @@ impl AgentPanel {
+             return false;
+         }
+ 
+-        let has_configured_non_zed_providers = LanguageModelRegistry::read_global(cx)
+-            .providers()
+-            .iter()
+-            .any(|provider| {
+-                provider.is_authenticated(cx)
+-                    && provider.id() != language_model::ZED_CLOUD_PROVIDER_ID
+-            });
+-
+         match &self.base_view {
+             BaseView::Uninitialized | BaseView::Terminal { .. } => false,
+             BaseView::AgentThread { conversation_view } => {
+-                if conversation_view.read(cx).as_native_thread(cx).is_some() {
+-                    let history_is_empty = ThreadStore::global(cx).read(cx).is_empty();
+-                    history_is_empty || !has_configured_non_zed_providers
+-                } else {
+-                    false
+-                }
++                let view = conversation_view.read(cx);
++                view.agent_key().id().as_ref() == "Physics Assistant"
++                    && !view.has_user_submitted_prompt(cx)
+             }
+         }
+     }
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 2ce4897..a81405f 100644
+index 2ce4897..67d159c 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -541,7 +541,7 @@ impl Agent {
@@ -1267,7 +1339,7 @@ index 2ce4897..a81405f 100644
      pub fn label(&self) -> SharedString {
          match self {
 -            Self::NativeAgent => "Zed Agent".into(),
-+            Self::NativeAgent => "GrandPhysics Agent".into(),
++            Self::NativeAgent => "Code Agent".into(),
              Self::Custom { id, .. } => id.0.clone(),
              #[cfg(any(test, feature = "test-support"))]
              Self::Stub => "Stub Agent".into(),
@@ -1287,10 +1359,42 @@ index 5c06e03..f8f1854 100644
      } else if has_commands {
          format!(
              "Message {} — @ to include context, / for commands",
+diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
+index 76fafa0..5c21a9a 100644
+--- a/crates/agent_ui/src/conversation_view/thread_view.rs
++++ b/crates/agent_ui/src/conversation_view/thread_view.rs
+@@ -14826,6 +14826,21 @@ pub(crate) fn open_link(
+     window: &mut Window,
+     cx: &mut App,
+ ) {
++    // Links of the physics assistant name an action of the stage.
++    if let Some(link) = url.strip_prefix("grandphysics://") {
++        let action = match link.split_once('/') {
++            Some(("scene", id)) => cx.build_action(
++                "stage::OpenScene",
++                Some(serde_json::json!({ "scene": id })),
++            ),
++            _ => cx.build_action("stage::OpenAiSettings", None),
++        };
++        if let Ok(action) = action {
++            window.dispatch_action(action, cx);
++        }
++        return;
++    }
++
+     let Some(workspace) = workspace.upgrade() else {
+         return;
+     };
 diff --git a/crates/ai_onboarding/src/agent_api_keys_onboarding.rs b/crates/ai_onboarding/src/agent_api_keys_onboarding.rs
-index 6782c37..f3b97fa 100644
+index 6782c37..bd4e62e 100644
 --- a/crates/ai_onboarding/src/agent_api_keys_onboarding.rs
 +++ b/crates/ai_onboarding/src/agent_api_keys_onboarding.rs
+@@ -1,4 +1,4 @@
+-use gpui::{Action, IntoElement, ParentElement, RenderOnce};
++use gpui::{IntoElement, ParentElement, RenderOnce};
+ use language_model::{IconOrSvg, LanguageModelRegistry, ZED_CLOUD_PROVIDER_ID};
+ use ui::{Divider, List, ListBulletItem, prelude::*};
+ 
 @@ -123,7 +123,7 @@ impl RenderOnce for ApiKeysWithoutProviders {
                  h_flex()
                      .gap_2()
@@ -1300,17 +1404,28 @@ index 6782c37..f3b97fa 100644
                              .size(LabelSize::Small)
                              .color(Color::Muted)
                              .buffer_font(cx),
-@@ -131,7 +131,7 @@ impl RenderOnce for ApiKeysWithoutProviders {
+@@ -131,14 +131,16 @@ impl RenderOnce for ApiKeysWithoutProviders {
                      .child(Divider::horizontal()),
              )
              .child(List::new().child(ListBulletItem::new(
 -                "Add your own keys to use AI without signing in.",
-+                "Add a key, or connect a local model. Keys stay on this computer.",
++                "A local model is free and private. A cloud model needs your own key.",
              )))
              .child(
-                 Button::new("configure-providers", "Configure Providers")
+-                Button::new("configure-providers", "Configure Providers")
++                Button::new("configure-providers", "AI Assistant Settings")
+                     .full_width()
+                     .style(ButtonStyle::Outlined)
+                     .on_click(move |_, window, cx| {
+-                        window.dispatch_action(zed_actions::agent::OpenSettings.boxed_clone(), cx);
++                        if let Ok(action) = cx.build_action("stage::OpenAiSettings", None) {
++                            window.dispatch_action(action, cx);
++                        }
+                     }),
+             )
+     }
 diff --git a/crates/ai_onboarding/src/agent_panel_onboarding_content.rs b/crates/ai_onboarding/src/agent_panel_onboarding_content.rs
-index 53f4af4..92ab9dd 100644
+index 53f4af4..fc5ee5b 100644
 --- a/crates/ai_onboarding/src/agent_panel_onboarding_content.rs
 +++ b/crates/ai_onboarding/src/agent_panel_onboarding_content.rs
 @@ -1,89 +1,62 @@
@@ -1327,7 +1442,7 @@ index 53f4af4..92ab9dd 100644
 +use crate::{AgentPanelOnboardingCard, ApiKeysWithoutProviders};
  
 +/// What the agent panel says before the first message. GrandPhysics sells no
-+/// plan, so it explains the roles and asks for a key or a local model.
++/// plan, so it explains the commands and leads to the choice of a model.
  pub struct AgentPanelOnboarding {
 -    user_store: Entity<UserStore>,
 -    client: Arc<Client>,
@@ -1404,18 +1519,18 @@ index 53f4af4..92ab9dd 100644
 +                .w_full()
 +                .relative()
 +                .gap_1()
-+                .child(Headline::new("Work on physics with an agent"))
++                .child(Headline::new("Ask about physics"))
 +                .child(
-+                    Label::new("It can run scenes and search Lean libraries. The simulator and the Lean kernel check what it claims.")
++                    Label::new("The assistant runs on this computer unless you choose otherwise. The simulator and the Lean kernel check what it claims.")
 +                        .color(Color::Muted)
 +                        .mb_2(),
 +                )
 +                .child(
 +                    List::new()
-+                        .child(role("tutor", "teaches by asking you to predict"))
-+                        .child(role("scene-author", "turns a description into a simulation"))
-+                        .child(role("prover", "states a claim in Lean and proves it"))
-+                        .child(role("experimenter", "looks for a law and tries to break it"))
++                        .child(role("quiz", "asks you to predict, and the simulator answers"))
++                        .child(role("scene", "turns a description into a simulation"))
++                        .child(role("prove", "states a claim in Lean and proves it"))
++                        .child(role("experiment", "looks for a law and tries to break it"))
 +                        .child(role("referee", "sorts a claim into proved, measured or open")),
 +                )
 +                .child(ApiKeysWithoutProviders::new())
@@ -1488,6 +1603,23 @@ index ecd56fe..d83f7a9 100644
  
  /// Lowercased form of [`APP_NAME`], for use in XDG-style paths on
  /// Linux/FreeBSD and the macOS `~/.config` fallback.
+diff --git a/crates/project/src/agent_server_store.rs b/crates/project/src/agent_server_store.rs
+index 730afb2..f55c0a7 100644
+--- a/crates/project/src/agent_server_store.rs
++++ b/crates/project/src/agent_server_store.rs
+@@ -1312,6 +1312,12 @@ impl ExternalAgentServer for LocalCustomAgent {
+         cx: &mut AsyncApp,
+     ) -> Task<Result<ResolvedAgentServerCommand>> {
+         let mut command = self.command.clone();
++        // The physics assistant is this program itself, wherever it is installed.
++        if command.path == Path::new("grandphysics")
++            && let Ok(this_program) = std::env::current_exe()
++        {
++            command.path = this_program;
++        }
+         let project_environment = self.project_environment.downgrade();
+         cx.spawn(async move |cx| {
+             let mut env = project_environment
 diff --git a/crates/release_channel/src/lib.rs b/crates/release_channel/src/lib.rs
 index 91c9fc9..8d08165 100644
 --- a/crates/release_channel/src/lib.rs

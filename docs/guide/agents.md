@@ -4,7 +4,9 @@ A language model can write a convincing animation of something false. GrandPhysi
 
 ## Connect
 
-In the IDE there is nothing to connect. Any other client of the [Model Context Protocol](https://modelcontextprotocol.io) can start the same server:
+In the IDE there is nothing to connect: the [agent panel](ide.md#the-agent-panel) opens with the assistant. An editor that speaks the [Agent Client Protocol](https://agentclientprotocol.com) can start the same assistant with `gp agent`.
+
+Any other client of the [Model Context Protocol](https://modelcontextprotocol.io) can start the same server:
 
 ```json
 {
@@ -49,7 +51,7 @@ Each role is a prompt that sets a way of working.
 - A scene that passes keeps its stated quantities constant. It may still model the wrong system. Read its equation.
 - A theorem that passes is true as stated. The statement may not say what you meant. Read it, too.
 - `check_lean` refuses imports that can run programs, but it is not a sandbox. A draft runs with your rights.
-- We have tested the tools with scripted clients and the official protocol library. We have not measured how often a given model succeeds.
+- [docs/agents.md](../agents.md) says how often local models answered our test questions correctly. Cloud models have run only against stand-ins, because the project has no keys.
 
 ## Ask the library yourself
 

@@ -4,6 +4,7 @@
 //! precomputes what it needs, and `frame(t)` never mutates state. Scrubbing,
 //! replay and side-by-side renderers therefore always agree.
 
+pub mod calc;
 mod challenges;
 pub mod dsl;
 pub mod integrate;

@@ -1,5 +1,6 @@
 //! `gp`: everything GrandPhysics does, without the IDE.
 
+mod agent;
 mod bench;
 mod cited;
 mod know;
@@ -83,7 +84,7 @@ enum Cmd {
     /// Manage the Lean repositories to learn from.
     #[command(subcommand)]
     Repo(RepoCmd),
-    /// Ask a physics question. The model is the one that `gp ai use` chose, a local one by default.
+    /// Ask a physics question, or start a conversation without one. The model is the one that `gp ai use` chose, a local one by default.
     Ask {
         question: Vec<String>,
         #[command(flatten)]
@@ -92,6 +93,8 @@ enum Cmd {
     /// Manage the models, or let one write a scene or a Lean file.
     #[command(subcommand)]
     Ai(AiCmd),
+    /// Serve the assistant to an editor that speaks the Agent Client Protocol (over stdio).
+    Agent,
     /// Serve the simulator, the Lean library and the checks to an AI agent (MCP over stdio).
     Mcp,
     /// Measure the indexer, the renderer and the compute devices.
@@ -176,6 +179,8 @@ enum AiCmd {
     Verify { model: Option<String> },
     /// Delete a downloaded model.
     Remove { model: String },
+    /// Measure the assistant on physics questions with known answers. A cloud model bills each one to your key.
+    Eval(agent::Eval),
     /// Write a scene, checked before it is saved.
     Scene(DraftArgs),
     /// Write a Lean file, accepted by the Lean kernel before it is saved.
@@ -551,36 +556,6 @@ fn ai(root: &Path, kind: Draft, a: DraftArgs) -> Result<()> {
     Ok(())
 }
 
-fn ask(question: &str, with: With) -> Result<()> {
-    use gp_local::*;
-    use std::io::{IsTerminal, Write};
-    ensure!(!question.trim().is_empty(), "ask a question, such as `gp ask why is the sky blue`");
-    let settings = with.settings()?;
-    let chat = gp_ai::connect(&settings)?;
-    let req = ChatRequest {
-        messages: vec![
-            Message::system("You are a physics tutor. Explain briefly, with units."),
-            Message::user(question),
-        ],
-        thinking: settings.thinking,
-        max_tokens: settings.limits.answer_tokens,
-        ..Default::default()
-    };
-    let live = std::io::stderr().is_terminal();
-    let r = chat.chat(&req, &Cancel::default(), &mut |d| match d {
-        // Reasoning is for watching, not for the answer that a script reads.
-        Delta::Reasoning(t) if live => eprint!("\x1b[2m{t}\x1b[0m"),
-        Delta::Text(t) => {
-            print!("{t}");
-            let _ = std::io::stdout().flush();
-        }
-        _ => {}
-    })?;
-    println!();
-    ensure!(r.stop == Stop::Done, "the answer was cut off; ask for less at once");
-    Ok(())
-}
-
 fn main() -> Result<()> {
     let cli = Cli::parse();
     let root = cli.root.canonicalize().with_context(|| format!("no folder {}", cli.root.display()))?;
@@ -635,7 +610,8 @@ fn main() -> Result<()> {
         }
         Cmd::Export { dir } => export(&root, &root.join(dir)),
         Cmd::Repo(cmd) => repo(&root, cmd),
-        Cmd::Ask { question, with } => ask(&question.join(" "), with),
+        Cmd::Agent => Ok(gp_agent::acp::run()?),
+        Cmd::Ask { question, with } => agent::ask(&root, &question.join(" "), with),
         Cmd::Ai(cmd) => match cmd {
             AiCmd::Status => models::status(),
             AiCmd::Use { provider, model, server } => models::choose_ai(provider.cloud(), model, server),
@@ -649,6 +625,7 @@ fn main() -> Result<()> {
             AiCmd::Download { model } => models::download(model.as_deref()),
             AiCmd::Verify { model } => models::verify(model.as_deref()),
             AiCmd::Remove { model } => models::remove(&model),
+            AiCmd::Eval(a) => agent::measure(&root, a),
             AiCmd::Scene(a) => ai(&root, Draft::Scene, a),
             AiCmd::Lean(a) => ai(&root, Draft::Lean, a),
         },
