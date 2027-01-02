@@ -27,6 +27,10 @@ Branch `claude/project-thread-g2zoar`. Read [knowledge.md](knowledge.md) first.
 - There are now twelve agent tools. The README, the website and the paper still say ten. They are to be revised at the end, together with the numbers of the new phases.
 - Do not tune search on the `test` half of `eval/questions.json`.
 
+### Graph features and the map
+
+Done: `crates/gp-graph`, `crates/gp-know/src/map.rs`, `gp know way|open|export`, `map.bin` and `map.json` from `gp export`, and the page `#map` in `web/src/Map.tsx` with its browser test. [knowledge.md](knowledge.md#the-map) has the measurements. `cargo run --release -p gp-know --example graph` repeats them.
+
 ## In progress
 
 - [ ] Phase 9: the assistant itself (`crates/gp-agent`), which speaks the Agent Client Protocol to the IDE's agent panel. Then the comparison of local and cloud setups.

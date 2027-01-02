@@ -7,12 +7,15 @@ mod concepts;
 mod graph;
 mod library;
 mod links;
+mod map;
 mod meaning;
 mod search;
 mod terms;
 
+pub use gp_graph::FORMATS;
 pub use graph::{Edge, Graph, Kind, Node, Relation};
 pub use library::Library;
+pub use map::{Group, Map, Open, Way};
 pub use search::Settings;
 
 use graph::squash;

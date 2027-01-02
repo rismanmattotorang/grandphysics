@@ -178,6 +178,7 @@ function Statement({ row, bindings, scenes }: { row: Row; bindings: Bindings; sc
             Open it on GitHub
           </a>
         )}
+        <a href={`#map/${encodeURIComponent(`decl:${row.name}`)}`}>Show it on the map</a>
       </p>
     </>
   );
@@ -246,7 +247,7 @@ export default function Library({ bindings, catalog, place, logo }: { bindings: 
         <h1>Read the whole library</h1>
         <p>
           {areas ? `${english(all.length)} declarations of ${parts.join(", ").replace(/, ([^,]*)$/, " and $1")}, as they stand in the source.` : "The declarations behind the scenes, and all the others."}{" "}
-          Most of them are steps of proofs, with nothing to draw. {english(scenes.size)} have a scene.
+          Most of them are steps of proofs, with nothing to draw. {english(scenes.size)} have a scene. <a href="#map">See them on a map</a>.
         </p>
         <div className="find">
           <input type="search" id="search" placeholder={found ? `Search in ${found.title}` : "Search every declaration"} aria-label="Search declarations" value={query} onChange={(e) => setQuery(e.target.value)} />
