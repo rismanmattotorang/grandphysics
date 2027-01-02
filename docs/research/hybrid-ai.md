@@ -46,7 +46,7 @@ These scores are for the full-precision models with long reasoning. A 4-bit file
 
 **Why MiniCPM5 2B and not a Qwen model.** The request named small Qwen variants as an example. MiniCPM5 2B is smaller than Qwen3 4B, its maker reports higher scores in mathematics, science and tool use, and it writes almost twice as fast. Qwen3 4B stays in the list.
 
-**Nanbeige4.3 3B** reports the best scores of its size. Its 22 layers run twice for each token, and its official file uses a SentencePiece vocabulary and the Q5_K format, so the engine learned all three. We compared it with llama.cpp (build 13842) on one prompt with the most likely word each time: the tokens were the same until two words had equal probability, and the text after that said the same. Its tokenizer gave the same tokens as the `sentencepiece` library on our 16 samples. It is not the default, because it reads 3.6 times as many bytes for each word as MiniCPM5 2B.
+**Nanbeige4.3 3B** reports the best scores of its size. Its 22 layers run twice for each token, and its official file uses a SentencePiece vocabulary and the Q5_K format, so the engine learned all three. We compared it with llama.cpp (build 13842) on one prompt with the most likely word each time: the tokens were the same until two words had equal probability, and the text after that said the same. Its tokenizer gave the same tokens as the `sentencepiece` library on our 16 samples. It is not the default, because it reads 3.6 times as many bytes for each word as MiniCPM5 2B. On the four Xeon cores it read 22 and wrote 7 tokens a second, and [it answered 34 of our 35 unseen questions](../agents.md#measurements).
 
 **Not chosen:**
 
@@ -136,6 +136,6 @@ The engine gives one chunk to each of the two, compares the times, and keeps the
 | A device lost in the middle of a prompt | The answer is the same as without it |
 | A real one: AMD Radeon Pro 555X (2 GB) through Metal, 512 tokens with MiniCPM5 1B | 98 to 108 tokens a second, against 63 to 69 on the four cores of that iMac while another program used part of them. Divergence 0.002 |
 
-This one card is all we have tested, so the switch is off at first. `gp ai use local --gpu on` turns it on in the terminal. The assistant inside the IDE does not use it yet.
+This one card is all we have tested, so the switch is off at first. `gp ai use local --gpu on` turns it on, and so does the switch in the AI settings of the IDE.
 
 Not supported there: models of the Qwen family, which stay on the processor. For large models a local server such as Ollama, LM Studio or llama.cpp is better. GrandPhysics uses it like a local model: no key, and nothing leaves the machine. This path is tested against a server on a processor only.

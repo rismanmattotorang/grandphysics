@@ -587,11 +587,21 @@ impl AiSettingsView {
                 );
             }
         }
-        body.child(self.switch(
+        body.when(local.engine == Engine::BuiltIn, |d| {
+            d.child(self.switch(
+                "gpu",
+                local.gpu,
+                "Let the graphics processor read questions",
+                "GrandPhysics times both and keeps the faster one. If the card fails, the processor takes over.",
+                cx,
+                |s, on| s.local.gpu = on,
+            ))
+        })
+        .child(self.switch(
             "server",
             local.engine == Engine::Server,
             "Use a server on this machine",
-            "For a graphics processor: start Ollama, LM Studio or llama.cpp with a model, and GrandPhysics uses it.",
+            "Start Ollama, LM Studio or llama.cpp with a model, and GrandPhysics uses it.",
             cx,
             |s, on| s.local.engine = if on { Engine::Server } else { Engine::BuiltIn },
         ))

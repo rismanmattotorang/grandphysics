@@ -61,6 +61,7 @@ The assistant runs on your own processor. It needs one download of 1.6 GB, and t
 |---|---|---|
 | MiniCPM5 2B, the default | **31 right**, half of them within 4 seconds | 23 right, or 26 if results left as a formula count |
 | MiniCPM5 1B, for small machines | **28 right** | 8 right, or 10 |
+| Nanbeige4.3 3B, larger and slower | **34 right**, half of them within 43 seconds | not measured |
 
 We wrote the questions ourselves, and 35 are few. The [report](docs/agents.md#measurements) has every number and its limits.
 
@@ -90,6 +91,8 @@ The [guide](docs/guide/start.md) covers the `gp` command, the IDE and Lean.
 <summary><b>Build the full IDE</b></summary>
 
 <br>
+
+Or download it: the [releases](https://github.com/rismanmattotorang/grandphysics/releases) have unsigned packages for macOS, Windows and Linux.
 
 This compiles Zed, which took 12 minutes on a 4-core cloud machine. First install what Zed needs on [macOS](https://zed.dev/docs/development/macos) or [Linux](https://zed.dev/docs/development/linux), and [Lean](https://lean-lang.org/install/) for proof goals.
 
@@ -211,7 +214,7 @@ Version 0.1, an early release.
 |---|---|
 | Works, and is tested | IDE on Linux, web player, map, desktop player, command line, local assistant, agent tools, Lean proofs |
 | Builds, passes its tests and plays a scene on hosted machines, not signed | IDE on macOS, for Intel and Apple silicon, and on Windows |
-| Works on the one card we have, off by default | A graphics processor that reads for the local assistant, in the terminal |
+| Works on the one card we have, off by default | A graphics processor that reads for the local assistant |
 | Written but not tested | Calls to the live model services with a real key |
 | Not started | TPU and other accelerators, a study with learners |
 

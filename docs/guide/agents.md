@@ -89,6 +89,6 @@ gp ai use claude
 gp ai use local                    # and back
 ```
 
-`gp ai use local --gpu on` lets a graphics processor read the questions. The program times both and keeps the faster one, and the processor takes over if the device fails. This is new and has to be turned on.
+A graphics processor can read the questions. Turn on *Let the graphics processor read questions* in the AI settings, or run `gp ai use local --gpu on`. The program times both and keeps the faster one, and the processor takes over if the device fails. This is new and has to be turned on.
 
 For a large model on a graphics processor, start Ollama, LM Studio or llama.cpp and use it as local AI: `gp ai use local --server http://127.0.0.1:11434/v1`.

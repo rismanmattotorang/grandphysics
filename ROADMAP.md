@@ -157,7 +157,7 @@ The research is in [`docs/research/hybrid-ai.md`](docs/research/hybrid-ai.md).
 - [x] Prompts read by a graphics processor through Vulkan, Metal or Direct3D 12, with the processor as a tested fallback
 - [x] The same on a real one: an AMD Radeon Pro 555X through Metal reads 98 to 108 tokens a second, against 63 to 69 on the four busy cores beside it
 - [ ] Graphics processors of other makers. Until they are tested it is off, and `gp ai use local --gpu on` turns it on
-- [ ] The graphics processor for the assistant inside the IDE
+- [x] The graphics processor for the assistant inside the IDE, with a switch in the AI settings
 
 ## Later
 
