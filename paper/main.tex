@@ -346,7 +346,7 @@ Index again, no changes & 23\,ms & \\
 
 \textbf{Correctness.} All 122 law checks pass, and all 189 cited names resolve at the pinned commit. All 189 are compiled, and none rests on \code{sorry}. Each of the 46 questions has exactly one right option. A browser test compares the Library page with the index, answers every question, sweeps a slider, and uses the player by keyboard alone and at the width of a phone. The check earned its place during development, when it found two citations with a wrong namespace.
 
-\textbf{Editor.} We built and ran the IDE on Linux and exercised the Stage, the sliders, live scene files, the goals panel, the agent tools and the jump from a scene to its Lean source. On an earlier cloud machine with four cores, a clean build of Zed took 12.5 minutes, and a rebuild after a change to our crate about 15 seconds.
+\textbf{Editor.} We built and ran the IDE on Linux and exercised the Stage, the sliders, live scene files, the goals panel, the agent tools and the jump from a scene to its Lean source.
 
 \section{Limitations}\label{sec:limits}
 \begin{itemize}
@@ -355,7 +355,6 @@ Index again, no changes & 23\,ms & \\
   \item \textbf{Transcription.} The step from a Lean definition to Rust is made by a person and supported by checks, not by a proof.
   \item \textbf{Meaning.} A scene that conserves its stated quantities can still model the wrong system, and a proved theorem can say less than its reader believes. The tools show both, and a person has to read them.
   \item \textbf{Platforms.} We developed and tested the IDE on Linux. The builds for macOS, on Intel and Apple silicon, and for Windows pass the same tests and play a scene on hosted machines. They are not signed, and nobody has used them for a working day.
-  \item \textbf{Linear cost model.} All-pairs forces cost $O(n^2)$, so the planner counts pairs, not bodies. Proposition~\ref{p:planner} then applies as far as the cost per pair is constant.
   \item \textbf{Screening is not a sandbox.} Lean drafts run in the elaborator with the rights of the user.
 \end{itemize}
 

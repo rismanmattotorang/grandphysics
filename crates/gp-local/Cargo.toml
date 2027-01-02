@@ -27,3 +27,11 @@ ureq = { version = "3", features = ["platform-verifier"] }
 bytemuck = { version = "1", optional = true }
 pollster = { version = "0.4", optional = true }
 wgpu = { version = "31", optional = true }
+
+[[example]]
+name = "gpu"
+required-features = ["gpu"]
+
+[[test]]
+name = "gpu"
+required-features = ["gpu"]

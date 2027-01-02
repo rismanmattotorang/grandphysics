@@ -2,7 +2,6 @@
 //! `GP_TEST_MODEL=model.gguf cargo test --release -p gp-local --features gpu --test gpu`
 //!
 //! Without the hardware, a program that imitates a device (`lavapipe`) is enough.
-#![cfg(feature = "gpu")]
 
 use smiley_core::kv::{KvCache, KvPrec};
 use smiley_core::model::{State, StepStats, keep};
