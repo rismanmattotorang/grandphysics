@@ -19,9 +19,11 @@ import { type Theme, useTheme } from "./theme";
 const Cloud = lazy(() => import("./Cloud"));
 
 const Library = lazy(() => import("./Library"));
+const LibraryMap = lazy(() => import("./Map"));
 
 const LIVE = "live";
 const LIBRARY = /^library(?:\/(.*))?$/;
+const MAP = /^map(?:\/(.*))?$/;
 const SPEEDS = [0.25, 0.5, 1, 2];
 
 export interface Binding {
@@ -241,6 +243,7 @@ const KEYS = [
   ["[ ]", "Previous or next scene"],
   ["G", "All scenes"],
   ["L", "The whole library"],
+  ["M", "The map of the library"],
   ["/", "Search"],
   ["?", "This list"],
 ];
@@ -557,7 +560,8 @@ export function App({ core, bindings }: { core: Core; bindings: Bindings }) {
   const live = route.id === LIVE;
   const spec = catalog.find((s) => s.id === route.id);
   const place = LIBRARY.exec(route.id);
-  const title = place ? "Library" : spec?.title;
+  const map = MAP.exec(route.id);
+  const title = place ? "Library" : map ? "Map" : spec?.title;
 
   useEffect(() => {
     document.title = title ? `${title} · GrandPhysics` : "GrandPhysics";
@@ -571,6 +575,7 @@ export function App({ core, bindings }: { core: Core; bindings: Bindings }) {
         document.getElementById("search")?.focus();
       } else if (e.key === "g") location.hash = "";
       else if (e.key === "l") location.hash = "library";
+      else if (e.key === "m") location.hash = "map";
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
@@ -581,6 +586,13 @@ export function App({ core, bindings }: { core: Core; bindings: Bindings }) {
     return (
       <Suspense fallback={null}>
         <Library bindings={bindings} catalog={catalog} place={place[1] ?? ""} logo={logo} />
+      </Suspense>
+    );
+  }
+  if (map) {
+    return (
+      <Suspense fallback={null}>
+        <LibraryMap core={core} theme={theme} place={map[1] ?? ""} logo={logo} />
       </Suspense>
     );
   }

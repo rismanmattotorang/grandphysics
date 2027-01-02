@@ -30,6 +30,18 @@ pub enum Know {
         #[arg(long, default_value_t = 20)]
         limit: usize,
     },
+    /// Show how two things are connected, step by step.
+    Way { from: String, to: String },
+    /// List the statements whose proof is not complete, those that carry the most first.
+    Open,
+    /// Write the whole graph with its ontology, for other programs: json, turtle, jsonld, graphml, mermaid, nodes_csv
+    /// or relations_csv.
+    Export {
+        format: String,
+        /// The file to write. Without it, the graph goes to the terminal.
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
     /// Count the graph, and read every link again in the file that it came from.
     Check {
         /// Also compare with an index that `lean/GPExport.lean` wrote.
@@ -60,6 +72,34 @@ pub fn run(root: &Path, command: Know) -> Result<()> {
             let found = k.related(&id, limit).or_else(|| k.related(&format!("decl:{id}"), limit));
             for l in found.with_context(|| format!("nothing has the id {id:?}"))? {
                 println!("{:<22} {}  [{}]", l.relation, l.id, l.shown_in);
+            }
+        }
+        Know::Way { from, to } => {
+            let id = |s: &str| {
+                let full = format!("decl:{s}");
+                let found = [s, &full].into_iter().find(|i| k.graph().get(i).is_some()).map(str::to_owned);
+                found.with_context(|| format!("nothing has the id {s:?}"))
+            };
+            let (from, to) = (id(&from)?, id(&to)?);
+            let way = k.way(&from, &to).with_context(|| format!("{from} and {to} are not connected"))?;
+            println!("{from}");
+            way.iter().for_each(|w| println!("  {:<22} {}  [{}]", w.relation, w.id, w.shown_in));
+        }
+        Know::Open => {
+            let all = k.open_proofs();
+            for o in &all {
+                println!("{:>5} use it  {}  {}:{}", o.carries, o.name, o.source, o.line);
+            }
+            println!("{} statements have no complete proof.", all.len());
+        }
+        Know::Export { format, out } => {
+            let text = k.export().write(&format).with_context(|| {
+                let all: Vec<_> = gp_know::FORMATS.iter().map(|f| f.0).collect();
+                format!("{format:?} is not one of {}", all.join(", "))
+            })?;
+            match out {
+                Some(file) => std::fs::write(&file, text).with_context(|| file.display().to_string())?,
+                None => println!("{text}"),
             }
         }
         Know::Check { exact } => {

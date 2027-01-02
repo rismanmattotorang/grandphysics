@@ -26,6 +26,17 @@ pub struct Map {
     pub weight: Vec<f32>,
 }
 
+/// What a page needs beside the bytes of the atlas.
+#[derive(Serialize)]
+pub struct Names<'a> {
+    kinds: [&'static str; 4],
+    /// How each relation reads from its start and from its end.
+    relations: [(&'static str, &'static str); 7],
+    groups: Vec<Group>,
+    /// The id and, where the id does not hold it, the title.
+    things: Vec<(&'a str, &'a str)>,
+}
+
 /// A step on the way between two things.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Way {
@@ -164,10 +175,12 @@ impl Knowledge {
                 let mut name = match best.or_else(wide) {
                     Some((path, _)) => {
                         let parts: Vec<&str> = path.split('/').skip(1).filter(|p| *p != "Basic").collect();
-                        let last: Vec<_> = parts[parts.len().saturating_sub(2)..].iter().map(|p| spaced(p)).collect();
+                        let mut last: Vec<_> =
+                            parts[parts.len().saturating_sub(2)..].iter().map(|p| spaced(p)).collect();
+                        last.dedup();
                         last.join(", ")
                     }
-                    None => m.first().map(|&i| self.graph.nodes[i as usize].title.clone()).unwrap_or_default(),
+                    None => "Concepts of physics".to_owned(),
                 };
                 // Two groups can share a folder. The folder below it that the group has most of tells them apart,
                 // and then its definition with the most weight.
@@ -187,6 +200,7 @@ impl Knowledge {
                     let more = [below, title]
                         .into_iter()
                         .flatten()
+                        .filter(|m| !name.ends_with(m.as_str()))
                         .map(|m| format!("{name}, {m}"))
                         .find(|n| !taken.contains(n));
                     name = more.unwrap_or(name);
@@ -199,6 +213,21 @@ impl Knowledge {
                 Group { name, size: m.len() as u32, x, y, r: (far.sum::<f32>() / size).sqrt() }
             })
             .collect()
+    }
+
+    /// The names of everything on the map, for a page that shows it. The places are in [`Atlas::to_bytes`].
+    pub fn names(&self, map: &Map) -> Names<'_> {
+        let things = self.graph.nodes.iter().map(|n| {
+            // The id of a declaration already holds its name.
+            let title = if n.id.strip_prefix("decl:") == Some(&n.title) { "" } else { &n.title };
+            (n.id.as_str(), title)
+        });
+        Names {
+            kinds: [Kind::Declaration, Kind::Doc, Kind::Scene, Kind::Concept].map(Kind::name),
+            relations: Relation::ALL.map(|(r, _)| r.words()),
+            groups: map.groups.clone(),
+            things: things.collect(),
+        }
     }
 
     /// The most telling way between two things: short, and not through what everything touches.

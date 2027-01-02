@@ -129,10 +129,42 @@ try {
   }
   console.log(`${listed} declarations in ${areas.length} areas can be read.`);
 
+  // The map holds everything, finds a thing by its name, and tells how two things hang together.
+  await page.goto(url);
+  await page.locator(".card").first().waitFor();
+  await page.keyboard.press("m");
+  await page.locator(".names .group").first().waitFor();
+  const map = await (await fetch(`${url}data/map.json`)).json();
+  await page.locator("aside .muted", { hasText: map.things.length.toLocaleString("en") }).first().waitFor();
+  const inked = await page.$eval(".sky canvas", (c) => {
+    const small = new OffscreenCanvas(200, 200).getContext("2d");
+    small.drawImage(c, 0, 0, 200, 200);
+    return small.getImageData(0, 0, 200, 200).data.filter((v, i) => i % 4 === 3 && v > 0).length;
+  });
+  assert(inked > 5000, `the map is drawn, ${inked} of 40000 points have ink`);
+  const centre = await page.locator(".sky canvas").boundingBox();
+  const names = await page.$$eval(".names span", (a) => a.map((s) => s.style.transform).join());
+  await page.mouse.move(centre.x + centre.width / 2, centre.y + centre.height / 2);
+  await page.mouse.wheel(0, -900);
+  await page.waitForFunction((old) => [...document.querySelectorAll(".names span")].map((s) => s.style.transform).join() !== old, names);
+  await page.keyboard.press("/");
+  await page.keyboard.type("simple pendulum");
+  await page.keyboard.press("Enter");
+  await page.locator("h1", { hasText: "Simple pendulum" }).waitFor();
+  assert((await page.locator(".around a").count()) > 10, "things lie around the pendulum");
+  await page.getByLabel("Find the way to").fill("hydrogen atom");
+  await page.getByLabel("Find the way to").press("Enter");
+  await page.locator(".steps a", { hasText: "Hydrogen" }).last().waitFor();
+  const way = await page.$$eval(".steps li", (a) => a.map((l) => l.innerText.replace("\n", " ")));
+  assert(way.length > 2, "the way has steps between");
+  console.log(`The map: ${map.things.length} things in ${map.groups.length} groups. ${way.join("; ")}.`);
+  await page.locator("aside a", { hasText: "See it move" }).click();
+  await page.locator("h1", { hasText: "pendulum" }).waitFor();
+
   // A phone in the dark, without sideways scrolling.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "dark" });
-  for (const id of ["", "#library", areas[0], ...ids]) {
+  for (const id of ["", "#library", "#map", "#map/scene:hydrogen", areas[0], ...ids]) {
     await page.goto(url + id);
     await page.waitForTimeout(60);
     assert((await overflow()) <= 0, `${id || "the gallery"} scrolls sideways`);

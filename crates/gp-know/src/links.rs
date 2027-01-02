@@ -17,19 +17,50 @@ pub struct Use {
 pub struct Names<'a> {
     full: HashMap<&'a str, u32>,
     /// Last parts that belong to one declaration only, for `x.foo` where the type of `x` is not written.
-    last: HashMap<&'a str, Option<u32>>,
+    /// With the namespace of the declaration, which is the type that has the field.
+    last: HashMap<&'a str, Option<(&'a str, u32)>>,
 }
 
 /// Mathlib and Lean have hundreds of these, so a match on the last part alone would be a guess.
 const SHARED: &[&str] = &["symm", "trans", "congr", "refl", "ext", "apply", "toFun", "mono", "comp", "zero", "one"];
+
+/// Tactics whose names a library also gives to declarations, such as `Space.ring`.
+const TACTICS: &[&str] = &[
+    "abel",
+    "apply",
+    "cases",
+    "constructor",
+    "exact",
+    "ext",
+    "field_simp",
+    "gcongr",
+    "grind",
+    "group",
+    "induction",
+    "linarith",
+    "module",
+    "nlinarith",
+    "norm_num",
+    "omega",
+    "positivity",
+    "rfl",
+    "ring",
+    "ring_nf",
+    "simp",
+    "split",
+    "symm",
+    "trans",
+    "use",
+];
 
 impl<'a> Names<'a> {
     pub fn new(all: impl Iterator<Item = (&'a str, u32)>) -> Self {
         let (mut full, mut last) = (HashMap::new(), HashMap::new());
         for (name, id) in all {
             full.entry(name).or_insert(id);
-            if let Some((_, end)) = name.rsplit_once('.') {
-                last.entry(end).and_modify(|e| *e = None).or_insert(Some(id));
+            if let Some((space, end)) = name.rsplit_once('.') {
+                let kind = space.rsplit('.').next().unwrap_or(space);
+                last.entry(end).and_modify(|e| *e = None).or_insert(Some((kind, id)));
             }
         }
         Self { full, last }
@@ -37,7 +68,10 @@ impl<'a> Names<'a> {
 
     /// The declaration that `token` names inside `scope`, a list of prefixes from the innermost out.
     /// `local` says that its first part is an argument or a variable, so only a field of it can be meant.
-    fn resolve(&self, token: &str, scope: &[String], local: bool) -> Option<u32> {
+    /// `words` are all names of the file.
+    fn resolve(&self, token: &str, scope: &[String], local: bool, words: &HashSet<&str>) -> Option<u32> {
+        // `a` or `ε` on its own is almost always a variable, and text alone cannot tell.
+        let local = local || token.chars().count() == 1 || TACTICS.contains(&token);
         let mut head = token.trim_start_matches("_root_.");
         loop {
             if !local && !head.is_empty() && !token.starts_with('.') {
@@ -52,12 +86,13 @@ impl<'a> Names<'a> {
                 None => break,
             }
         }
-        // `h.momentum_const`: nothing says what `h` is, but only one declaration ends like this.
+        // `h.momentum_const`: nothing says what `h` is, but only one declaration ends like this. Mathlib may have one
+        // too, so the type with this field must stand somewhere in the same file.
         let (_, end) = token.rsplit_once('.')?;
         if end.chars().count() < 4 || SHARED.contains(&end) {
             return None;
         }
-        self.last.get(end).copied().flatten()
+        self.last.get(end).copied().flatten().filter(|(kind, _)| words.contains(kind)).map(|(_, id)| id)
     }
 }
 
@@ -160,6 +195,7 @@ pub fn of_file(text: &str, decls: &[Decl], ids: &[u32], names: &Names) -> Vec<Ve
         .flat_map(|l| l.split(" in").next().unwrap_or("").split_whitespace())
         .filter(|w| *w != "scoped" && w.chars().all(is_ident))
         .collect();
+    let words: HashSet<&str> = code.split(|c| !is_ident(c)).flat_map(|w| w.split('.')).collect();
     // `variable` gives its names to everything below it.
     let starts: Vec<usize> = (0..lines.len()).filter(|&i| lines[i].trim_start().starts_with("variable")).collect();
     let mut shared: Vec<(usize, HashSet<&str>)> = vec![];
@@ -208,7 +244,7 @@ pub fn of_file(text: &str, decls: &[Decl], ids: &[u32], names: &Names) -> Vec<Ve
                     if token.chars().next().is_none_or(|c| c.is_numeric()) {
                         continue;
                     }
-                    if let Some(target) = names.resolve(token, &scope, is_local(token))
+                    if let Some(target) = names.resolve(token, &scope, is_local(token), &words)
                         && target != own
                         && !out.iter().any(|u| u.target == target)
                     {
@@ -240,9 +276,9 @@ mod tests {
 
     #[test]
     fn an_argument_hides_a_declaration_with_its_name() {
-        let src = "def a : Nat := 1\n\ndef b : Nat := 2\n\nlemma one (a : Nat) : a = b := rfl\n\n\
-                   lemma two : a = b := by\n  have h : ∀ b, b = b := fun b => rfl\n  exact h\n\n\
-                   variable {a : Nat}\n\nlemma three : (a : Nat) = b := rfl\n";
+        let src = "def aa : Nat := 1\n\ndef bb : Nat := 2\n\nlemma one (aa : Nat) : aa = bb := rfl\n\n\
+                   lemma two : aa = bb := by\n  have h : ∀ bb, bb = bb := fun bb => rfl\n  exact h\n\n\
+                   variable {aa : Nat}\n\nlemma three : (aa : Nat) = bb := rfl\n";
         let decls = gp_lean::extract(src);
         let names = Names::new(decls.iter().zip(0..).map(|(d, i)| (d.name.as_str(), i)));
         let found = of_file(src, &decls, &[0, 1, 2, 3, 4], &names);

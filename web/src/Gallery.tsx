@@ -70,7 +70,11 @@ export function Gallery({ core, catalog, theme, logo, declarations }: { core: Co
         <h1>Pick a law and push on it</h1>
         <p>
           {catalog.length} simulations stand on {theorems} Lean declarations. Predict, run, and compare what you expected with what is proved.{" "}
-          {declarations > 0 && <a href="#library">Read all {declarations.toLocaleString("en")} declarations</a>}
+          {declarations > 0 && (
+            <>
+              <a href="#library">Read all {declarations.toLocaleString("en")} declarations</a> or <a href="#map">see them on a map</a>.
+            </>
+          )}
         </p>
         <input type="search" id="search" placeholder="Search scenes and theorems" aria-label="Search scenes and theorems" value={query} onChange={(e) => setQuery(e.target.value)} />
       </header>

@@ -4,7 +4,7 @@ The assistant answers from what is on this machine: the Lean libraries, the scen
 
 ## What it holds
 
-At the pinned PhysLib commit the graph has 36,567 things and 179,038 links.
+At the pinned PhysLib commit the graph has 36,479 things and 156,488 links.
 
 | Thing | Count | Comes from |
 |---|---|---|
@@ -15,7 +15,7 @@ At the pinned PhysLib commit the graph has 36,567 things and 179,038 links.
 
 | Link | Count | Found by | Its evidence |
 |---|---|---|---|
-| uses | 134,574 | A name in the source of a declaration, looked up the way Lean resolves names | File and line of the mention |
+| uses | 119,016 | A name in the source of a declaration, looked up the way Lean resolves names | File and line of the mention |
 | part of | 30,139 | The section above a declaration | File and line |
 | is about | 6,896 | A name of a concept, in singular or plural, in a title or an explanation | File and line of the text |
 | draws, checks itself against | 93, 98 | The references of a scene | The scene |
@@ -90,6 +90,23 @@ Run it again with `cargo run --release -p gp-know --example eval -- all`.
 
 Questions without any word in common with the library stay hard. "Orbitals of an electron" does not find the hydrogen scene. An assistant that sees a poor result should ask again in other words, and the tool tells it so.
 
+## The map
+
+`gp export` also draws the whole graph, and the page `#map` of the player shows it. Things that use each other lie close together, and what many others use is larger.
+
+| Step | Method | Time on 4 cores |
+|---|---|---|
+| Groups | Louvain's method on flat arrays. 475 groups, modularity 0.925 | 24 ms, and 181 ms for the function of Nafs-Aql, with the same modularity |
+| Weight | Personalized PageRank from everywhere | 36 ms |
+| Depth | The longest chain of uses below a thing. The deepest has 60 steps | 2 ms |
+| Places for everything | Springs and pushes, from coarse to fine | 2.6 s |
+| Places for the 60 things around one | The same, in the browser or in `gp` | 2 ms |
+| The way between two things | The cheapest path. A link counts more when it says more | 35 ms |
+
+`crates/gp-graph` has the algorithms, which know nothing about physics, and `crates/gp-know/src/map.rs` applies them to the library. The map has 2.0 MB of places and links and 2.5 MB of names. Every result is the same on every run.
+
+Nearness on the map comes from links that somebody wrote or that the text shows. It doesn't say that two things are alike in physics.
+
 ## What other work says
 
 - [GraphRAG-Bench](https://arxiv.org/abs/2506.05690) starts from recent findings that graph retrieval often does worse than plain retrieval on real tasks, and asks when it pays. We therefore measured every signal alone.
@@ -101,7 +118,7 @@ Questions without any word in common with the library stay hard. "Orbitals of an
 
 ## What comes from Nafs-Aql
 
-[Nafs-Aql](https://github.com/rismanmattotorang/nafsaql) is a local assistant by the owner of this project. Its knowledge base was studied at commit `30b3d65974439eda49e88f3911f84728dac3c8a5` (Apache-2.0). Nothing is copied. These ideas are rebuilt for Lean libraries:
+[Nafs-Aql](https://github.com/rismanmattotorang/nafsaql) is a local assistant by the owner of this project. Its knowledge base was studied at commit `30b3d65974439eda49e88f3911f84728dac3c8a5` (Apache-2.0). The search is rebuilt for Lean libraries and copies nothing. The algorithms of the map in `crates/gp-graph` start from its graph code at commit `64461a1ae80b03a48cebf0f693a8191d4a18c10c`, and each file says what it took and what changed.
 
 | Idea in Nafs-Aql | Here |
 |---|---|
@@ -115,5 +132,6 @@ Questions without any word in common with the library stay hard. "Orbitals of an
 | Personalized PageRank | Tried and left out, see above. Nafs-Aql keeps it off by default for the same reason. |
 | Extraction of facts by a language model | Left. Lean source already states its facts exactly. |
 | A database server (SurrealDB) | Left. The library is rebuilt in two seconds. |
-| Document parsing, and export to RDF | Left. There are no documents to read yet. |
+| Groups, layout, exports and the check against the ontology (`nafs-kb/src/graph.rs`, `nafs-web/assets/app.js`) | Taken into `crates/gp-graph` and made fast enough for the whole library |
+| Document parsing | Left. There are no documents to read yet. |
 | A trained memory module (Memorilla) | Left. It needs training for each library. |
