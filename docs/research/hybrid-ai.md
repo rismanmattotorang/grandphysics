@@ -127,6 +127,8 @@ The engine gives one chunk to each of the two, compares the times, and keeps the
 | MiniCPM5 1B, software driver against processor, first layer | 2.5e-7 apart |
 | The same, probabilities of the next token | Divergence 0.004. The processor differs from itself by 0.006 when each input moves by one part in a million, because the arithmetic has 8 bits |
 | A device lost in the middle of a prompt | The answer is the same as without it |
-| Speed on a real graphics processor | Not measured yet, so the switch is off. Turn it on with `gp ai use local --gpu on` |
+| A real one: AMD Radeon Pro 555X (2 GB) through Metal, 512 tokens with MiniCPM5 1B | 98 to 108 tokens a second, against 63 to 69 on the four cores of that iMac while another program used part of them. Divergence 0.002 |
+
+This one card is all we have tested, so the switch is off at first. `gp ai use local --gpu on` turns it on in the terminal. The assistant inside the IDE does not use it yet.
 
 Not supported there: models of the Qwen family, which stay on the processor. For large models a local server such as Ollama, LM Studio or llama.cpp is better. GrandPhysics uses it like a local model: no key, and nothing leaves the machine. This path is tested against a server on a processor only.
