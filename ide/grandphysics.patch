@@ -1,21 +1,295 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 12f7338..ba6592b 100644
+index 12f7338..34fec7a 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -7434,6 +7434,107 @@ dependencies = [
+@@ -23,7 +23,7 @@ dependencies = [
+  "atspi-common",
+  "phf 0.14.0",
+  "serde",
+- "zvariant",
++ "zvariant 5.15.1",
+ ]
+ 
+ [[package]]
+@@ -231,13 +231,24 @@ version = "1.2.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "aae1277d39aeec15cb388266ecc24b11c80469deae6067e17a1a7aa9e5c1f234"
+ 
++[[package]]
++name = "aes"
++version = "0.8.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b169f7a6d4742236a0a00c541b845991d0ac43e546831af1249753ab4c3aa3a0"
++dependencies = [
++ "cfg-if",
++ "cipher 0.4.4",
++ "cpufeatures 0.2.17",
++]
++
+ [[package]]
+ name = "aes"
+ version = "0.9.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "fc0fc36d7440d015b45468ba08a21e80e056ebbd014c611c6298bb7503e04bd1"
+ dependencies = [
+- "cipher",
++ "cipher 0.5.2",
+  "cpubits",
+  "cpufeatures 0.3.0",
+  "zeroize",
+@@ -808,6 +819,53 @@ dependencies = [
+  "thiserror 2.0.21",
+ ]
+ 
++[[package]]
++name = "anthropic"
++version = "0.5.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "54d8cbcce1b727cb8ae735542a34955073bc35cb2ae5f0dd758fd60de349f06f"
++dependencies = [
++ "anthropic-wire-derive",
++ "base64 0.23.1",
++ "bytes 1.12.1",
++ "futures-util",
++ "gloo-timers",
++ "hmac 0.13.0",
++ "http 1.3.1",
++ "http-body 1.0.1",
++ "http-body-util",
++ "httpdate",
++ "hyper 1.11.1",
++ "js-sys",
++ "percent-encoding",
++ "reqwest 0.13.6",
++ "rustls",
++ "send_wrapper",
++ "serde",
++ "serde_json",
++ "serde_path_to_error",
++ "sha2 0.11.1",
++ "sync_wrapper 1.0.2",
++ "thiserror 2.0.21",
++ "tokio",
++ "tracing",
++ "url",
++ "wasm-bindgen-futures",
++ "web-sys",
++ "web-time",
++]
++
++[[package]]
++name = "anthropic-wire-derive"
++version = "0.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2b3bb975f2b98e56660868461888d5ca2a848a3513d9cb4099dc6864ed4a62a0"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 3.0.3",
++]
++
+ [[package]]
+ name = "any_vec"
+ version = "0.14.0"
+@@ -1029,6 +1087,7 @@ dependencies = [
+  "futures-core",
+  "futures-io",
+  "pin-project-lite",
++ "tokio",
+ ]
+ 
+ [[package]]
+@@ -1345,8 +1404,8 @@ dependencies = [
+  "zbus 5.19.0",
+  "zbus-lockstep",
+  "zbus-lockstep-macros",
+- "zbus_names",
+- "zvariant",
++ "zbus_names 4.3.5",
++ "zvariant 5.15.1",
+ ]
+ 
+ [[package]]
+@@ -2354,6 +2413,15 @@ dependencies = [
+  "zeroize",
+ ]
+ 
++[[package]]
++name = "block-padding"
++version = "0.3.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a8894febbff9f758034a5b8e12d87918f56dfc64a8e1fe757d65e29041538d93"
++dependencies = [
++ "generic-array",
++]
++
+ [[package]]
+ name = "block-padding"
+ version = "0.4.2"
+@@ -2803,13 +2871,22 @@ version = "0.3.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "37b2a672a2cb129a2e41c10b1224bb368f9f37a2b16b612598138befd7b37eb5"
+ 
++[[package]]
++name = "cbc"
++version = "0.1.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "26b52a9543ae338f279b96b0b9fed9c8093744685043739079ce85cd58f289a6"
++dependencies = [
++ "cipher 0.4.4",
++]
++
+ [[package]]
+ name = "cbc"
+ version = "0.2.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "ce2dc9ee5f88d11e0beb842c88b33c8a5cf0d1329c4b19494af42b07dbfe8896"
+ dependencies = [
+- "cipher",
++ "cipher 0.5.2",
+ ]
+ 
+ [[package]]
+@@ -2970,6 +3047,16 @@ dependencies = [
+  "half",
+ ]
+ 
++[[package]]
++name = "cipher"
++version = "0.4.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "773f3b9af64447d2ce9850330c473515014aa235e6a783b02db81ff39e4a3dad"
++dependencies = [
++ "crypto-common 0.1.6",
++ "inout 0.1.4",
++]
++
+ [[package]]
+ name = "cipher"
+ version = "0.5.2"
+@@ -2978,7 +3065,7 @@ checksum = "e8cf2a2c93cd704877c0858356ed03480ff301ee950b43f1cbe4573b088bfa6c"
+ dependencies = [
+  "block-buffer 0.12.1",
+  "crypto-common 0.2.2",
+- "inout",
++ "inout 0.2.6",
+  "zeroize",
+ ]
+ 
+@@ -3686,6 +3773,35 @@ dependencies = [
+  "unicode-segmentation",
+ ]
+ 
++[[package]]
++name = "cookie"
++version = "0.18.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6d1051564d50bd034562c2205b1757823903e6bdf5f9cc4b0bb1d3d757889010"
++dependencies = [
++ "percent-encoding",
++ "time",
++ "version_check",
++]
++
++[[package]]
++name = "cookie_store"
++version = "0.22.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "15b2c103cf610ec6cae3da84a766285b42fd16aad564758459e6ecf128c75206"
++dependencies = [
++ "cookie",
++ "document-features",
++ "idna",
++ "indexmap 2.14.2",
++ "log",
++ "serde",
++ "serde_derive",
++ "serde_json",
++ "time",
++ "url",
++]
++
+ [[package]]
+ name = "copilot"
+ version = "0.1.0"
+@@ -3727,7 +3843,7 @@ dependencies = [
+ name = "copilot_chat"
+ version = "0.1.0"
+ dependencies = [
+- "anthropic",
++ "anthropic 0.1.0",
+  "anyhow",
+  "collections",
+  "credentials_provider",
+@@ -4740,6 +4856,24 @@ dependencies = [
+  "windows-sys 0.59.0",
+ ]
+ 
++[[package]]
++name = "dbus-secret-service"
++version = "4.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "708b509edf7889e53d7efb0ffadd994cc6c2345ccb62f55cfd6b0682165e4fa6"
++dependencies = [
++ "aes 0.8.4",
++ "block-padding 0.3.3",
++ "cbc 0.1.2",
++ "dbus",
++ "fastrand 2.3.0",
++ "hkdf 0.12.4",
++ "num",
++ "once_cell",
++ "sha2 0.10.9",
++ "zeroize",
++]
++
+ [[package]]
+ name = "debug-ignore"
+ version = "1.0.5"
+@@ -5329,7 +5463,7 @@ dependencies = [
+ name = "edit_prediction_cli"
+ version = "0.1.0"
+ dependencies = [
+- "anthropic",
++ "anthropic 0.1.0",
+  "anyhow",
+  "chrono",
+  "clap",
+@@ -7434,6 +7568,177 @@ dependencies = [
   "uuid",
  ]
  
 +[[package]]
-+name = "gp-ai"
++name = "gp-agent"
 +version = "0.1.0"
 +dependencies = [
 + "anyhow",
++ "gp-ai",
++ "gp-know",
 + "gp-lean",
++ "gp-local",
++ "gp-mcp",
 + "gp-scene",
 + "gp-sim",
 + "serde",
 + "serde_json",
++]
++
++[[package]]
++name = "gp-ai"
++version = "0.1.0"
++dependencies = [
++ "anthropic 0.5.0",
++ "anyhow",
++ "gp-lean",
++ "gp-local",
++ "gp-scene",
++ "gp-sim",
++ "keyring",
++ "serde",
++ "serde_json",
++ "tokio",
++ "ureq",
 +]
 +
 +[[package]]
@@ -25,6 +299,31 @@ index 12f7338..ba6592b 100644
 + "anyhow",
 + "rayon",
 + "serde",
++]
++
++[[package]]
++name = "gp-graph"
++version = "0.1.0"
++dependencies = [
++ "rayon",
++ "serde",
++ "serde_json",
++]
++
++[[package]]
++name = "gp-know"
++version = "0.1.0"
++dependencies = [
++ "anyhow",
++ "gp-graph",
++ "gp-lean",
++ "gp-repos",
++ "gp-scene",
++ "gp-sim",
++ "rayon",
++ "rust-stemmers",
++ "serde",
++ "serde_json",
 +]
 +
 +[[package]]
@@ -38,13 +337,30 @@ index 12f7338..ba6592b 100644
 +]
 +
 +[[package]]
++name = "gp-local"
++version = "0.1.0"
++dependencies = [
++ "anyhow",
++ "bytemuck",
++ "dirs",
++ "pollster 0.4.0",
++ "serde",
++ "serde_json",
++ "sha2 0.10.9",
++ "smiley-core",
++ "sysinfo 0.37.2",
++ "ureq",
++ "wgpu",
++]
++
++[[package]]
 +name = "gp-mcp"
 +version = "0.1.0"
 +dependencies = [
 + "anyhow",
 + "gp-ai",
++ "gp-know",
 + "gp-lean",
-+ "gp-repos",
 + "gp-scene",
 + "gp-sim",
 + "serde",
@@ -87,6 +403,10 @@ index 12f7338..ba6592b 100644
 + "editor",
 + "extension",
 + "futures 0.3.34",
++ "gp-agent",
++ "gp-ai",
++ "gp-know",
++ "gp-local",
 + "gp-mcp",
 + "gp-scene",
 + "gp-sim",
@@ -94,8 +414,10 @@ index 12f7338..ba6592b 100644
 + "language",
 + "log",
 + "lsp",
++ "menu",
 + "multi_buffer",
 + "project",
++ "schemars 1.0.4",
 + "serde",
 + "serde_json",
 + "text",
@@ -103,6 +425,7 @@ index 12f7338..ba6592b 100644
 + "tree-sitter",
 + "tree-sitter-lean",
 + "ui",
++ "ui_input",
 + "util",
 + "workspace",
 +]
@@ -110,7 +433,170 @@ index 12f7338..ba6592b 100644
  [[package]]
  name = "gpu-allocator"
  version = "0.28.0"
-@@ -15466,9 +15567,9 @@ dependencies = [
+@@ -8600,26 +8905,29 @@ dependencies = [
+ 
+ [[package]]
+ name = "hyper-util"
+-version = "0.1.17"
++version = "0.1.23"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "3c6995591a8f1380fcb4ba966a252a4b29188d51d2b89e3a252f5305be65aea8"
++checksum = "3ed6bc133d1596e01ed1c7cffec4c4e3cf6de9ff0e22bd3e805c89977614a2a7"
+ dependencies = [
+- "base64 0.22.1",
++ "base64 0.23.1",
+  "bytes 1.12.1",
+  "futures-channel",
+- "futures-core",
+  "futures-util",
+  "http 1.3.1",
+  "http-body 1.0.1",
++ "httparse",
+  "hyper 1.11.1",
+  "ipnet",
+  "libc",
+  "percent-encoding",
+  "pin-project-lite",
+  "socket2 0.6.5",
++ "sync_wrapper 1.0.2",
++ "system-configuration 0.8.0",
+  "tokio",
+  "tower-service",
+  "tracing",
++ "windows-registry 0.6.1",
+ ]
+ 
+ [[package]]
+@@ -9014,13 +9322,23 @@ dependencies = [
+  "libc",
+ ]
+ 
++[[package]]
++name = "inout"
++version = "0.1.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "879f10e63c20629ecabbb64a8010319738c66a5cd0c29b02d63d272b03751d01"
++dependencies = [
++ "block-padding 0.3.3",
++ "generic-array",
++]
++
+ [[package]]
+ name = "inout"
+ version = "0.2.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "3a580c13f0ffc335ef42dd3f6b1a41b726051c5e1656d9a3aa6fddb3c5dfbbf9"
+ dependencies = [
+- "block-padding",
++ "block-padding 0.4.2",
+  "hybrid-array",
+ ]
+ 
+@@ -9645,6 +9963,23 @@ dependencies = [
+  "zed_actions",
+ ]
+ 
++[[package]]
++name = "keyring"
++version = "3.6.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "eebcc3aff044e5944a8fbaf69eb277d11986064cba30c468730e8b9909fb551c"
++dependencies = [
++ "byteorder",
++ "dbus-secret-service",
++ "log",
++ "secret-service",
++ "security-framework 2.11.1",
++ "security-framework 3.5.1",
++ "windows-sys 0.60.2",
++ "zbus 4.4.0",
++ "zeroize",
++]
++
+ [[package]]
+ name = "khronos-egl"
+ version = "6.0.0"
+@@ -9888,7 +10223,7 @@ name = "language_models"
+ version = "0.1.0"
+ dependencies = [
+  "ai_onboarding",
+- "anthropic",
++ "anthropic 0.1.0",
+  "anyhow",
+  "async-compression",
+  "aws-config",
+@@ -9950,7 +10285,7 @@ dependencies = [
+ name = "language_models_cloud"
+ version = "0.1.0"
+ dependencies = [
+- "anthropic",
++ "anthropic 0.1.0",
+  "anyhow",
+  "cloud_api_client",
+  "cloud_llm_client",
+@@ -11811,7 +12146,7 @@ dependencies = [
+  "openssl-probe",
+  "openssl-sys",
+  "schannel",
+- "security-framework",
++ "security-framework 3.5.1",
+  "security-framework-sys",
+  "tempfile",
+ ]
+@@ -11882,6 +12217,19 @@ version = "1.0.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
+ 
++[[package]]
++name = "nix"
++version = "0.29.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "71e2746dc3a24dd78b3cfcb7be93368c6de9963d30f43a6a73998a9cf4b17b46"
++dependencies = [
++ "bitflags 2.13.2",
++ "cfg-if",
++ "cfg_aliases",
++ "libc",
++ "memoffset",
++]
++
+ [[package]]
+ name = "nix"
+ version = "0.30.1"
+@@ -12756,13 +13104,13 @@ version = "0.7.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "3ec8290d90d67eebc9b4cbd26536f222c52a4ef99c449ee4d462057e70af2fc8"
+ dependencies = [
+- "aes",
++ "aes 0.9.4",
+  "ashpd 0.14.3",
+  "async-fs",
+  "async-io",
+  "async-lock",
+  "blocking",
+- "cbc",
++ "cbc 0.2.1",
+  "endi",
+  "futures-lite 2.6.1",
+  "futures-util",
+@@ -12886,7 +13234,7 @@ dependencies = [
+ name = "opencode"
+ version = "0.1.0"
+ dependencies = [
+- "anthropic",
++ "anthropic 0.1.0",
+  "anyhow",
+  "futures 0.3.34",
+  "google_ai",
+@@ -15180,6 +15528,7 @@ version = "0.11.18"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a9746dbde176634f4f2f1faf2404e30a31b2bc1e9cafb5329c95d8177a18c9fc"
+ dependencies = [
++ "aws-lc-rs",
+  "bytes 1.12.1",
+  "getrandom 0.4.1",
+  "lru-slab",
+@@ -15466,9 +15815,9 @@ dependencies = [
  
  [[package]]
  name = "rayon"
@@ -122,7 +608,199 @@ index 12f7338..ba6592b 100644
  dependencies = [
   "either",
   "rayon-core",
-@@ -19799,6 +19900,15 @@ name = "tree-sitter-language"
+@@ -15973,6 +16322,41 @@ dependencies = [
+  "web-sys",
+ ]
+ 
++[[package]]
++name = "reqwest"
++version = "0.13.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0e0653e9e1f72c9407e6ce9b60f1b71b1a8a1d73ad6ba82a8060205ac785ebe6"
++dependencies = [
++ "base64 0.23.1",
++ "bytes 1.12.1",
++ "futures-core",
++ "http 1.3.1",
++ "http-body 1.0.1",
++ "http-body-util",
++ "hyper 1.11.1",
++ "hyper-rustls",
++ "hyper-util",
++ "js-sys",
++ "log",
++ "percent-encoding",
++ "pin-project-lite",
++ "quinn",
++ "rustls",
++ "rustls-pki-types",
++ "rustls-platform-verifier",
++ "sync_wrapper 1.0.2",
++ "tokio",
++ "tokio-rustls",
++ "tower 0.5.2",
++ "tower-http 0.7.1",
++ "tower-service",
++ "url",
++ "wasm-bindgen",
++ "wasm-bindgen-futures",
++ "web-sys",
++]
++
+ [[package]]
+ name = "reqwest_client"
+ version = "0.1.0"
+@@ -16258,6 +16642,16 @@ dependencies = [
+  "walkdir",
+ ]
+ 
++[[package]]
++name = "rust-stemmers"
++version = "1.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9ebbb7e2644c6ec3e28d6817153bd55edf0cc69e2d9d8c806a5b2b4a731338b8"
++dependencies = [
++ "serde",
++ "serde_derive",
++]
++
+ [[package]]
+ name = "rust_decimal"
+ version = "1.39.0"
+@@ -16355,7 +16749,7 @@ dependencies = [
+  "openssl-probe",
+  "rustls-pki-types",
+  "schannel",
+- "security-framework",
++ "security-framework 3.5.1",
+ ]
+ 
+ [[package]]
+@@ -16401,7 +16795,7 @@ dependencies = [
+  "rustls-native-certs",
+  "rustls-platform-verifier-android",
+  "rustls-webpki",
+- "security-framework",
++ "security-framework 3.5.1",
+  "security-framework-sys",
+  "webpki-root-certs",
+  "windows-sys 0.61.2",
+@@ -16819,6 +17213,38 @@ dependencies = [
+  "zeroize",
+ ]
+ 
++[[package]]
++name = "secret-service"
++version = "4.0.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e4d35ad99a181be0a60ffcbe85d680d98f87bdc4d7644ade319b87076b9dbfd4"
++dependencies = [
++ "aes 0.8.4",
++ "cbc 0.1.2",
++ "futures-util",
++ "generic-array",
++ "hkdf 0.12.4",
++ "num",
++ "once_cell",
++ "rand 0.8.6",
++ "serde",
++ "sha2 0.10.9",
++ "zbus 4.4.0",
++]
++
++[[package]]
++name = "security-framework"
++version = "2.11.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "897b2245f0b511c87893af39b033e5ca9cce68824c4d7e7630b5a1d339658d02"
++dependencies = [
++ "bitflags 2.13.2",
++ "core-foundation 0.9.4",
++ "core-foundation-sys",
++ "libc",
++ "security-framework-sys",
++]
++
+ [[package]]
+ name = "security-framework"
+ version = "3.5.1"
+@@ -16863,6 +17289,9 @@ name = "send_wrapper"
+ version = "0.6.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "cd0b0ec5f1c1ca621c432a25813d8d60c88abe6d3e08a3eb9cf37d97a0fe3d73"
++dependencies = [
++ "futures-core",
++]
+ 
+ [[package]]
+ name = "serde"
+@@ -17592,6 +18021,13 @@ dependencies = [
+  "syn 2.0.117",
+ ]
+ 
++[[package]]
++name = "smiley-core"
++version = "0.1.0"
++dependencies = [
++ "memmap2",
++]
++
+ [[package]]
+ name = "smol"
+ version = "2.0.2"
+@@ -18467,6 +18903,20 @@ dependencies = [
+  "windows 0.56.0",
+ ]
+ 
++[[package]]
++name = "sysinfo"
++version = "0.37.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "16607d5caffd1c07ce073528f9ed972d88db15dd44023fa57142963be3feb11f"
++dependencies = [
++ "libc",
++ "memchr",
++ "ntapi",
++ "objc2-core-foundation",
++ "objc2-io-kit",
++ "windows 0.61.3",
++]
++
+ [[package]]
+ name = "sysinfo"
+ version = "0.39.6"
+@@ -19500,6 +19950,30 @@ dependencies = [
+  "url",
+ ]
+ 
++[[package]]
++name = "tower-http"
++version = "0.7.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "08a05a66a4fdd61cbbe0a1d755ffe0ca6aba159dd4820936a0ff8a8278245b9c"
++dependencies = [
++ "async-compression",
++ "bitflags 2.13.2",
++ "bytes 1.12.1",
++ "futures-core",
++ "futures-util",
++ "http 1.3.1",
++ "http-body 1.0.1",
++ "http-body-util",
++ "percent-encoding",
++ "pin-project-lite",
++ "tokio",
++ "tokio-util",
++ "tower 0.5.2",
++ "tower-layer",
++ "tower-service",
++ "url",
++]
++
+ [[package]]
+ name = "tower-layer"
+ version = "0.3.3"
+@@ -19799,6 +20273,15 @@ name = "tree-sitter-language"
  version = "0.1.8"
  source = "git+https://github.com/tree-sitter/tree-sitter?rev=80e2aa24464f4388d5436f9f13cd02bb46f0ff9c#80e2aa24464f4388d5436f9f13cd02bb46f0ff9c"
  
@@ -138,7 +816,216 @@ index 12f7338..ba6592b 100644
  [[package]]
  name = "tree-sitter-md"
  version = "0.3.2"
-@@ -23233,7 +23343,6 @@ dependencies = [
+@@ -20149,6 +20632,39 @@ version = "0.9.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
+ 
++[[package]]
++name = "ureq"
++version = "3.5.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3ac5cecf619ca81f66a96482db09687c9f7465af65f4300a8c30cca05bd5a59d"
++dependencies = [
++ "base64 0.23.1",
++ "cookie_store",
++ "flate2",
++ "log",
++ "percent-encoding",
++ "rustls",
++ "rustls-pki-types",
++ "rustls-platform-verifier",
++ "serde",
++ "serde_json",
++ "ureq-proto",
++ "utf8-zero",
++ "webpki-roots 1.0.10",
++]
++
++[[package]]
++name = "ureq-proto"
++version = "0.7.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "cab9375d563e483ef4fa1268fbd7c0fefc0e39598920872e1e7eff4f05210b57"
++dependencies = [
++ "base64 0.23.1",
++ "http 1.3.1",
++ "httparse",
++ "log",
++]
++
+ [[package]]
+ name = "url"
+ version = "2.5.9"
+@@ -20212,6 +20728,12 @@ dependencies = [
+  "arrayvec",
+ ]
+ 
++[[package]]
++name = "utf8-zero"
++version = "0.8.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b8c0a043c9540bae7c578c88f91dda8bd82e59ae27c21baca69c8b191aaf5a6e"
++
+ [[package]]
+ name = "utf8_iter"
+ version = "1.0.4"
+@@ -22857,6 +23379,16 @@ version = "0.3.10"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "bec9e4a500ca8864c5b47b8b482a73d62e4237670e5b5f1d6b9e3cae50f28f2b"
+ 
++[[package]]
++name = "xdg-home"
++version = "1.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ec1cdab258fb55c0da61328dc52c8764709b249011b2cad0454c72f0bf10a1f6"
++dependencies = [
++ "libc",
++ "windows-sys 0.59.0",
++]
++
+ [[package]]
+ name = "xim-ctext"
+ version = "0.3.0"
+@@ -23053,6 +23585,45 @@ dependencies = [
+  "synstructure 0.14.0",
+ ]
+ 
++[[package]]
++name = "zbus"
++version = "4.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "bb97012beadd29e654708a0fdb4c84bc046f537aecfde2c3ee0a9e4b4d48c725"
++dependencies = [
++ "async-broadcast",
++ "async-executor",
++ "async-fs",
++ "async-io",
++ "async-lock",
++ "async-process",
++ "async-recursion",
++ "async-task",
++ "async-trait",
++ "blocking",
++ "enumflags2",
++ "event-listener 5.4.2",
++ "futures-core",
++ "futures-sink",
++ "futures-util",
++ "hex",
++ "nix 0.29.0",
++ "ordered-stream",
++ "rand 0.8.6",
++ "serde",
++ "serde_repr",
++ "sha1 0.10.6",
++ "static_assertions",
++ "tokio",
++ "tracing",
++ "uds_windows",
++ "windows-sys 0.52.0",
++ "xdg-home",
++ "zbus_macros 4.4.0",
++ "zbus_names 3.0.0",
++ "zvariant 4.2.0",
++]
++
+ [[package]]
+ name = "zbus"
+ version = "5.19.0"
+@@ -23084,8 +23655,8 @@ dependencies = [
+  "windows-sys 0.61.2",
+  "winnow 1.0.2",
+  "zbus_macros 5.19.0",
+- "zbus_names",
+- "zvariant",
++ "zbus_names 4.3.5",
++ "zvariant 5.15.1",
+ ]
+ 
+ [[package]]
+@@ -23124,7 +23695,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "6998de05217a084b7578728a9443d04ea4cd80f2a0839b8d78770b76ccd45863"
+ dependencies = [
+  "zbus_xml",
+- "zvariant",
++ "zvariant 5.15.1",
+ ]
+ 
+ [[package]]
+@@ -23138,7 +23709,20 @@ dependencies = [
+  "syn 2.0.117",
+  "zbus-lockstep",
+  "zbus_xml",
+- "zvariant",
++ "zvariant 5.15.1",
++]
++
++[[package]]
++name = "zbus_macros"
++version = "4.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "267db9407081e90bbfa46d841d3cbc60f59c0351838c4bc65199ecd79ab1983e"
++dependencies = [
++ "proc-macro-crate",
++ "proc-macro2",
++ "quote",
++ "syn 2.0.117",
++ "zvariant_utils 2.1.0",
+ ]
+ 
+ [[package]]
+@@ -23151,9 +23735,9 @@ dependencies = [
+  "proc-macro2",
+  "quote",
+  "syn 3.0.3",
+- "zbus_names",
+- "zvariant",
+- "zvariant_utils",
++ "zbus_names 4.3.5",
++ "zvariant 5.15.1",
++ "zvariant_utils 4.2.0",
+ ]
+ 
+ [[package]]
+@@ -23168,6 +23752,17 @@ dependencies = [
+  "zbus_utils",
+ ]
+ 
++[[package]]
++name = "zbus_names"
++version = "3.0.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4b9b1fef7d021261cc16cba64c351d291b715febe0fa10dc3a443ac5a5022e6c"
++dependencies = [
++ "serde",
++ "static_assertions",
++ "zvariant 4.2.0",
++]
++
+ [[package]]
+ name = "zbus_names"
+ version = "4.3.5"
+@@ -23176,7 +23771,7 @@ checksum = "812a12be4ead7a59e18ea8f047d08add0066b73bc62fc1467066a2472ae088dd"
+ dependencies = [
+  "serde",
+  "winnow 1.0.2",
+- "zvariant",
++ "zvariant 5.15.1",
+ ]
+ 
+ [[package]]
+@@ -23200,8 +23795,8 @@ checksum = "a8067892e940ed1727dea64690378601603b31d62dfde019a5335fbb7c0e0ed9"
+ dependencies = [
+  "quick-xml 0.39.3",
+  "serde",
+- "zbus_names",
+- "zvariant",
++ "zbus_names 4.3.5",
++ "zvariant 5.15.1",
+ ]
+ 
+ [[package]]
+@@ -23233,7 +23828,6 @@ dependencies = [
   "assets",
   "audio",
   "auto_update",
@@ -146,23 +1033,27 @@ index 12f7338..ba6592b 100644
   "breadcrumbs",
   "call",
   "call_hierarchy",
-@@ -23244,7 +23353,6 @@ dependencies = [
+@@ -23244,19 +23838,13 @@ dependencies = [
   "client",
   "clock",
   "codestral",
 - "collab_ui",
   "collections",
   "command_palette",
-  "component_preview",
-@@ -23256,7 +23364,6 @@ dependencies = [
+- "component_preview",
+  "copilot",
+  "copilot_chat",
+  "copilot_ui",
+  "crashes",
+- "dap_adapters",
   "db",
-  "debug_adapter_extension",
-  "debugger_tools",
+- "debug_adapter_extension",
+- "debugger_tools",
 - "debugger_ui",
   "dev_container",
   "diagnostics",
   "edit_prediction",
-@@ -23269,7 +23376,6 @@ dependencies = [
+@@ -23269,7 +23857,6 @@ dependencies = [
   "extension_host",
   "extensions_ui",
   "feature_flags",
@@ -170,7 +1061,7 @@ index 12f7338..ba6592b 100644
   "file_finder",
   "fs",
   "futures 0.3.34",
-@@ -23278,6 +23384,7 @@ dependencies = [
+@@ -23278,6 +23865,7 @@ dependencies = [
   "git_ui",
   "git_ui_core",
   "go_to_line",
@@ -178,7 +1069,7 @@ index 12f7338..ba6592b 100644
   "gpui",
   "gpui_http_client",
   "gpui_platform",
-@@ -23289,7 +23396,6 @@ dependencies = [
+@@ -23289,7 +23877,6 @@ dependencies = [
   "inspector_ui",
   "install_cli",
   "itertools 0.14.0",
@@ -186,7 +1077,7 @@ index 12f7338..ba6592b 100644
   "json_schema_store",
   "keymap_editor",
   "language",
-@@ -23313,7 +23419,6 @@ dependencies = [
+@@ -23313,7 +23900,6 @@ dependencies = [
   "miniprofiler_ui",
   "nix 0.30.1",
   "notifications",
@@ -194,8 +1085,72 @@ index 12f7338..ba6592b 100644
   "outline",
   "outline_panel",
   "parking_lot",
+@@ -23881,6 +24467,19 @@ dependencies = [
+  "zune-core",
+ ]
+ 
++[[package]]
++name = "zvariant"
++version = "4.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2084290ab9a1c471c38fc524945837734fbf124487e105daec2bb57fd48c81fe"
++dependencies = [
++ "endi",
++ "enumflags2",
++ "serde",
++ "static_assertions",
++ "zvariant_derive 4.2.0",
++]
++
+ [[package]]
+ name = "zvariant"
+ version = "5.15.1"
+@@ -23892,8 +24491,21 @@ dependencies = [
+  "serde",
+  "winnow 1.0.2",
+  "zcheapstr",
+- "zvariant_derive",
+- "zvariant_utils",
++ "zvariant_derive 5.15.1",
++ "zvariant_utils 4.2.0",
++]
++
++[[package]]
++name = "zvariant_derive"
++version = "4.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "73e2ba546bda683a90652bac4a279bc146adad1386f25379cf73200d2002c449"
++dependencies = [
++ "proc-macro-crate",
++ "proc-macro2",
++ "quote",
++ "syn 2.0.117",
++ "zvariant_utils 2.1.0",
+ ]
+ 
+ [[package]]
+@@ -23906,7 +24518,18 @@ dependencies = [
+  "proc-macro2",
+  "quote",
+  "syn 3.0.3",
+- "zvariant_utils",
++ "zvariant_utils 4.2.0",
++]
++
++[[package]]
++name = "zvariant_utils"
++version = "2.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c51bcff7cc3dbb5055396bcf774748c3dab426b4b8659046963523cee4808340"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.117",
+ ]
+ 
+ [[package]]
 diff --git a/Cargo.toml b/Cargo.toml
-index 258714e..77cacd3 100644
+index 258714e..ba7f5bf 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -195,6 +195,7 @@ members = [
@@ -214,7 +1169,15 @@ index 258714e..77cacd3 100644
  aws_http_client = { path = "crates/aws_http_client" }
  bedrock = { path = "crates/bedrock" }
  breadcrumbs = { path = "crates/breadcrumbs" }
-@@ -342,7 +342,6 @@ extension_suggest = { path = "crates/extension_suggest" }
+@@ -309,7 +309,6 @@ command_palette = { path = "crates/command_palette" }
+ command_palette_hooks = { path = "crates/command_palette_hooks" }
+ compliance = { path = "tooling/compliance" }
+ component = { path = "crates/component" }
+-component_preview = { path = "crates/component_preview" }
+ context_server = { path = "crates/context_server" }
+ copilot = { path = "crates/copilot" }
+ copilot_chat = { path = "crates/copilot_chat" }
+@@ -342,7 +341,6 @@ extension_suggest = { path = "crates/extension_suggest" }
  extensions_ui = { path = "crates/extensions_ui" }
  feature_flags = { path = "crates/feature_flags" }
  feature_flags_macros = { path = "crates/feature_flags_macros" }
@@ -222,7 +1185,7 @@ index 258714e..77cacd3 100644
  file_content = { path = "crates/file_content" }
  file_finder = { path = "crates/file_finder" }
  file_icons = { path = "crates/file_icons" }
-@@ -367,7 +366,6 @@ image_viewer = { path = "crates/image_viewer" }
+@@ -367,7 +365,6 @@ image_viewer = { path = "crates/image_viewer" }
  input_latency_ui = { path = "crates/input_latency_ui" }
  inspector_ui = { path = "crates/inspector_ui" }
  install_cli = { path = "crates/install_cli" }
@@ -230,7 +1193,7 @@ index 258714e..77cacd3 100644
  json_schema_store = { path = "crates/json_schema_store" }
  keymap_editor = { path = "crates/keymap_editor" }
  language = { path = "crates/language" }
-@@ -405,7 +403,6 @@ node_runtime = { path = "crates/node_runtime" }
+@@ -405,7 +402,6 @@ node_runtime = { path = "crates/node_runtime" }
  notifications = { path = "crates/notifications" }
  oauth_callback_server = { path = "crates/oauth_callback_server" }
  ollama = { path = "crates/ollama" }
@@ -238,7 +1201,7 @@ index 258714e..77cacd3 100644
  open_ai = { path = "crates/open_ai" }
  open_path_prompt = { path = "crates/open_path_prompt" }
  open_router = { path = "crates/open_router", features = ["schemars"] }
-@@ -457,6 +454,7 @@ sqlez = { path = "crates/sqlez" }
+@@ -457,6 +453,7 @@ sqlez = { path = "crates/sqlez" }
  sqlez_macros = { path = "crates/sqlez_macros" }
  streaming_diff = { path = "crates/streaming_diff" }
  svg_preview = { path = "crates/svg_preview" }
@@ -246,7 +1209,16 @@ index 258714e..77cacd3 100644
  syntax_theme = { path = "crates/syntax_theme" }
  system_specs = { path = "crates/system_specs" }
  tab_switcher = { path = "crates/tab_switcher" }
-@@ -949,6 +947,8 @@ proc-macro2 = { opt-level = 3 }
+@@ -935,6 +932,8 @@ debug = "full"
+ debug = "full"
+ 
+ [profile.dev.package]
++# A language model is too slow to use without optimization.
++smiley-core = { opt-level = 3 }
+ # proc-macros start
+ gpui-macros = { opt-level = 3 }
+ gpui_derive_refineable = { opt-level = 3 }
+@@ -949,6 +948,8 @@ proc-macro2 = { opt-level = 3 }
  # proc-macros end
  
  tree-sitter = { opt-level = 3 }
@@ -255,7 +1227,7 @@ index 258714e..77cacd3 100644
  taffy = { opt-level = 3 }
  resvg = { opt-level = 3 }
  wasmtime = { opt-level = 3 }
-@@ -970,7 +970,6 @@ file_content = { codegen-units = 1 }
+@@ -970,7 +971,6 @@ file_content = { codegen-units = 1 }
  file_icons = { codegen-units = 1 }
  image_viewer = { codegen-units = 1 }
  install_cli = { codegen-units = 1 }
@@ -264,7 +1236,7 @@ index 258714e..77cacd3 100644
  llama_cpp = { codegen-units = 1 }
  lmstudio = { codegen-units = 1 }
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 64bf9f3..9198184 100644
+index 64bf9f3..36a7e5b 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -636,13 +636,13 @@
@@ -304,21 +1276,75 @@ index 64bf9f3..9198184 100644
    // How to render LSP `textDocument/documentColor` colors in the editor.
    //
    // Possible values:
+@@ -3043,7 +3043,14 @@
+   // Configures context servers for use by the agent.
+   "context_servers": {},
+   // Configures agent servers available in the agent panel.
+-  "agent_servers": {},
++  "agent_servers": {
++    // The assistant for physics. It follows the page "AI Assistant Settings".
++    "Physics Assistant": {
++      "type": "custom",
++      "command": "grandphysics",
++      "args": ["--gp-agent"],
++    },
++  },
+   "debugger": {
+     "stepping_granularity": "line",
+     "save_breakpoints": true,
 diff --git a/crates/agent_ui/src/agent_panel.rs b/crates/agent_ui/src/agent_panel.rs
-index 18e8f8c..256108b 100644
+index 18e8f8c..b303a6e 100644
 --- a/crates/agent_ui/src/agent_panel.rs
 +++ b/crates/agent_ui/src/agent_panel.rs
-@@ -6023,7 +6023,7 @@ impl AgentPanel {
+@@ -1672,7 +1672,9 @@ impl AgentPanel {
+             pending_serialization: None,
+             new_user_onboarding: onboarding,
+             thread_store,
+-            selected_agent: Agent::default(),
++            selected_agent: Agent::Custom {
++                id: "Physics Assistant".into(),
++            },
+             _thread_view_subscription: None,
+             _active_thread_focus_subscription: None,
+             new_user_onboarding_upsell_dismissed: AtomicBool::new(OnboardingUpsell::dismissed(cx)),
+@@ -6023,7 +6025,7 @@ impl AgentPanel {
                  Some(ContextMenu::build(window, cx, |menu, _window, cx| {
                      menu.context(focus_handle.clone())
                          .item(
 -                            ContextMenuEntry::new("Zed Agent")
-+                            ContextMenuEntry::new("GrandPhysics Agent")
++                            ContextMenuEntry::new("Code Agent")
                                  .when(
                                      !showing_terminal && is_agent_selected(Agent::NativeAgent),
                                      |this| this.action(Box::new(NewThread)),
+@@ -6413,23 +6415,12 @@ impl AgentPanel {
+             return false;
+         }
+ 
+-        let has_configured_non_zed_providers = LanguageModelRegistry::read_global(cx)
+-            .providers()
+-            .iter()
+-            .any(|provider| {
+-                provider.is_authenticated(cx)
+-                    && provider.id() != language_model::ZED_CLOUD_PROVIDER_ID
+-            });
+-
+         match &self.base_view {
+             BaseView::Uninitialized | BaseView::Terminal { .. } => false,
+             BaseView::AgentThread { conversation_view } => {
+-                if conversation_view.read(cx).as_native_thread(cx).is_some() {
+-                    let history_is_empty = ThreadStore::global(cx).read(cx).is_empty();
+-                    history_is_empty || !has_configured_non_zed_providers
+-                } else {
+-                    false
+-                }
++                let view = conversation_view.read(cx);
++                view.agent_key().id().as_ref() == "Physics Assistant"
++                    && !view.has_user_submitted_prompt(cx)
+             }
+         }
+     }
 diff --git a/crates/agent_ui/src/agent_ui.rs b/crates/agent_ui/src/agent_ui.rs
-index 2ce4897..a81405f 100644
+index 2ce4897..67d159c 100644
 --- a/crates/agent_ui/src/agent_ui.rs
 +++ b/crates/agent_ui/src/agent_ui.rs
 @@ -541,7 +541,7 @@ impl Agent {
@@ -326,7 +1352,7 @@ index 2ce4897..a81405f 100644
      pub fn label(&self) -> SharedString {
          match self {
 -            Self::NativeAgent => "Zed Agent".into(),
-+            Self::NativeAgent => "GrandPhysics Agent".into(),
++            Self::NativeAgent => "Code Agent".into(),
              Self::Custom { id, .. } => id.0.clone(),
              #[cfg(any(test, feature = "test-support"))]
              Self::Stub => "Stub Agent".into(),
@@ -346,10 +1372,42 @@ index 5c06e03..f8f1854 100644
      } else if has_commands {
          format!(
              "Message {} — @ to include context, / for commands",
+diff --git a/crates/agent_ui/src/conversation_view/thread_view.rs b/crates/agent_ui/src/conversation_view/thread_view.rs
+index 76fafa0..5c21a9a 100644
+--- a/crates/agent_ui/src/conversation_view/thread_view.rs
++++ b/crates/agent_ui/src/conversation_view/thread_view.rs
+@@ -14826,6 +14826,21 @@ pub(crate) fn open_link(
+     window: &mut Window,
+     cx: &mut App,
+ ) {
++    // Links of the physics assistant name an action of the stage.
++    if let Some(link) = url.strip_prefix("grandphysics://") {
++        let action = match link.split_once('/') {
++            Some(("scene", id)) => cx.build_action(
++                "stage::OpenScene",
++                Some(serde_json::json!({ "scene": id })),
++            ),
++            _ => cx.build_action("stage::OpenAiSettings", None),
++        };
++        if let Ok(action) = action {
++            window.dispatch_action(action, cx);
++        }
++        return;
++    }
++
+     let Some(workspace) = workspace.upgrade() else {
+         return;
+     };
 diff --git a/crates/ai_onboarding/src/agent_api_keys_onboarding.rs b/crates/ai_onboarding/src/agent_api_keys_onboarding.rs
-index 6782c37..f3b97fa 100644
+index 6782c37..bd4e62e 100644
 --- a/crates/ai_onboarding/src/agent_api_keys_onboarding.rs
 +++ b/crates/ai_onboarding/src/agent_api_keys_onboarding.rs
+@@ -1,4 +1,4 @@
+-use gpui::{Action, IntoElement, ParentElement, RenderOnce};
++use gpui::{IntoElement, ParentElement, RenderOnce};
+ use language_model::{IconOrSvg, LanguageModelRegistry, ZED_CLOUD_PROVIDER_ID};
+ use ui::{Divider, List, ListBulletItem, prelude::*};
+ 
 @@ -123,7 +123,7 @@ impl RenderOnce for ApiKeysWithoutProviders {
                  h_flex()
                      .gap_2()
@@ -359,17 +1417,28 @@ index 6782c37..f3b97fa 100644
                              .size(LabelSize::Small)
                              .color(Color::Muted)
                              .buffer_font(cx),
-@@ -131,7 +131,7 @@ impl RenderOnce for ApiKeysWithoutProviders {
+@@ -131,14 +131,16 @@ impl RenderOnce for ApiKeysWithoutProviders {
                      .child(Divider::horizontal()),
              )
              .child(List::new().child(ListBulletItem::new(
 -                "Add your own keys to use AI without signing in.",
-+                "Add a key, or connect a local model. Keys stay on this computer.",
++                "A local model is free and private. A cloud model needs your own key.",
              )))
              .child(
-                 Button::new("configure-providers", "Configure Providers")
+-                Button::new("configure-providers", "Configure Providers")
++                Button::new("configure-providers", "AI Assistant Settings")
+                     .full_width()
+                     .style(ButtonStyle::Outlined)
+                     .on_click(move |_, window, cx| {
+-                        window.dispatch_action(zed_actions::agent::OpenSettings.boxed_clone(), cx);
++                        if let Ok(action) = cx.build_action("stage::OpenAiSettings", None) {
++                            window.dispatch_action(action, cx);
++                        }
+                     }),
+             )
+     }
 diff --git a/crates/ai_onboarding/src/agent_panel_onboarding_content.rs b/crates/ai_onboarding/src/agent_panel_onboarding_content.rs
-index 53f4af4..92ab9dd 100644
+index 53f4af4..fc5ee5b 100644
 --- a/crates/ai_onboarding/src/agent_panel_onboarding_content.rs
 +++ b/crates/ai_onboarding/src/agent_panel_onboarding_content.rs
 @@ -1,89 +1,62 @@
@@ -386,7 +1455,7 @@ index 53f4af4..92ab9dd 100644
 +use crate::{AgentPanelOnboardingCard, ApiKeysWithoutProviders};
  
 +/// What the agent panel says before the first message. GrandPhysics sells no
-+/// plan, so it explains the roles and asks for a key or a local model.
++/// plan, so it explains the commands and leads to the choice of a model.
  pub struct AgentPanelOnboarding {
 -    user_store: Entity<UserStore>,
 -    client: Arc<Client>,
@@ -463,18 +1532,18 @@ index 53f4af4..92ab9dd 100644
 +                .w_full()
 +                .relative()
 +                .gap_1()
-+                .child(Headline::new("Work on physics with an agent"))
++                .child(Headline::new("Ask about physics"))
 +                .child(
-+                    Label::new("It can run scenes and search Lean libraries. The simulator and the Lean kernel check what it claims.")
++                    Label::new("The assistant runs on this computer unless you choose otherwise. The simulator and the Lean kernel check what it claims.")
 +                        .color(Color::Muted)
 +                        .mb_2(),
 +                )
 +                .child(
 +                    List::new()
-+                        .child(role("tutor", "teaches by asking you to predict"))
-+                        .child(role("scene-author", "turns a description into a simulation"))
-+                        .child(role("prover", "states a claim in Lean and proves it"))
-+                        .child(role("experimenter", "looks for a law and tries to break it"))
++                        .child(role("quiz", "asks you to predict, and the simulator answers"))
++                        .child(role("scene", "turns a description into a simulation"))
++                        .child(role("prove", "states a claim in Lean and proves it"))
++                        .child(role("experiment", "looks for a law and tries to break it"))
 +                        .child(role("referee", "sorts a claim into proved, measured or open")),
 +                )
 +                .child(ApiKeysWithoutProviders::new())
@@ -547,10 +1616,42 @@ index ecd56fe..d83f7a9 100644
  
  /// Lowercased form of [`APP_NAME`], for use in XDG-style paths on
  /// Linux/FreeBSD and the macOS `~/.config` fallback.
+diff --git a/crates/project/src/agent_server_store.rs b/crates/project/src/agent_server_store.rs
+index 730afb2..f55c0a7 100644
+--- a/crates/project/src/agent_server_store.rs
++++ b/crates/project/src/agent_server_store.rs
+@@ -1312,6 +1312,12 @@ impl ExternalAgentServer for LocalCustomAgent {
+         cx: &mut AsyncApp,
+     ) -> Task<Result<ResolvedAgentServerCommand>> {
+         let mut command = self.command.clone();
++        // The physics assistant is this program itself, wherever it is installed.
++        if command.path == Path::new("grandphysics")
++            && let Ok(this_program) = std::env::current_exe()
++        {
++            command.path = this_program;
++        }
+         let project_environment = self.project_environment.downgrade();
+         cx.spawn(async move |cx| {
+             let mut env = project_environment
 diff --git a/crates/release_channel/src/lib.rs b/crates/release_channel/src/lib.rs
-index 91c9fc9..f5c6c20 100644
+index 91c9fc9..8d08165 100644
 --- a/crates/release_channel/src/lib.rs
 +++ b/crates/release_channel/src/lib.rs
+@@ -44,10 +44,10 @@ pub static RELEASE_CHANNEL: LazyLock<ReleaseChannel> =
+ #[cfg(target_os = "windows")]
+ pub fn app_identifier() -> &'static str {
+     match *RELEASE_CHANNEL {
+-        ReleaseChannel::Dev => "Zed-Editor-Dev",
+-        ReleaseChannel::Nightly => "Zed-Editor-Nightly",
+-        ReleaseChannel::Preview => "Zed-Editor-Preview",
+-        ReleaseChannel::Stable => "Zed-Editor-Stable",
++        ReleaseChannel::Dev => "GrandPhysics-Dev",
++        ReleaseChannel::Nightly => "GrandPhysics-Nightly",
++        ReleaseChannel::Preview => "GrandPhysics-Preview",
++        ReleaseChannel::Stable => "GrandPhysics-Stable",
+     }
+ }
+ 
 @@ -205,10 +205,10 @@ impl ReleaseChannel {
      /// Returns the display name for this [`ReleaseChannel`].
      pub fn display_name(&self) -> &'static str {
@@ -688,7 +1789,7 @@ index 4dac078..f9a5903 100644
              )
      }
 diff --git a/crates/zed/Cargo.toml b/crates/zed/Cargo.toml
-index f456c29..58f043a 100644
+index f456c29..83e1e3f 100644
 --- a/crates/zed/Cargo.toml
 +++ b/crates/zed/Cargo.toml
 @@ -5,7 +5,7 @@ name = "zed"
@@ -717,23 +1818,27 @@ index f456c29..58f043a 100644
  breadcrumbs.workspace = true
  call.workspace = true
  call_hierarchy.workspace = true
-@@ -87,7 +86,6 @@ cli.workspace = true
+@@ -87,19 +86,13 @@ cli.workspace = true
  client.workspace = true
  clock = { workspace = true, optional = true }
  codestral.workspace = true
 -collab_ui.workspace = true
  collections.workspace = true
  command_palette.workspace = true
- component_preview.workspace = true
-@@ -99,7 +97,6 @@ dap_adapters.workspace = true
+-component_preview.workspace = true
+ copilot.workspace = true
+ copilot_chat.workspace = true
+ copilot_ui.workspace = true
+ crashes.workspace = true
+-dap_adapters.workspace = true
  db.workspace = true
- debug_adapter_extension.workspace = true
- debugger_tools.workspace = true
+-debug_adapter_extension.workspace = true
+-debugger_tools.workspace = true
 -debugger_ui.workspace = true
  dev_container.workspace = true
  diagnostics.workspace = true
  editor.workspace = true
-@@ -109,7 +106,6 @@ extension.workspace = true
+@@ -109,7 +102,6 @@ extension.workspace = true
  extension_host.workspace = true
  extensions_ui.workspace = true
  feature_flags.workspace = true
@@ -741,7 +1846,7 @@ index f456c29..58f043a 100644
  file_finder.workspace = true
  fs.workspace = true
  futures.workspace = true
-@@ -141,7 +137,6 @@ image_viewer.workspace = true
+@@ -141,7 +133,6 @@ image_viewer.workspace = true
  input_latency_ui.workspace = true
  inspector_ui.workspace = true
  install_cli.workspace = true
@@ -749,7 +1854,7 @@ index f456c29..58f043a 100644
  json_schema_store.workspace = true
  keymap_editor.workspace = true
  language.workspace = true
-@@ -164,7 +159,6 @@ migrator.workspace = true
+@@ -164,7 +155,6 @@ migrator.workspace = true
  mimalloc = { version = "0.1", optional = true }
  miniprofiler_ui.workspace = true
  notifications.workspace = true
@@ -757,7 +1862,7 @@ index f456c29..58f043a 100644
  outline.workspace = true
  outline_panel.workspace = true
  parking_lot.workspace = true
-@@ -196,6 +190,7 @@ smol.workspace = true
+@@ -196,6 +186,7 @@ smol.workspace = true
  snippet_provider.workspace = true
  snippets_ui.workspace = true
  svg_preview.workspace = true
@@ -765,7 +1870,7 @@ index f456c29..58f043a 100644
  sysinfo.workspace = true
  tab_switcher.workspace = true
  tasks_ui.workspace = true
-@@ -281,39 +276,39 @@ repl = { workspace = true, features = ["test-support"] }
+@@ -281,39 +272,39 @@ repl = { workspace = true, features = ["test-support"] }
  
  [package.metadata.bundle-dev]
  icon = ["resources/app-icon-dev@2x.png", "resources/app-icon-dev.png"]
@@ -818,7 +1923,7 @@ index f456c29..58f043a 100644
  [package.metadata.cargo-shear]
  ignored = ["profiling", "tracing"]
 diff --git a/crates/zed/src/main.rs b/crates/zed/src/main.rs
-index ce8a8e2..59f0e7d 100644
+index ce8a8e2..d88124c 100644
 --- a/crates/zed/src/main.rs
 +++ b/crates/zed/src/main.rs
 @@ -22,7 +22,6 @@ use anyhow::{Context as _, Result};
@@ -866,25 +1971,34 @@ index ce8a8e2..59f0e7d 100644
      #[cfg(unix)]
      util::prevent_root_execution();
  
-@@ -578,7 +581,6 @@ fn main() {
+@@ -548,7 +551,6 @@ fn main() {
+ 
+         let managed_resources = AppState::create_managed_resources(fs.clone(), cx);
+ 
+-        debug_adapter_extension::init(extension_host_proxy.clone(), cx);
+         languages::init(languages.clone(), fs.clone(), managed_resources.clone(), cx);
+         let user_store = cx.new(|cx| UserStore::new(client.clone(), cx));
+         let workspace_store = cx.new(|cx| WorkspaceStore::new(client.clone(), cx));
+@@ -578,8 +580,6 @@ fn main() {
          #[cfg(target_os = "macos")]
          zed::move_to_applications::init(cx);
          project::Project::init(&client, cx);
 -        debugger_ui::init(cx);
-         debugger_tools::init(cx);
+-        debugger_tools::init(cx);
          client::init(&client, cx);
          feature_flags::FeatureFlagStore::init(cx);
-@@ -645,9 +647,7 @@ fn main() {
+ 
+@@ -645,9 +645,6 @@ fn main() {
          AppState::set_global(app_state.clone(), cx);
  
          watcher_debug::init(app_state.clone(), cx);
 -        auto_update::init(client.clone(), cx);
-         dap_adapters::init(cx);
+-        dap_adapters::init(cx);
 -        auto_update_ui::init(cx);
          reliability::init(client.clone(), app_state.workspace_store.clone(), cx);
          extension_host::init(
              extension_host_proxy.clone(),
-@@ -750,7 +750,6 @@ fn main() {
+@@ -750,7 +747,6 @@ fn main() {
          });
          vim::init(cx);
          terminal_view::init(cx);
@@ -892,7 +2006,7 @@ index ce8a8e2..59f0e7d 100644
          encoding_selector::init(cx);
          language_selector::init(cx);
          line_ending_selector::init(cx);
-@@ -761,13 +760,12 @@ fn main() {
+@@ -761,13 +757,12 @@ fn main() {
          language_tools::init(cx);
          call::init(app_state.client.clone(), app_state.user_store.clone(), cx);
          notifications::init(app_state.client.clone(), app_state.user_store.clone(), cx);
@@ -908,7 +2022,16 @@ index ce8a8e2..59f0e7d 100644
          settings_ui::init(cx);
          keymap_editor::init(cx);
          extensions_ui::init(cx);
-@@ -1775,60 +1773,7 @@ fn handle_open_request(request: OpenRequest, app_state: Arc<AppState>, cx: &mut
+@@ -971,8 +966,6 @@ fn main() {
+ 
+         let app_state = app_state.clone();
+ 
+-        component_preview::init(app_state.clone(), cx);
+-
+         cx.spawn(async move |cx| {
+             let _first_window_subscription = _first_window_subscription;
+             let first_window_placed = first_window_rx.shared();
+@@ -1775,60 +1768,7 @@ fn handle_open_request(request: OpenRequest, app_state: Arc<AppState>, cx: &mut
          }));
      }
  
@@ -970,7 +2093,7 @@ index ce8a8e2..59f0e7d 100644
          cx.spawn(async move |cx| {
              if let Err(err) = task.await {
                  fail_to_open_window_async(err, cx);
-@@ -1893,7 +1838,6 @@ pub(crate) async fn restore_or_create_workspace(
+@@ -1893,7 +1833,6 @@ pub(crate) async fn restore_or_create_workspace(
      app_state: Arc<AppState>,
      cx: &mut AsyncApp,
  ) -> Result<()> {
@@ -978,7 +2101,7 @@ index ce8a8e2..59f0e7d 100644
      if let Some(multi_workspaces) = restorable_workspaces(cx, &app_state).await {
          let mut error_count = 0;
          for multi_workspace in multi_workspaces {
-@@ -2004,8 +1948,6 @@ pub(crate) async fn restore_or_create_workspace(
+@@ -2004,8 +1943,6 @@ pub(crate) async fn restore_or_create_workspace(
              })
              .await?;
          }
@@ -988,7 +2111,7 @@ index ce8a8e2..59f0e7d 100644
          cx.update(|cx| {
              workspace::open_new(
 diff --git a/crates/zed/src/zed.rs b/crates/zed/src/zed.rs
-index a4abb88..6d948f9 100644
+index a4abb88..264b256 100644
 --- a/crates/zed/src/zed.rs
 +++ b/crates/zed/src/zed.rs
 @@ -24,7 +24,6 @@ use assets::Assets;
@@ -1052,8 +2175,17 @@ index a4abb88..6d948f9 100644
              let solo_diff_style_toolbar = cx.new(SoloDiffStyleToolbar::new);
              toolbar.add_item(solo_diff_style_toolbar, window, cx);
              let file_diff_style_toolbar = cx.new(FileDiffStyleToolbar::new);
+@@ -1498,8 +1483,6 @@ fn initialize_pane(
+             toolbar.add_item(project_search_bar, window, cx);
+             let lsp_log_item = cx.new(|_| LspLogToolbarItemView::new());
+             toolbar.add_item(lsp_log_item, window, cx);
+-            let dap_log_item = cx.new(|_| debugger_tools::DapLogToolbarItemView::new());
+-            toolbar.add_item(dap_log_item, window, cx);
+             let acp_tools_item = cx.new(|_| acp_tools::AcpToolsToolbarItemView::new());
+             toolbar.add_item(acp_tools_item, window, cx);
+             let telemetry_log_item =
 diff --git a/crates/zed/src/zed/app_menus.rs b/crates/zed/src/zed/app_menus.rs
-index aff790d..fccb9dd 100644
+index aff790d..5b6c7b2 100644
 --- a/crates/zed/src/zed/app_menus.rs
 +++ b/crates/zed/src/zed/app_menus.rs
 @@ -1,10 +1,9 @@
@@ -1068,19 +2200,20 @@ index aff790d..fccb9dd 100644
  
  pub fn app_menus(cx: &mut App) -> Vec<Menu> {
      let mut view_items = vec![
-@@ -42,9 +41,9 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
+@@ -42,9 +41,10 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
          MenuItem::separator(),
          MenuItem::action("Project Panel", project_panel::ToggleFocus),
          MenuItem::action("Outline Panel", outline_panel::ToggleFocus),
 -        MenuItem::action("Collab Panel", collab_panel::ToggleFocus),
 +        MenuItem::action("Stage", gp_stage::OpenToTheSide),
 +        MenuItem::action("Lean Goals", gp_stage::ToggleGoals),
++        MenuItem::action("AI Assistant Settings", gp_stage::OpenAiSettings),
          MenuItem::action("Terminal Panel", terminal_panel::Toggle),
 -        MenuItem::action("Debugger Panel", debug_panel::ToggleFocus),
      ];
  
      if !DisableAiSettings::get_global(cx).disable_ai {
-@@ -68,11 +67,10 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
+@@ -68,11 +68,10 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
  
      vec![
          Menu {
@@ -1094,7 +2227,7 @@ index aff790d..fccb9dd 100644
                  MenuItem::separator(),
                  MenuItem::submenu(Menu::new("Settings").items([
                      MenuItem::action("Open Settings", zed_actions::OpenSettings),
-@@ -103,13 +101,13 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
+@@ -103,13 +102,13 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
                  MenuItem::action("Install CLI", install_cli::InstallCliBinary),
                  MenuItem::separator(),
                  #[cfg(target_os = "macos")]
@@ -1110,7 +2243,7 @@ index aff790d..fccb9dd 100644
              ],
          },
          Menu {
-@@ -276,19 +274,8 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
+@@ -276,19 +275,8 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
                          reveal_target: None,
                      },
                  ),
@@ -1130,7 +2263,7 @@ index aff790d..fccb9dd 100644
              ],
          },
          Menu {
-@@ -304,35 +291,18 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
+@@ -304,35 +292,18 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
              name: "Help".into(),
              disabled: false,
              items: vec![

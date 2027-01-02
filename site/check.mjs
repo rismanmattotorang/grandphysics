@@ -24,7 +24,7 @@ while (queue.length) {
     if (next.href.startsWith(base.href)) queue.push(next.href);
   }
 }
-for (const need of ["play/gp.wasm", "play/data/bindings.json", "grandphysics.pdf", "media/film.mp4", "docs/agents.html"])
+for (const need of ["play/gp.wasm", "play/data/bindings.json", "grandphysics.pdf", "media/film.mp4", "media/film.vtt", "media/poster.jpg", "media/ask.jpg", "docs/agents.html"])
   if (!(await fetch(new URL(need, base), { method: "HEAD" })).ok) problems.push(`missing ${need}`);
 
 const browser = await chromium.launch();
@@ -35,7 +35,7 @@ try {
 
   await page.goto(base.href);
   await page.locator(".desk .name", { hasText: "Orbits" }).waitFor();
-  assert.equal(await page.locator(".grid a").count(), 20, "the front page shows 20 scenes");
+  assert.equal(await page.locator(".grid a").count(), 46, "the front page shows 46 scenes");
   const picture = () => page.locator(".panels canvas").first().evaluate((c) => c.toDataURL());
   const before = await picture();
   await page.waitForTimeout(500);

@@ -16,7 +16,7 @@ serde.workspace = true
 serde_json.workspace = true
 # Without `providers`: an agent brings its own model.
 gp-ai = { path = "../gp-ai", default-features = false }
+gp-know.workspace = true
 gp-lean.workspace = true
-gp-repos.workspace = true
 gp-scene.workspace = true
 gp-sim.workspace = true

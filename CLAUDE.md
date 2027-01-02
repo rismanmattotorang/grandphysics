@@ -10,17 +10,22 @@ GrandPhysics is an IDE for relearning physics: Zed with a *Stage* that animates 
 | `crates/gp-sim` | Solvers, the built-in scenes (`src/scenes/`), the scene language (`src/dsl.rs`) |
 | `crates/gp-lean` | Index of Lean source text |
 | `crates/gp-repos` | Clone and update Lean repositories |
+| `crates/gp-know` | The knowledge graph and the search over it. `docs/knowledge.md` explains it, `eval/questions.json` tests it. |
+| `crates/gp-graph` | Groups, weights, layout, ways and exports of any graph, from Nafs-Aql. `gp-know/src/map.rs` applies it to the library, and `web/src/Map.tsx` draws it. |
 | `crates/gp-compute` | `Backend` trait, CPU and GPU kernels, planner |
-| `crates/gp-ai` | Model providers, screen, kernel gate, repair loop |
+| `crates/smiley-core` | The engine that runs local models, copied from Nafs-Aql. Mark each change with `// grandphysics:`. |
+| `crates/gp-local` | Local models: the list (`models.json`), the machine, downloads, prompts, and the engine's thread |
+| `crates/gp-ai` | One interface to local and cloud models, settings (`ai.json`), keys in the keychain, the list of cloud models (`cloud.json`), screen, kernel gate, repair loop |
+| `crates/gp-agent` | The assistant: one harness for local and cloud models, answer checks, memory, the Agent Client Protocol server. `docs/agents.md` explains it, `eval/questions.json` measures it (`gp ai eval`). |
 | `crates/gp-mcp` | The tool server for agents (`gp mcp`), its five roles, and the store of Lean files and scenes |
 | `crates/gp-wasm` | The simulator for the browser |
-| `crates/gp-cli` | The `gp` command |
-| `ide/gp_stage` | The only crate that knows Zed. Stage, Lean goals, Lean language. |
+| `crates/gp-cli` | The `gp` command, and the data of the Library page (`src/library.rs`) |
+| `ide/gp_stage` | The only crate that knows Zed. Stage, Lean goals, Lean language, AI settings. |
 | `ide/grandphysics.patch`, `ide/overlay` | Our changes to Zed and the brand files that replace Zed's |
-| `ide/bundle-macos.sh` | Packs the macOS application. `.github/workflows/ide.yml` runs it for Intel and Apple silicon. |
+| `ide/bundle-*.sh` | Pack the IDE for macOS, Linux and Windows. `.github/workflows/ide.yml` builds, starts and tests all of them. |
 | `web`, `desktop` | React player and its Tauri window |
-| `site` | The website: landing page, film (`site/film`), and `docs.mjs`, which renders `docs/guide`, `SPECS.md` and `ROADMAP.md`. `npm run site` in `web` builds it, and `site/check.mjs` tests the published copy. |
-| `lean` | Design propositions P1 to P8, and the exporter `GPExport.lean` |
+| `site` | The website: landing page, film and pictures (`site/film`), and `docs.mjs`, which renders `docs/guide` and `SPECS.md`. `npm run site` in `web` builds it, and `site/check.mjs` tests the published copy. |
+| `lean` | Design propositions P1 to P8, and the exporter `GPExport.lean`. `.github/workflows/index.yml` runs it on all of PhysLib. |
 | `verified` | Rust translated to Lean by Charon and Aeneas, with proofs in `lean/Specs.lean` |
 | `zed` | Patched Zed checkout. Ignored by git. Never commit it. |
 
@@ -31,6 +36,8 @@ cargo test                                  # core crates
 cargo clippy --all-targets -- -D warnings
 cargo fmt
 cargo run --release -p gp-cli -- check      # laws hold, cited Lean names exist
+cargo run --release -p gp-cli -- know check # every link of the knowledge graph has its source
+cargo run --release -p gp-know --example eval -- all --floor=0.65
 (cd lean && lake build && lake env lean Audit.lean)
 (cd web && npm run core && npm run data && npm run build && npm test)
 (cd verified && cargo test && ./translate.sh)
@@ -41,20 +48,21 @@ scripts/sweep.sh                            # all of the above, with one summary
 ./ide/export.sh                             # after any edit inside zed/, writes the patch
 ```
 
-The agreement test covers the GPU only when a Vulkan, Metal or Direct3D 12 driver is present. Set `GP_LEAN` to the path of a `lean` binary to include the kernel gate test.
+The agreement test covers the GPU only when a Vulkan, Metal or Direct3D 12 driver is present. Set `GP_TEST_MODEL` to a model file to run a real language model (`cargo test --release -p gp-local --test model`). Set `GP_LEAN` to the path of a `lean` binary to include the kernel gate test.
 
 ## Rules
 
-1. **Cite real theorems.** Every `LeanRef` names a declaration that exists at the pinned PhysLib commit. Run `gp check` after you add one.
+1. **Cite real theorems.** Every `LeanRef` names a declaration that exists at the pinned PhysLib commit. Run `gp check --accept` after you add one and have read it. It stores the text that the scene was written from, and `gp check` fails when PhysLib changes that text.
 2. **Say what is proved.** Use `checks` only for a theorem and `defines` only for a definition. If PhysLib leaves a statement open, the law says so in its text, as in the simple pendulum.
 3. **Never widen a tolerance to make a check pass.** Find the numerical reason first.
 4. **Scenes are pure.** `frame(t)` depends on parameters and `t` only. Do the heavy work in `open`.
 5. **No `sorry`, no new axioms** in `lean/` or `verified/`. `Audit.lean` may show only `propext`, `Classical.choice` and `Quot.sound`.
 6. **Keep the patch small.** New behavior goes in `ide/gp_stage`. Edit a Zed file only to register something or to cut something.
 7. **Colors are roles.** Use `Ink`, never a color value, in scenes. Check a new color for contrast and color-vision safety in light and dark before you add it to a theme.
-8. **No keys in files.** Model credentials come from the environment.
+8. **No keys in files.** Model credentials come from the system keychain or the environment.
 9. **Model output goes through the gate.** Do not add a path that saves an unchecked draft.
-10. **Report honestly.** Do not write a benchmark number, a platform or a feature into the README that you did not run.
+10. **Keep the question set honest.** Tune search on the `dev` half only. Never drop or reword a question because it fails.
+11. **Report honestly.** Do not write a benchmark number, a platform or a feature into the README that you did not run.
 
 ## Add a built-in scene
 
@@ -74,7 +82,7 @@ For an experiment, write a `.gpscene.json` file instead. `examples/` has one.
 
 ## Upgrade PhysLib
 
-`gp repo update physlib` moves the clone, names each scene whose cited theorem was restated or removed, and updates the commit in `grandphysics.repos.json`. Run `gp check`, and reread the scenes it named.
+`gp repo update physlib` moves the clone, names each scene whose cited theorem was restated or removed, and updates the commit in `grandphysics.repos.json`. Run `gp check`, which shows the old and the new text of every cited declaration that changed. Reread those scenes, correct them, and then run `gp check --accept`.
 
 ## Known traps
 

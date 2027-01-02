@@ -1,11 +1,16 @@
 //! `gp`: everything GrandPhysics does, without the IDE.
 
+mod agent;
 mod bench;
+mod cited;
+mod know;
+mod library;
+mod models;
 mod serve;
 
 use anyhow::{Context, Result, bail, ensure};
 use clap::{Parser, Subcommand, ValueEnum};
-use gp_ai::{LeanGate, Model, Provider};
+use gp_ai::{LeanGate, Mode, Provider, Settings};
 use gp_lean::{Decl, Index, ModuleEntry};
 use gp_repos::Registry;
 use gp_scene::{Params, SceneSpec};
@@ -29,10 +34,16 @@ struct Cli {
 enum Cmd {
     /// List the built-in scenes.
     Scenes,
-    /// Run every law check and confirm that every cited Lean name exists.
+    /// Run every law check and confirm that every cited Lean declaration exists and says what the scene was written from.
     Check {
         /// Also check these .gpscene.json files.
         files: Vec<PathBuf>,
+        /// Also look up every cited name in an index that `lean/GPExport.lean` wrote.
+        #[arg(long)]
+        exact: Option<PathBuf>,
+        /// Take the present text of every cited declaration as read. Reread the scenes that `gp check` names first.
+        #[arg(long)]
+        accept: bool,
     },
     /// Print one frame as JSON.
     Frame {
@@ -50,6 +61,9 @@ enum Cmd {
         #[arg(long, default_value_t = 15)]
         limit: usize,
     },
+    /// Ask the knowledge graph over the libraries and the scenes.
+    #[command(subcommand)]
+    Know(know::Know),
     /// Write the declaration index of a repository as JSON.
     Index {
         #[arg(default_value = "physlib")]
@@ -60,7 +74,9 @@ enum Cmd {
         #[arg(long)]
         against: Option<PathBuf>,
     },
-    /// Write the scene catalog and its Lean bindings for the web player.
+    /// Count, for each area of the libraries, what can be read and what a scene draws.
+    Coverage,
+    /// Write the scene catalog, its Lean bindings and the whole library for the web player.
     Export {
         #[arg(default_value = "web/public/data")]
         dir: PathBuf,
@@ -68,25 +84,17 @@ enum Cmd {
     /// Manage the Lean repositories to learn from.
     #[command(subcommand)]
     Repo(RepoCmd),
-    /// Let a model write a scene or a Lean file, checked before it is saved.
-    Ai {
-        kind: Draft,
-        request: String,
-        #[arg(short, long)]
-        out: PathBuf,
-        #[arg(long, value_enum, default_value = "claude")]
-        provider: ProviderArg,
-        #[arg(long)]
-        model: Option<String>,
-        /// How many drafts to allow.
-        #[arg(long, default_value_t = 4)]
-        rounds: usize,
-        /// Lean project to check in. Its modules may then be imported.
-        #[arg(long)]
-        project: Option<PathBuf>,
-        #[arg(long)]
-        import: Vec<String>,
+    /// Ask a physics question, or start a conversation without one. The model is the one that `gp ai use` chose, a local one by default.
+    Ask {
+        question: Vec<String>,
+        #[command(flatten)]
+        with: With,
     },
+    /// Manage the models, or let one write a scene or a Lean file.
+    #[command(subcommand)]
+    Ai(AiCmd),
+    /// Serve the assistant to an editor that speaks the Agent Client Protocol (over stdio).
+    Agent,
     /// Serve the simulator, the Lean library and the checks to an AI agent (MCP over stdio).
     Mcp,
     /// Measure the indexer, the renderer and the compute devices.
@@ -124,7 +132,95 @@ enum RepoCmd {
     },
 }
 
+/// Overrides the settings for one command.
+#[derive(clap::Args)]
+struct With {
+    /// Use this cloud provider, or `local`.
+    #[arg(long, value_enum)]
+    provider: Option<ProviderArg>,
+    /// A model of `gp ai models`.
+    #[arg(long)]
+    model: Option<String>,
+    #[arg(long, value_enum)]
+    thinking: Option<ThinkingArg>,
+}
+
+#[derive(Subcommand)]
+enum KeyCmd {
+    /// Read a key from standard input and keep it in the system keychain, after a test.
+    Set { provider: CloudArg },
+    /// Ask the provider whether it accepts the key. This costs nothing.
+    Test { provider: CloudArg },
+    /// Delete the key from the system keychain.
+    Remove { provider: CloudArg },
+}
+
+#[derive(Clone, Copy, PartialEq, clap::ValueEnum)]
+enum Switch {
+    On,
+    Off,
+}
+
+#[derive(Subcommand)]
+enum AiCmd {
+    /// Show which AI is in use, what is ready and which keys exist.
+    Status,
+    /// Choose the AI for every question: `gp ai use local`, or `gp ai use claude --model <id>`.
+    Use {
+        provider: ProviderArg,
+        #[arg(long)]
+        model: Option<String>,
+        /// With `local`: a server on this machine, such as http://127.0.0.1:11434/v1 for Ollama.
+        #[arg(long)]
+        server: Option<String>,
+        /// With `local`: let the graphics processor read prompts when it is faster, `--gpu on` or `--gpu off`.
+        #[arg(long)]
+        gpu: Option<Switch>,
+    },
+    /// Manage the keys of cloud providers.
+    #[command(subcommand)]
+    Key(KeyCmd),
+    /// List the local models and say which of them fit this machine.
+    Models,
+    /// Download a local model, or continue a download that stopped.
+    Download { model: Option<String> },
+    /// Read a downloaded model again and compare its checksum.
+    Verify { model: Option<String> },
+    /// Delete a downloaded model.
+    Remove { model: String },
+    /// Measure the assistant on physics questions with known answers. A cloud model bills each one to your key.
+    Eval(agent::Eval),
+    /// Write a scene, checked before it is saved.
+    Scene(DraftArgs),
+    /// Write a Lean file, accepted by the Lean kernel before it is saved.
+    Lean(DraftArgs),
+}
+
+#[derive(clap::Args)]
+struct DraftArgs {
+    request: String,
+    #[arg(short, long)]
+    out: PathBuf,
+    #[command(flatten)]
+    with: With,
+    /// How many drafts to allow.
+    #[arg(long, default_value_t = 4)]
+    rounds: usize,
+    /// Lean project to check in. Its modules may then be imported.
+    #[arg(long)]
+    project: Option<PathBuf>,
+    #[arg(long)]
+    import: Vec<String>,
+}
+
 #[derive(Clone, Copy, ValueEnum)]
+enum ThinkingArg {
+    Quick,
+    Balanced,
+    Deep,
+}
+
+#[derive(Clone, Copy)]
 enum Draft {
     Scene,
     Lean,
@@ -132,9 +228,65 @@ enum Draft {
 
 #[derive(Clone, Copy, ValueEnum)]
 enum ProviderArg {
+    Local,
     Claude,
     Openai,
     Openrouter,
+    Deepseek,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum CloudArg {
+    Claude,
+    Openai,
+    Openrouter,
+    Deepseek,
+}
+
+impl From<CloudArg> for Provider {
+    fn from(a: CloudArg) -> Self {
+        match a {
+            CloudArg::Claude => Self::Claude,
+            CloudArg::Openai => Self::OpenAi,
+            CloudArg::Openrouter => Self::OpenRouter,
+            CloudArg::Deepseek => Self::DeepSeek,
+        }
+    }
+}
+
+impl ProviderArg {
+    fn cloud(self) -> Option<Provider> {
+        Some(match self {
+            Self::Local => return None,
+            Self::Claude => Provider::Claude,
+            Self::Openai => Provider::OpenAi,
+            Self::Openrouter => Provider::OpenRouter,
+            Self::Deepseek => Provider::DeepSeek,
+        })
+    }
+}
+
+impl With {
+    /// The saved settings with the changes of this command.
+    fn settings(self) -> Result<Settings> {
+        let mut s = models::settings();
+        match self.provider.map(ProviderArg::cloud) {
+            Some(None) => s.mode = Mode::Local,
+            Some(Some(p)) => (s.mode, s.cloud.provider) = (Mode::Cloud, p),
+            None => {}
+        }
+        if let Some(m) = self.model {
+            models::set_model(&mut s, m)?;
+        }
+        if let Some(t) = self.thinking {
+            s.thinking = match t {
+                ThinkingArg::Quick => gp_local::Thinking::Quick,
+                ThinkingArg::Balanced => gp_local::Thinking::Balanced,
+                ThinkingArg::Deep => gp_local::Thinking::Deep,
+            };
+        }
+        Ok(s)
+    }
 }
 
 fn parse_assignment(s: &str) -> Result<(String, f64)> {
@@ -173,6 +325,11 @@ fn compare(scanned: &Index, exact: &Index) {
     let (a, b) = (names(scanned), names(exact));
     let both = a.intersection(&b).count();
     println!("scan {} names, elaborated {}, common {both}", a.len(), b.len());
+    let open = |ix: &Index| -> BTreeSet<String> {
+        ix.modules.values().flat_map(|e| &e.decls).filter(|d| d.sorry).map(|d| d.name.clone()).collect()
+    };
+    let (text, term) = (open(scanned), open(exact));
+    println!("sorry in the text of {}, under the proof of {}", text.len(), term.len());
     for (label, list) in [("only in the scan", a.difference(&b)), ("only elaborated", b.difference(&a))] {
         for (m, n) in list.take(40) {
             println!("  {label}: {n} ({m})");
@@ -184,8 +341,16 @@ fn find<'a>(indexes: &'a [Index], name: &str) -> Option<(&'a Index, &'a ModuleEn
     indexes.iter().find_map(|ix| ix.find(name).map(|(_, e, d)| (ix, e, d)))
 }
 
-fn check(root: &Path, files: &[PathBuf]) -> Result<()> {
+fn read_index(file: &Path) -> Result<Index> {
+    let text = std::fs::read(file).with_context(|| format!("reading {}", file.display()))?;
+    serde_json::from_slice(&text).with_context(|| format!("{} is not an index", file.display()))
+}
+
+fn check(root: &Path, files: &[PathBuf], exact: Option<&Path>, accept: bool) -> Result<()> {
     let indexes = indexes(root)?;
+    let accepted = cited::accepted()?;
+    let mut now = cited::Cited::new();
+    let exact = exact.map(read_index).transpose()?;
     if indexes.is_empty() {
         println!("No repository is cloned yet, so Lean names are not checked. Run `gp repo update`.");
     }
@@ -206,16 +371,59 @@ fn check(root: &Path, files: &[PathBuf]) -> Result<()> {
                     problems += 1;
                     println!("  FAIL {} is not fully proved", l.name);
                 }
-                Some(_) => println!("  lean {}", l.name),
+                Some((_, _, d)) if !cited::fits(l.role, d.kind) => {
+                    problems += 1;
+                    println!("  FAIL {} is a {:?}, which does not fit its role {:?}", l.name, d.kind, l.role);
+                }
+                Some((ix, e, d)) => {
+                    let text = cited::text(l.role, d, &read_source(root, &ix.repo, &e.path)?);
+                    // Scene files bring their own citations, which nobody has accepted here.
+                    match accepted.get(&l.name).filter(|old| **old != text && !accept && built_in(&name)) {
+                        Some(old) => {
+                            problems += 1;
+                            println!("  FAIL {} says something else now\n       was {old}\n       is  {text}", l.name);
+                        }
+                        None => println!("  lean {}", l.name),
+                    }
+                    if built_in(&name) {
+                        now.insert(l.name.clone(), text);
+                    }
+                }
                 None => {
                     problems += 1;
                     println!("  FAIL {} does not exist", l.name);
                 }
             }
         }
+        // The compiler's word: the name is in the built library and nothing under it is `sorry`.
+        for (l, ix) in spec.lean.iter().zip(exact.iter().cycle()) {
+            match ix.find(&l.name) {
+                Some((_, _, d)) if !d.sorry => {}
+                found => {
+                    problems += 1;
+                    let why = if found.is_some() { "rests on sorry" } else { "is not in the compiled library" };
+                    println!("  FAIL {} {why}", l.name);
+                }
+            }
+        }
     }
     ensure!(problems == 0, "{problems} problem(s)");
+    if accept {
+        ensure!(!indexes.is_empty(), "no repository is cloned, so there is nothing to accept");
+        cited::accept(root, &now)?;
+        println!("The text of {} declarations is accepted.", now.len());
+    }
     Ok(())
+}
+
+fn built_in(scene: &str) -> bool {
+    !scene.ends_with(".json")
+}
+
+/// A file of a cloned library.
+fn read_source(root: &Path, repo: &str, path: &str) -> Result<String> {
+    let at = gp_repos::locate(root, repo).with_context(|| format!("{repo} is not cloned"))?.join(path);
+    std::fs::read_to_string(&at).with_context(|| format!("reading {}", at.display()))
 }
 
 #[derive(Serialize)]
@@ -242,9 +450,17 @@ fn export(root: &Path, dir: &Path) -> Result<()> {
     }
     let libraries: Vec<_> = indexes
         .iter()
-        .map(|ix| serde_json::json!({"repo": ix.repo, "commit": ix.commit, "stats": ix.stats()}))
+        .map(|ix| {
+            let url = registry.get(&ix.repo).map(|r| r.url.trim_end_matches(".git").to_owned()).unwrap_or_default();
+            serde_json::json!({"repo": ix.repo, "url": url, "commit": ix.commit, "stats": ix.stats()})
+        })
         .collect();
     std::fs::create_dir_all(dir)?;
+    let know = gp_know::Knowledge::open(root)?;
+    library::write(dir, &library::areas(&indexes, &catalog), &know, |repo, path| read_source(root, repo, path))?;
+    let map = know.map();
+    std::fs::write(dir.join("map.bin"), map.atlas.to_bytes())?;
+    std::fs::write(dir.join("map.json"), serde_json::to_string(&know.names(&map))?)?;
     std::fs::write(dir.join("catalog.json"), serde_json::to_string(&catalog)?)?;
     std::fs::write(
         dir.join("bindings.json"),
@@ -301,45 +517,25 @@ fn repo(root: &Path, cmd: RepoCmd) -> Result<()> {
     Ok(())
 }
 
-/// Declarations that match words of the request, as grounding for the model.
-fn context(indexes: &[Index], request: &str) -> String {
-    let words: Vec<String> = request
-        .split(|c: char| !c.is_alphanumeric())
-        .filter(|w| w.len() > 4)
-        .map(|w| w.trim_end_matches('s').to_lowercase())
-        .collect();
-    let mut hits: Vec<(usize, &Decl)> = indexes
+/// Declarations that fit the request, as grounding for the model.
+fn context(root: &Path, request: &str) -> Result<String> {
+    let k = gp_know::Knowledge::open(root)?;
+    let found = k.search(&gp_know::Query { text: request, scene: None, limit: 30, max_chars: 12_000 });
+    let lines: Vec<String> = found
         .iter()
-        .flat_map(|ix| ix.modules.values().flat_map(|m| &m.decls))
-        .filter(|d| !d.private && !d.sorry)
-        .map(|d| {
-            let text = format!("{} {}", d.name, d.doc.as_deref().unwrap_or("")).to_lowercase();
-            (words.iter().filter(|w| text.contains(w.as_str())).count(), d)
-        })
-        .filter(|(score, _)| *score > 0)
+        .filter(|p| p.kind == "declaration" && !p.text.starts_with("The proof is not complete"))
+        .take(20)
+        .map(|p| format!("\n- {}: {}", p.title, p.text.replace('\n', " ")))
         .collect();
-    hits.sort_by_key(|(score, d)| (std::cmp::Reverse(*score), d.signature.len()));
-    let mut out = String::new();
-    for (_, d) in hits.into_iter().take(20) {
-        out += &format!("\n- {} {}", d.name, d.signature.split_whitespace().collect::<Vec<_>>().join(" "));
-    }
-    if out.is_empty() { "\n(none match)".into() } else { out }
+    Ok(if lines.is_empty() { "\n(none match)".into() } else { lines.concat() })
 }
 
-#[allow(clippy::too_many_arguments)]
-fn ai(
-    root: &Path,
-    kind: Draft,
-    request: &str,
-    out: &Path,
-    model: &Model,
-    rounds: usize,
-    project: Option<PathBuf>,
-    import: Vec<String>,
-) -> Result<()> {
+fn ai(root: &Path, kind: Draft, a: DraftArgs) -> Result<()> {
+    let DraftArgs { request, out, with, rounds, project, import } = a;
     ensure!(!out.exists(), "{} already exists; choose another name", out.display());
+    let model = &gp_ai::connect(&with.settings()?)?;
     let indexes = indexes(root)?;
-    let prompt = format!("{request}\n\nLean declarations that may be relevant:{}", context(&indexes, request));
+    let prompt = format!("{request}\n\nLean declarations that may be relevant:{}", context(root, &request)?);
     let (text, used) = match kind {
         Draft::Scene => {
             let done = gp_ai::author(model, &gp_ai::scene_system(), &prompt, rounds, |json| {
@@ -364,7 +560,7 @@ fn ai(
             (done.text, done.rounds)
         }
     };
-    std::fs::write(out, text + "\n")?;
+    std::fs::write(&out, text + "\n")?;
     println!("Saved {} after {used} draft(s).", out.display());
     Ok(())
 }
@@ -379,7 +575,7 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
-        Cmd::Check { files } => check(&root, &files),
+        Cmd::Check { files, exact, accept } => check(&root, &files, exact.as_deref(), accept),
         Cmd::Frame { scene, t, set } => {
             ensure!(t.is_finite(), "t must be a finite number");
             let (_, s) = open_scene(&scene, &set.into_iter().collect())?;
@@ -400,6 +596,7 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
+        Cmd::Know(command) => know::run(&root, command),
         Cmd::Index { repo, out, against } => {
             // A registered name, or the path of any Lean project.
             let dir = gp_repos::locate(&root, &repo)
@@ -411,21 +608,38 @@ fn main() -> Result<()> {
             std::fs::write(&out, serde_json::to_string(&ix)?)?;
             println!("{} declarations, {reused} files unchanged", ix.stats().declarations);
             if let Some(file) = against {
-                let exact: Index = serde_json::from_slice(&std::fs::read(&file)?)?;
+                let exact: Index = read_index(&file)?;
                 compare(&ix, &exact);
             }
             Ok(())
         }
+        Cmd::Coverage => {
+            library::coverage(&library::areas(&indexes(&root)?, &gp_sim::catalog()));
+            Ok(())
+        }
         Cmd::Export { dir } => export(&root, &root.join(dir)),
         Cmd::Repo(cmd) => repo(&root, cmd),
-        Cmd::Ai { kind, request, out, provider, model, rounds, project, import } => {
-            let provider = match provider {
-                ProviderArg::Claude => Provider::Claude,
-                ProviderArg::Openai => Provider::OpenAi,
-                ProviderArg::Openrouter => Provider::OpenRouter,
-            };
-            ai(&root, kind, &request, &out, &Model::new(provider, model)?, rounds, project, import)
-        }
+        Cmd::Agent => Ok(gp_agent::acp::run()?),
+        Cmd::Ask { question, with } => agent::ask(&root, &question.join(" "), with),
+        Cmd::Ai(cmd) => match cmd {
+            AiCmd::Status => models::status(),
+            AiCmd::Use { provider, model, server, gpu } => {
+                models::choose_ai(provider.cloud(), model, server, gpu.map(|g| g == Switch::On))
+            }
+            AiCmd::Key(KeyCmd::Set { provider }) => models::set_key(provider.into()),
+            AiCmd::Key(KeyCmd::Test { provider }) => models::test_key(provider.into()),
+            AiCmd::Key(KeyCmd::Remove { provider }) => models::remove_key(provider.into()),
+            AiCmd::Models => {
+                models::list();
+                Ok(())
+            }
+            AiCmd::Download { model } => models::download(model.as_deref()),
+            AiCmd::Verify { model } => models::verify(model.as_deref()),
+            AiCmd::Remove { model } => models::remove(&model),
+            AiCmd::Eval(a) => agent::measure(&root, a),
+            AiCmd::Scene(a) => ai(&root, Draft::Scene, a),
+            AiCmd::Lean(a) => ai(&root, Draft::Lean, a),
+        },
         Cmd::Mcp => {
             let (input, output) = (std::io::stdin().lock(), std::io::stdout().lock());
             Ok(gp_mcp::serve(&gp_mcp::Tools::new(root), input, output)?)

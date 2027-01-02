@@ -107,11 +107,28 @@ export interface Opened {
 export type Params = Record<string, number>;
 export type Source = { id: string } | { file: string };
 
+/** A thing near another one on the map, with a place of its own. */
+export interface Spot {
+  thing: number;
+  x: number;
+  y: number;
+  r: number;
+}
+
+/** One step on the way between two things, and which end of the link it starts from. */
+export interface Step {
+  to: number;
+  forward: boolean;
+  relation: number;
+  line: number;
+}
+
 interface Abi {
   memory: WebAssembly.Memory;
   gp_alloc(len: number): number;
   gp_call(ptr: number, len: number): number;
   gp_free_result(ptr: number): void;
+  gp_map(ptr: number, len: number): number;
 }
 
 export class Core {
@@ -138,6 +155,15 @@ export class Core {
     return reply.ok;
   }
 
+  /** Hands the bytes of `map.bin` to the core. */
+  map(bytes: ArrayBuffer): boolean {
+    const ptr = this.abi.gp_alloc(bytes.byteLength);
+    new Uint8Array(this.abi.memory.buffer, ptr, bytes.byteLength).set(new Uint8Array(bytes));
+    return this.abi.gp_map(ptr, bytes.byteLength) === 1;
+  }
+
+  around = (thing: number, most: number) => this.call<Spot[]>({ op: "around", thing, most });
+  way = (from: number, to: number) => this.call<Step[] | null>({ op: "way", from, to });
   catalog = () => this.call<Spec[]>({ op: "catalog" });
   open = (source: Source, params: Params) => this.call<Opened>({ op: "open", ...source, params });
   frame = (scene: number, t: number) => this.call<Frame>({ op: "frame", scene, t });

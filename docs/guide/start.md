@@ -2,6 +2,8 @@
 
 GrandPhysics comes in three forms that share one simulator. The **player** runs in a browser. The **IDE** adds Lean source and proof goals. The **`gp` command** checks scenes, searches libraries and serves tools to agents.
 
+![The gallery of scenes in the player](../images/player-gallery.jpg)
+
 ## Play now
 
 Open the [player](https://rismanmattotorang.github.io/grandphysics/play/). Pick *Orbits and vis-viva* and answer its question before you move a slider.
@@ -34,9 +36,16 @@ cd zed && cargo run --release -p zed
 
 If Zed's repository is already on your disk, `./ide/apply.sh ../zed` copies from it and leaves your clone alone.
 
-On a Mac you can skip the build. Every successful [IDE for macOS](https://github.com/rismanmattotorang/grandphysics/actions/workflows/ide.yml) run on GitHub offers an application for Intel (`x86_64`) and for Apple silicon (`arm64`) under *Artifacts*. You need to be signed in to GitHub.
+You can also skip the build. The [releases](https://github.com/rismanmattotorang/grandphysics/releases) have these files. Every successful [IDE](https://github.com/rismanmattotorang/grandphysics/actions/workflows/ide.yml) run also offers them under *Artifacts*, to people signed in to GitHub.
 
-After your own build, `./ide/bundle-macos.sh` turns the compiled binary into an application. Neither is signed by Apple, so macOS blocks the first start. Allow it under *System Settings > Privacy & Security > Open Anyway*.
+| Computer | File | How to start it |
+|---|---|---|
+| Mac with Apple silicon | `grandphysics-macos-arm64` | Open `GrandPhysics.app`. macOS blocks the first start, because Apple has not signed it. Allow it under *System Settings > Privacy & Security > Open Anyway*. |
+| Mac with an Intel processor | `grandphysics-macos-x86_64` | The same |
+| Linux with an x86-64 processor | `grandphysics-linux-x86_64` | Unpack it and run `bin/grandphysics`. `./install.sh` adds it to the menu, and `./install.sh --remove` takes it away. It needs glibc 2.35 and a Vulkan driver. On a computer without a graphics card, use Ubuntu 24.04 or newer: the window stays black with the software driver of Ubuntu 22.04 (Mesa 23.2). |
+| Windows with an x86-64 processor | `grandphysics-windows-x86_64` | Unpack it and run `grandphysics.exe`. It is not signed, so Windows warns at the first start. Choose *More info > Run anyway*. |
+
+After your own build, `ide/bundle-macos.sh`, `ide/bundle-linux.sh` or `ide/bundle-windows.sh` packs the binary in the same way.
 
 The first time you open a folder, the IDE asks whether you trust it. Scenes play either way. Lean and the GrandPhysics tools for agents start only after you choose *Trust and Continue*.
 
@@ -54,5 +63,7 @@ Without that step, Lean compiles Mathlib when the first file opens, and this tak
 
 - [Use the player](player.md)
 - [Use the IDE](ide.md)
+- [Teach with it](teach.md)
+- [Explore with it](research.md)
 - [Write a scene](scene-files.md)
 - [Work with agents](agents.md)

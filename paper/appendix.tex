@@ -1,103 +1,66 @@
 \appendices
 \section{Technical Specification}\label{app:spec}
-This appendix is the normative summary. \code{SPECS.md} in the repository holds the same specification with file paths. Requirement numbers R1 to R10 refer to \code{docs/PROMPT.md}.
+This appendix is the normative summary. \code{SPECS.md} in the repository holds the full specification with file paths, the formats of frames and of the index, the interfaces for scenes and devices and every command. Requirement numbers R1 to R10 refer to \code{docs/PROMPT.md}.
 
-\begin{table*}[t]
-\caption{Built-in Scenes, Law Checks at Default Parameters, and PhysLib Citations}\label{tab:scenes}
-\centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}lLlll@{}}
+\begin{table*}[b]
+\caption{Built-in Scenes, the Law Nearest to Its Tolerance at Default Parameters, and PhysLib Citations}\label{tab:scenes}
+\centering\scriptsize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{.9}
+\begin{tabularx}{\textwidth}{@{}lrLrrl@{}}
 \toprule
-\textbf{Scene} & \textbf{Law} & \textbf{Residual} & \textbf{Tolerance} & \textbf{PhysLib namespace (number of names)} \\
+\textbf{Scene} & \textbf{Laws} & \textbf{Nearest law} & \textbf{Residual} & \textbf{Tolerance} & \textbf{PhysLib namespace (names)} \\
 \midrule
-Harmonic oscillator & Energy is conserved & $2.2\times10^{-16}$ & $10^{-12}$ & \leanname{ClassicalMechanics.HarmonicOscillator} (4) \\
- & The motion is periodic & $2.7\times10^{-5}$ & $4\times10^{-4}$ & \\
-Damped oscillator & Energy never increases & $0$ & $10^{-9}$ & \leanname{ClassicalMechanics.DampedHarmonicOscillator} (4) \\
- & Motion matches the closed form & $2.5\times10^{-10}$ & $10^{-6}$ & \\
-Simple pendulum & Energy is conserved & $2.0\times10^{-6}$ & $10^{-4}$ & \leanname{ClassicalMechanics.SimplePendulum} (4) \\
- & Large swings are never faster & $0$ & $0$ & \\
- & Measured period equals the formula & $2.5\times10^{-7}$ & $10^{-4}$ & open task in PhysLib \\
-Double pendulum & Both rods are rigid (two checks) & $2.2\times10^{-16}$ & $10^{-12}$ & \leanname{ClassicalMechanics.CoplanarDoublePendulum} (4) \\
- & Energy is conserved & $4.5\times10^{-9}$ & $10^{-5}$ & \\
-Orbits and vis-viva & Vis-viva holds on the ellipse & $1.1\times10^{-15}$ & $10^{-9}$ & \leanname{ClassicalMechanics.VisViva} (3) \\
-The tennis racket effect & Energy is half of spin times momentum & $7.7\times10^{-16}$ & $10^{-12}$ & \leanname{RigidBody} (3) \\
- & Energy is conserved & $1.7\times10^{-12}$ & $10^{-8}$ &  \\
- & Angular momentum is constant & $2.3\times10^{-11}$ & $10^{-6}$ &  \\
-Colliding galaxies & Total momentum is constant & $5.4\times10^{-7}$ & $10^{-4}$ & \leanname{ClassicalMechanics.PointParticle.NewtonianSystem} (3) \\
- & The virial follows $2K+F\cdot r$ & $2.6\times10^{-3}$ & $2\times10^{-2}$ &  \\
- & Energy is conserved & $2.2\times10^{-4}$ & $2\times10^{-2}$ &  \\
-Travelling wave & The wave equation holds & $2.6\times10^{-7}$ & $10^{-4}$ & \leanname{ClassicalMechanics.planeWave} (2) \\
-Two charges & Flux equals the charge inside & $4.3\times10^{-5}$ & $2\times10^{-3}$ & \leanname{Electromagnetism\ldots threeDimPointParticle} (3) \\
- & The field is the slope of the potential & $4.7\times10^{-12}$ & $10^{-7}$ &  \\
-Light wave & Space slope balances time slope & $1.3\times10^{-10}$ & $10^{-8}$ & \leanname{Electromagnetism.ElectromagneticPotential} (3) \\
- & $E$ and $B$ are perpendicular and equal & $0$ & $10^{-14}$ &  \\
-Quantum oscillator & The Schr\"odinger equation holds & $1.9\times10^{-7}$ & $10^{-4}$ & \leanname{QuantumMechanics.OneDimension.HarmonicOscillator} (5) \\
- & Total probability is one & $8.9\times10^{-16}$ & $10^{-9}$ & \\
- & Levels are orthogonal & $1.8\times10^{-16}$ & $10^{-9}$ & \\
-Quantum tunnelling & Total probability stays one & $6.4\times10^{-14}$ & $10^{-9}$ & \leanname{QuantumMechanics.RectangularBarrier} (2) \\
-Blackbody radiation & Radiance is positive & $0$ & $0$ & \leanname{BlackBody} (4) \\
- & Wavelength and frequency forms agree & $1.9\times10^{-15}$ & $10^{-12}$ & \\
-Ideal gas & $PV=NT$ & $3.4\times10^{-4}$ & $10^{-1}$ & \leanname{IdealGas} (2) \\
-Two-state system & Boltzmann weights give the tanh formula & $5.6\times10^{-17}$ & $10^{-14}$ & \leanname{CanonicalEnsemble} (4) \\
- & Heat capacity is the slope of the energy & $1.7\times10^{-10}$ & $10^{-6}$ &  \\
- & Entropy equals the Shannon entropy & $2.2\times10^{-16}$ & $10^{-13}$ &  \\
- & Sample agrees, in standard errors & $0.85$ & $4$ &  \\
-Spacetime diagram & The interval is the same for everyone & $1.8\times10^{-15}$ & $10^{-11}$ & \leanname{LorentzGroup}, \leanname{LinearFrameTransformation} (3) \\
- & Light keeps its speed & $0$ & $10^{-11}$ &  \\
-Twin paradox & The age gap is never negative & $0$ & $10^{-12}$ & \leanname{SpecialRelativity.InstantaneousTwinParadox} (4) \\
- & The worked example gives six years & $0$ & $10^{-12}$ & \\
-Tight-binding chain & Waves are energy eigenstates & $1.3\times10^{-14}$ & $10^{-9}$ & \leanname{CondensedMatter.TightBindingChain} (3) \\
-Ising magnet & Turning every spin keeps the energy & $0$ & $0$ & \leanname{CondensedMatter.IsingModel} (4) \\
- & Energy stays within its bound & $0$ & $10^{-12}$ &  \\
- & Costs of all flips add up to the energy & $0$ & $10^{-9}$ &  \\
-Higgs potential & The potential is a completed square & $1.1\times10^{-16}$ & $10^{-12}$ & \leanname{StandardModel.HiggsField.Potential} (4) \\
- & The field stays above the lowest value & $0$ & $10^{-12}$ &  \\
- & Energy never increases & $0$ & $10^{-9}$ &  \\
+Harmonic oscillator & 2 & The motion is periodic & $2.7\times10^{-5}$ & $4\times10^{-4}$ & \leanname{\ldots HarmonicOscillator} (4) \\
+Damped oscillator & 2 & Motion matches the closed form & $2.5\times10^{-10}$ & $10^{-6}$ & \leanname{\ldots DampedHarmonicOscillator} (4) \\
+Simple pendulum & 3 & Energy is conserved & $2\times10^{-6}$ & $10^{-4}$ & \leanname{\ldots SimplePendulum} (4) \\
+One throw, two observers & 2 & The platform's physics gives the shifted path & $2\times10^{-14}$ & $10^{-12}$ & \leanname{GalileanGroup, ReferenceFrame} (4) \\
+New units, same car & 3 & A detour over other units changes nothing & $2.2\times10^{-16}$ & $10^{-14}$ & \leanname{LTMCTUnitChoices, UnitExamples} (5) \\
+The path that a throw takes & 4 & The real path obeys the motion equation & $2.7\times10^{-9}$ & $10^{-7}$ & \leanname{ClassicalMechanics} (5) \\
+Double pendulum & 3 & Energy is conserved & $4.5\times10^{-9}$ & $10^{-5}$ & \leanname{\ldots CoplanarDoublePendulum} (4) \\
+Orbits and vis-viva & 1 & Vis-viva holds on the ellipse & $1.1\times10^{-15}$ & $10^{-9}$ & \leanname{\ldots VisViva} (3) \\
+Changing orbit & 4 & Newton's law carries it to the outer orbit in time & $1.3\times10^{-12}$ & $10^{-8}$ & \leanname{\ldots HohmannTransfer} (5) \\
+The tennis racket effect & 3 & Energy is half of spin times momentum & $7.7\times10^{-16}$ & $10^{-12}$ & \leanname{RigidBody} (3) \\
+Colliding galaxies & 3 & The virial follows $2K+F\cdot r$ & $2.6\times10^{-3}$ & $2\times10^{-2}$ & \leanname{\ldots NewtonianSystem} (3) \\
+Water in a narrow pipe & 3 & The dots move at the speed of the water & $1.3\times10^{-3}$ & $2\times10^{-2}$ & \leanname{FluidDynamics} (3) \\
+Travelling wave & 1 & The wave equation holds & $2.6\times10^{-7}$ & $10^{-4}$ & \leanname{ClassicalMechanics} (2) \\
+Light at a surface & 3 & Reflected and transmitted light add up & $4.4\times10^{-16}$ & $10^{-12}$ & \leanname{\ldots SnellGeometry} (5) \\
+Two charges & 2 & Flux equals the charge inside & $4.3\times10^{-5}$ & $2\times10^{-3}$ & \leanname{\ldots threeDimPointParticle} (3) \\
+Light wave & 2 & Space slope balances time slope & $1.3\times10^{-10}$ & $10^{-8}$ & \leanname{\ldots ElectromagneticPotential} (3) \\
+Ringing plasma & 3 & The measured swing has the plasma frequency & $8.3\times10^{-8}$ & $2\times10^{-6}$ & \leanname{PlasmaSpecies, Electromagnetism} (5) \\
+Quantum oscillator & 3 & The Schr\"odinger equation holds & $1.9\times10^{-7}$ & $10^{-4}$ & \leanname{\ldots HarmonicOscillator} (5) \\
+Quantum tunnelling & 1 & Total probability stays 1 & $6.4\times10^{-14}$ & $10^{-9}$ & \leanname{\ldots RectangularBarrier} (2) \\
+Hydrogen atom & 4 & The measurements agree within 4 standard errors & $1.2$ & $4$ & \leanname{\ldots HydrogenAtom} (5) \\
+A qubit loses its memory & 3 & Small steps of noise give the same purity & $3.3\times10^{-16}$ & $10^{-11}$ & \leanname{BlochSphere, MState} (5) \\
+Guess the state & 3 & The guesses agree within 4 standard errors & $0.74$ & $4$ & \leanname{\ldots State, MState} (5) \\
+Noise hides differences & 5 & Measuring along $\sigma$ splits it into two parts & $2.2\times10^{-16}$ & $10^{-11}$ & \leanname{MState, pinching\_pythagoras} (6) \\
+One clue is weak, a hundred are not & 3 & The rate after 300 copies follows Strassen & $0.013$ & $0.02$ & \leanname{qRelativeEnt\_additive, \ldots} (4) \\
+A noisy quantum line & 2 & Five random flips squeeze the ball as drawn & $1.1\times10^{-16}$ & $10^{-14}$ & \leanname{CPTPMap, OptimalHypothesisRate} (6) \\
+Two particles, one state & 3 & The rounds agree within 4 standard errors & $1.1$ & $4$ & \leanname{Ket, POVM} (5) \\
+Blackbody radiation & 2 & Wavelength and frequency forms agree & $1.9\times10^{-15}$ & $10^{-12}$ & \leanname{BlackBody} (4) \\
+Ideal gas & 1 & $PV=NT$ & $3.4\times10^{-4}$ & $0.1$ & \leanname{IdealGas} (2) \\
+Squeezing a gas & 2 & No heat in or out, no change of entropy & $1.2\times10^{-14}$ & $10^{-8}$ & \leanname{entropy, adiabatic\_relation\_log} (3) \\
+Speeds in a gas & 4 & The curve has the stated mean speed & $1.7\times10^{-11}$ & $10^{-10}$ & \leanname{KineticTheory} (5) \\
+Two-state system & 4 & The sample agrees within 4 standard errors & $0.85$ & $4$ & \leanname{CanonicalEnsemble} (4) \\
+How long must a message be? & 4 & The tosses agree within 4 standard errors & $0.97$ & $4$ & \leanname{H$_s$, ProbDistribution} (5) \\
+Spacetime diagram & 2 & The interval is the same for everyone & $1.8\times10^{-15}$ & $10^{-11}$ & \leanname{LorentzGroup}, \ldots (3) \\
+Twin paradox & 2 & The age gap is never negative & $0$ & $10^{-12}$ & \leanname{\ldots InstantaneousTwinParadox} (4) \\
+Turn twice to come back & 3 & $a$ and $b$ give the rotation about the axis & $3.3\times10^{-16}$ & $10^{-14}$ & \leanname{\ldots SL2C} (4) \\
+One unit is enough & 4 & \textit{h}-bar is 1 as well at the Planck length & $1.7\times10^{-14}$ & $10^{-12}$ & \leanname{LTMCTUnitChoices} (5) \\
+Expanding universe & 3 & Measured slowing down equals $q$ & $4.9\times10^{-8}$ & $10^{-5}$ & \leanname{\ldots FriedmannEquation} (7) \\
+Tight-binding chain & 1 & Waves are energy eigenstates & $1.3\times10^{-14}$ & $10^{-9}$ & \leanname{\ldots TightBindingChain} (3) \\
+Ising magnet & 3 & Turning every spin keeps the energy & $0$ & $0$ & \leanname{\ldots IsingModel} (4) \\
+Higgs potential & 3 & The potential is a completed square & $1.1\times10^{-16}$ & $10^{-12}$ & \leanname{\ldots Potential} (4) \\
+The quark triangle & 3 & The matrix keeps probability & $9.8\times10^{-18}$ & $10^{-14}$ & \leanname{CKMMatrix, Invariant} (4) \\
+Why quarks have charges in thirds & 2 & Cubes that cancel satisfy gravity too & $0$ & $0$ & \leanname{SM.SMNoGrav} (5) \\
+A wave with mass & 2 & The field obeys the Klein--Gordon equation & $5.9\times10^{-7}$ & $10^{-4}$ & \leanname{KleinGordon} (3) \\
+What gauge freedom leaves alone & 2 & A change of gauge twists no square & $2.1\times10^{-15}$ & $10^{-13}$ & \leanname{\ldots OpenSquareLattice} (4) \\
+Four points, three pairings & 2 & The paths agree within 4 standard errors & $1.2$ & $4$ & \leanname{\ldots Wick} (4) \\
+Counting families in string theory & 2 & Particles are counts minus mirror particles & $0$ & $0$ & \leanname{\ldots Fluxes} (6) \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
-\subsection{Components}
-Table~\ref{tab:crates} lists the crates. Each has one responsibility and its own tests.
-\begin{table}[H]
-\caption{Components and Responsibilities}\label{tab:crates}
-\centering\footnotesize
-\begin{tabularx}{\columnwidth}{@{}>{\ttfamily}lL@{}}
-\toprule
-\normalfont\textbf{Crate} & \textbf{Responsibility} \\
-\midrule
-gp-scene & Types and JSON of parameters, frames, charts, law checks and Lean references. No input or output. \\
-gp-sim & Solvers, the built-in scenes, their questions and the scene language. Deterministic. \\
-gp-lean & Index of Lean sources, incremental refresh, search, difference of two versions. \\
-gp-repos & Registry, clone, fast-forward update. Refuses a checkout with local changes. \\
-gp-compute & \code{Backend} trait, CPU and wgpu backends, calibrated planner. \\
-gp-ai & Provider clients, screen, kernel gate, repair loop. \\
-gp-mcp & Ten tools and five roles for agents, over the Model Context Protocol. \\
-gp-wasm & Scene interface for the browser: one call, JSON in and out. \\
-gp-cli & The \code{gp} command. \\
-gp\_stage & Stage, goals panel, Lean language, agent tools. The only crate that links Zed. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
 \subsection{Pinned versions}
 Zed 1.36.0 at \code{a83ce67}, Rust 1.100.0, PhysLib at \code{538ceb7} with Lean 4.37.1, Aeneas at \code{f06cd91} with Lean 4.38.0-rc2, wgpu~31, React~19.3, Nivo~0.99, Three.js~0.188, Tauri~2.
-
-\subsection{Scene interface}
-\begin{lstlisting}
-pub trait Scene: Send {
-    fn frame(&self, t: f64) -> Frame;
-    fn charts(&self) -> Vec<Chart>;
-    fn checks(&self) -> Vec<LawCheck>;
-}
-\end{lstlisting}
-\begin{itemize}
-  \item \code{open(params)} first replaces missing or non-finite values by defaults and clamps the rest to the range of each slider.
-  \item \code{frame} has no side effects. Equal inputs give equal frames.
-  \item A law check holds a name, a residual, a tolerance and, where one exists, the Lean theorem. It passes when the residual is at most the tolerance.
-\end{itemize}
-
-\subsection{Frame format}
-A frame is \code{\{t, panels, readouts\}}. A panel has a title, a view rectangle in world units, optional axis captions and a list of marks. Each mark has a tag \code{k} with the value \code{line}, \code{area}, \code{disc}, \code{dots}, \code{arrow}, \code{label} or \code{field}. A field is a grid of whole percents from $-100$ to $100$ with one ink for each sign. Positions use world units; radii and line widths use logical pixels. Inks are \code{primary}, \code{secondary}, \code{tertiary}, \code{warm}, \code{muted}, \code{faint} and \code{text}.
 
 \subsection{Scene file, schema \code{grandphysics.scene/1}}
 \begin{lstlisting}
@@ -117,52 +80,16 @@ A frame is \code{\{t, panels, readouts\}}. A panel has a title, a view rectangle
 \end{lstlisting}
 Limits: 64\,KB per file, 12 state variables, 200 shapes, 8 trails, 2{,}000 characters per formula, nesting depth 48, duration up to 600\,s. Unknown fields and unknown names are errors.
 
-\subsection{Index file, schema \code{grandphysics.index/1}}
-The file maps each module name to its path, the SHA-256 hash of its source and its declarations. A declaration has \code{name}, \code{kind}, \code{signature}, \code{line}, and optionally \code{doc}, \code{sorry} and \code{private}. The elaborated exporter adds \code{uses}.
-
-\subsection{Backend interface}
-\begin{lstlisting}
-pub trait Backend: Send + Sync {
-    fn name(&self) -> String;
-    fn kind(&self) -> DeviceKind;
-    fn accelerations(&self, pos: &[[f32; 4]],
-        law: &Gravity) -> Result<Vec<[f32; 4]>>;
-}
-\end{lstlisting}
-A new device implements this trait and registers with the planner, which calibrates it. A backend whose calibration fails is left out.
-
-\subsection{Commands}
-Table~\ref{tab:cli} lists the commands that are available without the IDE.
-\begin{table}[H]
-\caption{The \texttt{gp} Command}\label{tab:cli}
-\centering\footnotesize
-\begin{tabularx}{\columnwidth}{@{}>{\ttfamily\scriptsize}p{32mm}L@{}}
-\toprule
-\normalfont\footnotesize\textbf{Command} & \textbf{Effect} \\
-\midrule
-scenes, search <words> & List scenes, search declarations \\
-check [files] & Run all laws, resolve all Lean names \\
-frame <scene> {-}{-}t <s> & Print one frame as JSON \\
-index <repo> -o <file> & Write an index; \code{{-}{-}against} compares it \\
-repo list | add | update & Manage Lean repositories \\
-ai scene | lean <request> & Draft, check and save \\
-mcp & Serve the tools to an agent \\
-bench [{-}{-}json] & Measure frames, index and devices \\
-export, serve [scene] & Data for the player, local server \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
 \subsection{Scenes and measured residuals}
-Table~\ref{tab:scenes} lists every built-in scene with its laws at default parameters.
+Table~\ref{tab:scenes} lists every built-in scene with its number of laws and, of these, the one that comes nearest to its tolerance. \code{gp check} prints all of them.
 
 
 \subsection{Security and privacy}
 \begin{itemize}
+  \item With a local model, questions, notes and conversations stay on the machine.
   \item The tool server opens no network connection and writes only new files in \code{scenes/}. Drafts that import \code{Lean}, \code{Lake}, \code{Init} or \code{Std} are refused.
-  \item API keys come from the environment and are never written to a file.
+  \item API keys come from the keychain of the system or the environment and are never written to a file.
   \item Telemetry, crash reports, automatic updates and account sign-in are off by default.
-  \item Repository addresses must use HTTPS. Git never prompts for a password.
   \item \code{gp serve} listens on the local machine and refuses requests with a foreign host name.
   \item Scene files cannot run code. Lean files can, when Lean elaborates them, as in any Lean editor.
 \end{itemize}

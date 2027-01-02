@@ -6,18 +6,62 @@
 //! rounds.
 
 mod gate;
-#[cfg(feature = "providers")]
-mod provider;
 
+#[cfg(feature = "providers")]
+pub mod chat;
+#[cfg(feature = "providers")]
+mod claude;
+#[cfg(feature = "providers")]
+pub mod cloud;
+#[cfg(feature = "providers")]
+mod completions;
+#[cfg(feature = "providers")]
+mod http;
+#[cfg(feature = "providers")]
+pub mod keys;
+#[cfg(feature = "providers")]
+pub mod meter;
+#[cfg(feature = "providers")]
+pub mod problem;
+#[cfg(feature = "providers")]
+mod responses;
+#[cfg(feature = "providers")]
+pub mod settings;
+#[cfg(all(test, feature = "providers"))]
+mod wire_tests;
+
+#[cfg(feature = "providers")]
+pub use chat::{Chat, connect};
+#[cfg(feature = "providers")]
+pub use cloud::Provider;
 pub use gate::{LeanGate, screen};
 #[cfg(feature = "providers")]
-pub use provider::{Model, Provider};
+pub use problem::{Kind, Problem};
+#[cfg(feature = "providers")]
+pub use settings::{Mode, Settings};
 
 use anyhow::{Result, bail};
 
 /// Turns one prompt into one answer.
 pub trait Author {
     fn answer(&self, system: &str, prompt: &str) -> Result<String>;
+}
+
+#[cfg(feature = "providers")]
+impl Author for Box<dyn Chat> {
+    fn answer(&self, system: &str, prompt: &str) -> Result<String> {
+        use gp_local::{Cancel, ChatRequest, Message, Stop};
+        let req = ChatRequest {
+            messages: vec![Message::system(system), Message::user(prompt)],
+            max_tokens: 6_000,
+            ..Default::default()
+        };
+        let reply = self.chat(&req, &Cancel::default(), &mut |_| {})?;
+        if reply.stop == Stop::Length {
+            bail!("the answer was cut off");
+        }
+        Ok(reply.message.text)
+    }
 }
 
 #[derive(Debug)]

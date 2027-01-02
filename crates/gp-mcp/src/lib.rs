@@ -5,12 +5,12 @@
 //! `initialize`. An agent can read, run and check. The one tool that writes,
 //! `save_scene`, writes only a scene that passed every check.
 
-mod library;
 mod roles;
 mod tools;
 
-pub use library::Library;
-pub use tools::Tools;
+pub use gp_know::Library;
+pub use roles::get as role;
+pub use tools::{Tools, list as tools};
 
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};
@@ -22,7 +22,8 @@ const LEGACY: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"
 const VERSION_KEY: &str = "io.modelcontextprotocol/protocolVersion";
 
 const INSTRUCTIONS: &str = "GrandPhysics simulates physics whose laws are proved in Lean. \
-Numbers come from run_scene and sweep, statements from search_declarations and read_declaration. \
+Numbers come from run_scene and sweep, statements from find_knowledge and read_declaration. \
+Ask find_knowledge first. It takes plain words and returns passages to cite by id. \
 Before you state a physical result, run it or cite a declaration. Say which of the two you did. \
 A law marked \"proved\" is a theorem; the run only measures how well the floating-point code follows it.";
 

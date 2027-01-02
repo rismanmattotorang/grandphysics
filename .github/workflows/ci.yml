@@ -23,11 +23,16 @@ jobs:
       - run: rustup show
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo clippy -p gp-local --features gpu --all-targets -- -D warnings
       - run: cargo test
       - name: Laws hold and cited theorems exist
         run: |
           cargo run --release -p gp-cli -- repo update
           cargo run --release -p gp-cli -- check examples/*.gpscene.json
+      - name: Every link of the knowledge graph holds, and search still finds the answers
+        run: |
+          cargo run --release -p gp-cli -- know check
+          cargo run --release -p gp-know --example eval -- all --floor=0.65 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Web player
         working-directory: web
         run: npm ci && npm run core && npm run data && npm run build
@@ -49,6 +54,8 @@ jobs:
           lake build
           lake env lean Audit.lean | tee audit.txt
           ! grep -oE "\[[^]]*\]" audit.txt | tr -d '[] ' | tr ',' '\n' | grep -vxE "propext|Classical.choice|Quot.sound"
+      - name: The exporter finds sorry behind other lemmas
+        run: scripts/exporter-test.sh
 
   verified:
     runs-on: ubuntu-latest

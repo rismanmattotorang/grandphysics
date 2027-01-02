@@ -1,0 +1,56 @@
+name: Elaborated index
+# Exports every declaration of PhysLib from compiled modules, compares it with the source scan, and looks up
+# every cited theorem in it. PhysLib and Mathlib come from their public build caches.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - lean/GPExport.lean
+      - grandphysics.repos.json
+      - crates/gp-lean/**
+      - crates/gp-know/src/**
+      - crates/gp-sim/src/scenes/**
+      - .github/workflows/index.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  physlib:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: cargo build --release -p gp-cli && target/release/gp repo update
+      - name: Get the build caches
+        working-directory: repos/physlib
+        run: lake exe get_cache
+      - name: Build what the caches lack
+        working-directory: repos/physlib
+        run: lake build Physlib QuantumInfo PhyslibAlpha
+      - name: Export
+        working-directory: repos/physlib
+        run: |
+          time lake env lean --run ../../lean/GPExport.lean Physlib QuantumInfo PhyslibAlpha > ../../physlib-index.json
+          ls -lh ../../physlib-index.json
+      - name: Compare with the source scan
+        run: target/release/gp index physlib -o scan.json --against physlib-index.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Every cited theorem is compiled and rests on no sorry
+        run: target/release/gp check --exact physlib-index.json
+      - name: Compare the links read from text with the compiled ones
+        run: |
+          target/release/gp know check --exact physlib-index.json | tee know.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Links read from text::$(grep '^uses:' know.txt)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: physlib-index, path: physlib-index.json, if-no-files-found: ignore }

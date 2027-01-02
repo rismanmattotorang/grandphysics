@@ -1,0 +1,202 @@
+name: Release
+# Publishes the packages that the IDE workflow built on main, once for each version. A package goes out when its build
+# and tests passed and it starts on its own system. One that is built later is added to the same release.
+on:
+  workflow_run:
+    workflows: [IDE]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id: { description: A run of the IDE workflow for a push to main, required: true }
+  # A change to this file publishes what the newest build has ready.
+  push:
+    branches: [main]
+    paths: [.github/workflows/release.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency: release
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  plan:
+    # Only what was built from main of this repository. A whole run must have passed every job.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      sha: ${{ steps.plan.outputs.sha }}
+      platforms: ${{ steps.plan.outputs.platforms }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          GIVEN: ${{ github.event.workflow_run.id || inputs.run_id }}
+        run: |
+          run=${GIVEN:-$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ide.yml/runs?branch=main&event=push&per_page=20" \
+            --jq '[.workflow_runs[] | select(.conclusion != "cancelled")][0].id')}
+          read -r sha branch event < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" \
+            --jq '"\(.head_sha) \(.head_branch) \(.event)"')
+          test "$branch" = main && test "$event" = push
+          git fetch -q --depth 1 origin "$sha" && git checkout -q "$sha"
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "success") | .name')
+          have=""
+          if gh release view "v$version" > /dev/null 2>&1; then
+            # Never mix two builds in one release.
+            tagged=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" --jq .object.sha)
+            git fetch -q --depth 1 origin "$tagged"
+            if ! git diff --quiet "$sha" "$tagged" -- . ':(exclude).github/workflows/release.yml'; then
+              echo "v$version is already released from another commit"
+              echo "platforms=[]" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            have=$(gh release view "v$version" --json assets --jq '.assets[].name')
+          fi
+          platforms=()
+          for p in macos-arm64 macos-x86_64 linux-x86_64 windows-x86_64; do
+            grep -q "^build (.*, $p)$" <<< "$passed" && grep -q "^test (.*, $p)$" <<< "$passed" || continue
+            grep -q "^GrandPhysics-$p\." <<< "$have" || platforms+=("\"$p\"")
+          done
+          # The first publication needs at least these three.
+          if [ -z "$have" ]; then
+            for p in macos-arm64 linux-x86_64 windows-x86_64; do
+              [[ " ${platforms[*]} " == *"\"$p\""* ]] || { echo "$p is not built and tested yet"; exit 1; }
+            done
+          fi
+          { echo "run=$run"; echo "sha=$sha"; echo "platforms=[$(IFS=,; echo "${platforms[*]}")]"; } | tee -a "$GITHUB_OUTPUT"
+
+  # The same check as the job `start` of the IDE workflow, which waits there for the builds of all systems.
+  start:
+    needs: plan
+    if: needs.plan.outputs.platforms != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        name: ${{ fromJSON(needs.plan.outputs.platforms) }}
+    runs-on: >-
+      ${{ matrix.name == 'macos-arm64' && 'macos-15' || matrix.name == 'macos-x86_64' && 'macos-15-intel' ||
+      matrix.name == 'windows-x86_64' && 'windows-2022' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    env:
+      # Hosted machines draw without a graphics card.
+      ZED_ALLOW_EMULATED_GPU: 1
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.plan.outputs.sha }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: "grandphysics-${{ matrix.name }}", path: got, run-id: "${{ needs.plan.outputs.run }}", github-token: "${{ github.token }}" }
+      - name: Unpack
+        run: |
+          mkdir app
+          case $RUNNER_OS in
+            macOS) ditto -x -k got/*.zip app; exe=app/GrandPhysics.app/Contents/MacOS/grandphysics ;;
+            Linux) tar -xzf got/*.tar.gz -C app; exe=app/GrandPhysics/bin/grandphysics ;;
+            Windows) 7z x -bso0 -oapp got/*.zip; exe=app/GrandPhysics/grandphysics.exe ;;
+          esac
+          echo "EXE=$exe" >> "$GITHUB_ENV"
+          mkdir -p data/config
+          echo '{"session":{"trust_all_worktrees":true}}' > data/config/settings.json
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb xdotool imagemagick openbox mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0
+      - name: The tool server answers
+        run: |
+          echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"run_scene","arguments":{"scene":"orbit"}}}' |
+            "$EXE" --gp-mcp . | tee answer.json
+          grep -q '"holds":true' answer.json
+      # Each of these fails when the application has stopped by itself.
+      - name: The Stage opens on a Mac
+        timeout-minutes: 6
+        if: runner.os == 'macOS'
+        run: |
+          "$EXE" --user-data-dir "$PWD/data" examples/spring-pendulum.gpscene.json > app.log 2>&1 &
+          app=$!
+          sleep 25
+          osascript -e 'tell application "System Events"' -e "set frontmost of (first process whose unix id is $app) to true" -e 'delay 1' \
+            -e 'keystroke "p" using {command down, shift down}' -e 'delay 2' -e 'keystroke "stage: open to the side"' -e 'delay 2' -e 'key code 36' -e 'end tell'
+          sleep 8
+          screencapture -x window.png
+          cat app.log
+          kill $app
+      - name: The Stage opens on Linux
+        timeout-minutes: 6
+        if: runner.os == 'Linux'
+        run: xvfb-run -a -s "-screen 0 1440x900x24" ./ide/open-stage-linux.sh "$EXE" window.png
+      - name: The Stage opens on Windows
+        timeout-minutes: 6
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./ide/open-stage-windows.ps1 $env:EXE window.png
+      - name: A small copy of the picture, for readers of this log
+        if: always()
+        run: |
+          case $RUNNER_OS in
+            macOS) sips -Z 900 -s format jpeg window.png --out small.jpg > /dev/null ;;
+            Linux) convert window.png -resize 900 -quality 60 small.jpg ;;
+            Windows) pwsh -c 'Add-Type -AssemblyName System.Drawing; [System.Drawing.Image]::FromFile("$PWD/window.png").Save("$PWD/small.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)' ;;
+          esac
+          echo "PICTURE $(base64 < small.jpg | tr -d '\r\n')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "release-window-${{ matrix.name }}", path: window.png }
+
+  publish:
+    needs: [plan, start]
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    env:
+      SHA: ${{ needs.plan.outputs.sha }}
+      PLATFORMS: ${{ needs.plan.outputs.platforms }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.plan.outputs.sha }}" }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: grandphysics-*
+          path: built
+          run-id: ${{ needs.plan.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Publish
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          tag=v$version
+          # GitHub refuses this token a tag on a commit whose workflows differ from main's (HTTP 403). So a new tag goes on
+          # the commit that runs this file, which may differ from the built one in this file only.
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git diff --quiet "$SHA" "$GITHUB_SHA" -- . ':(exclude).github/workflows/release.yml'
+          mkdir dist
+          for p in $(jq -r '.[]' <<< "$PLATFORMS"); do cp built/"grandphysics-$p"/* dist/; done
+          new=$(ls dist)
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release download "$tag" --pattern SHA256SUMS --output old
+          else
+            : > old
+          fi
+          (cd dist && sha256sum -- $new) | cat old - > dist/SHA256SUMS
+          cp docs/release-notes.md notes.md
+          if [ "$(wc -l < dist/SHA256SUMS)" -lt 4 ]; then
+            printf '**The package for Macs with an Intel processor is not here yet.** It is added when its build has finished.\n\n' |
+              cat - docs/release-notes.md > notes.md
+          fi
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" dist/* --clobber
+            gh release edit "$tag" --notes-file notes.md
+          else
+            gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "GrandPhysics $version" --notes-file notes.md
+          fi

@@ -143,7 +143,7 @@ enum Func {
 }
 
 /// Names accepted in formulas, for prompts and documentation.
-pub const FUNCTIONS: &str = "sin cos tan asin acos atan sinh cosh tanh exp ln sqrt abs sign floor step min max atan2 hypot mod, and the constant pi";
+pub const FUNCTIONS: &str = "sin cos tan asin acos atan sinh cosh tanh exp ln log10 sqrt abs sign floor step min max atan2 hypot mod, and the constant pi";
 
 fn function(name: &str) -> Option<Func> {
     Some(match name {
@@ -158,6 +158,7 @@ fn function(name: &str) -> Option<Func> {
         "tanh" => Func::One(f64::tanh),
         "exp" => Func::One(f64::exp),
         "ln" => Func::One(f64::ln),
+        "log10" => Func::One(f64::log10),
         "sqrt" => Func::One(f64::sqrt),
         "abs" => Func::One(f64::abs),
         "sign" => Func::One(f64::signum),
@@ -192,6 +193,11 @@ impl Expr {
             Expr::Call(Func::Two(f), a) => f(a[0].eval(env), a[1].eval(env)),
         }
     }
+}
+
+/// The value of one formula.
+pub(crate) fn value(formula: &str, names: &[String], values: &[f64]) -> Result<f64, String> {
+    parse(formula, names).map(|e| e.eval(values))
 }
 
 struct Parser<'a> {

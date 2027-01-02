@@ -81,6 +81,13 @@ fn every_tool_answers() {
     assert!(s["worst_law"].as_f64().unwrap() <= 1.0);
     assert_eq!(call(&tools, "judge_challenge", json!({"scene": "orbit"})).unwrap()["right"], "Eight times");
 
+    let found = call(&tools, "find_knowledge", json!({"question": "is twice a number even"})).unwrap();
+    let all = found["passages"].as_array().unwrap();
+    let p = all.iter().find(|p| p["id"] == "decl:Demo.twice_even").unwrap();
+    assert!(p["source"].as_str().unwrap().ends_with(".lean") && p["line"].as_u64() > Some(0) && p["why"] != "");
+    let links = call(&tools, "related", json!({"id": "Demo.twice_even"})).unwrap();
+    assert!(links["links"].as_array().unwrap().iter().any(|l| l["id"] == "decl:Demo.twice"), "{links}");
+
     let hits = call(&tools, "search_declarations", json!({"query": "twice even"})).unwrap();
     assert_eq!(hits["declarations"][0]["name"], "Demo.twice_even");
     let read = call(&tools, "read_declaration", json!({"name": "Demo.twice_even"})).unwrap();
@@ -116,6 +123,8 @@ fn wrong_arguments_are_explained() {
         ("run_scene", json!({}), "either"),
         ("sweep", json!({"scene": "orbit", "slider": "a", "reading": "Colour"}), "Period"),
         ("search_declarations", json!({"q": "x"}), "do not fit"),
+        ("find_knowledge", json!({"question": "x", "scene": "moon"}), "list_scenes"),
+        ("related", json!({"id": "decl:Nothing"}), "find_knowledge"),
         ("check_lean", json!({"source": "theorem a : 1 = 1 := rfl", "imports": ["Lean.Elab"]}), "may not be imported"),
         ("check_lean", json!({"source": "theorem a : False := sorry"}), "not allowed"),
     ] {

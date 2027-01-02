@@ -19,9 +19,13 @@ rayon = "1.12"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
+gp-agent = { path = "crates/gp-agent" }
 gp-ai = { path = "crates/gp-ai" }
 gp-compute = { path = "crates/gp-compute" }
+gp-graph = { path = "crates/gp-graph" }
+gp-know = { path = "crates/gp-know" }
 gp-lean = { path = "crates/gp-lean" }
+gp-local = { path = "crates/gp-local" }
 gp-mcp = { path = "crates/gp-mcp" }
 gp-repos = { path = "crates/gp-repos" }
 gp-scene = { path = "crates/gp-scene" }
@@ -34,3 +38,7 @@ dbg_macro = "deny"
 [profile.release]
 lto = "thin"
 codegen-units = 1
+
+# A language model is too slow to test without optimization.
+[profile.dev.package.smiley-core]
+opt-level = 3

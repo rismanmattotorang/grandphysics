@@ -14,7 +14,7 @@ path = "src/main.rs"
 
 [features]
 default = ["gpu"]
-gpu = ["gp-compute/gpu"]
+gpu = ["gp-compute/gpu", "gp-local/gpu"]
 
 [lints]
 workspace = true
@@ -24,9 +24,12 @@ anyhow.workspace = true
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+gp-agent.workspace = true
 gp-ai.workspace = true
 gp-compute.workspace = true
+gp-know.workspace = true
 gp-lean.workspace = true
+gp-local.workspace = true
 gp-mcp.workspace = true
 gp-repos.workspace = true
 gp-scene.workspace = true

@@ -1,6 +1,6 @@
-use crate::Library;
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use gp_ai::LeanGate;
+use gp_know::{Knowledge, Library, Query};
 use gp_lean::Decl;
 use gp_scene::{Params, SceneSpec};
 use gp_sim::Source;
@@ -8,7 +8,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 use std::path::PathBuf;
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 /// More points than this tell a model nothing new and fill its context.
@@ -17,7 +17,8 @@ const MAX_POINTS: usize = 101;
 /// What an agent can do in one project folder.
 pub struct Tools {
     root: PathBuf,
-    library: OnceLock<Library>,
+    library: OnceLock<Arc<Library>>,
+    knowledge: OnceLock<Knowledge>,
     gate: LeanGate,
 }
 
@@ -44,7 +45,7 @@ pub fn list() -> Vec<Value> {
         tool(
             "run_scene",
             "Run a simulation",
-            "Runs a scene and returns its readings at time t, and every law with the measured error and its tolerance.",
+            "Runs a scene and returns its readings at time t, its readings at the end when t is left out and they differ, and every law with the measured error and its tolerance.",
             schema(
                 json!({"scene": scene, "file": file, "params": params, "t": {"type": "number", "description": "Seconds, default 0"}}),
                 &[],
@@ -74,9 +75,33 @@ pub fn list() -> Vec<Value> {
             false,
         ),
         tool(
+            "find_knowledge",
+            "Find what answers a question",
+            "Takes a question in plain words. Returns theorems, explanations, scenes and concepts, best first, each with an id, its source and why it was found. Start here, and cite the ids that you use. When no passage is about the question, ask again in the terms of the field.",
+            schema(
+                json!({"question": {"type": "string"},
+                       "scene": {"type": "string", "description": "Id of the scene that the learner has open, if any"},
+                       "limit": {"type": "integer", "minimum": 1, "maximum": 20, "description": "Default 6"},
+                       "max_chars": {"type": "integer", "minimum": 200, "maximum": 20000, "description": "Most characters to return, default 4000"}}),
+                &["question"],
+            ),
+            false,
+        ),
+        tool(
+            "related",
+            "Follow the links of a result",
+            "What a declaration uses and what uses it, the scenes that show it, its section and its concepts, each with the file and line that shows the link.",
+            schema(
+                json!({"id": {"type": "string", "description": "An id from find_knowledge, or the full name of a declaration"},
+                       "limit": {"type": "integer", "minimum": 1, "maximum": 50, "description": "Default 15"}}),
+                &["id"],
+            ),
+            false,
+        ),
+        tool(
             "search_declarations",
-            "Search the Lean library",
-            "Finds definitions and theorems whose name or docstring contains every word of the query.",
+            "Search the Lean library by name",
+            "Finds definitions and theorems whose name or docstring contains every word of the query. Use it when you know part of a name.",
             schema(
                 json!({"query": {"type": "string"}, "limit": {"type": "integer", "minimum": 1, "maximum": 50, "description": "Default 15"}}),
                 &["query"],
@@ -182,6 +207,22 @@ struct Search {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct Find {
+    question: String,
+    scene: Option<String>,
+    limit: Option<usize>,
+    max_chars: Option<usize>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Related {
+    id: String,
+    limit: Option<usize>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Name {
     name: String,
 }
@@ -233,11 +274,16 @@ impl Tools {
             allowed_imports: vec![],
             timeout: Duration::from_secs(300),
         };
-        Self { root, library: OnceLock::new(), gate }
+        Self { root, library: OnceLock::new(), knowledge: OnceLock::new(), gate }
     }
 
-    fn library(&self) -> &Library {
-        self.library.get_or_init(|| Library::load(std::slice::from_ref(&self.root)))
+    fn library(&self) -> &Arc<Library> {
+        self.library.get_or_init(|| Arc::new(Library::load(std::slice::from_ref(&self.root))))
+    }
+
+    /// The graph over the same library. Reading it takes one to two seconds, so only the first question pays.
+    pub fn knowledge(&self) -> &Knowledge {
+        self.knowledge.get_or_init(|| Knowledge::new(self.library().clone()))
     }
 
     /// `None` when there is no such tool.
@@ -247,6 +293,8 @@ impl Tools {
             "run_scene" => parse(args).and_then(run_scene),
             "sweep" => parse(args).and_then(sweep),
             "judge_challenge" => parse(args).and_then(judge),
+            "find_knowledge" => parse(args).and_then(|a| self.find(&a)),
+            "related" => parse(args).and_then(|a| self.related(&a)),
             "search_declarations" => parse(args).map(|a| self.search(&a)),
             "read_declaration" => parse::<Name>(args).and_then(|a| self.read(&a.name)),
             "scene_format" => parse::<Nothing>(args).map(|_| json!({"format": gp_ai::scene_system()})),
@@ -255,6 +303,31 @@ impl Tools {
             "check_lean" => parse(args).and_then(|a| self.check_lean(a)),
             _ => return None,
         })
+    }
+
+    fn find(&self, a: &Find) -> Result<Value> {
+        let k = self.knowledge();
+        if let Some(scene) = &a.scene {
+            ensure!(k.graph().get(&format!("scene:{scene}")).is_some(), "no scene {scene:?}; see list_scenes");
+        }
+        let q = Query {
+            text: &a.question,
+            scene: a.scene.as_deref(),
+            limit: a.limit.unwrap_or(6).clamp(1, 20),
+            max_chars: a.max_chars.unwrap_or(4000).clamp(200, 20_000),
+        };
+        let mut out = json!({"passages": k.search(&q)});
+        if k.library().is_empty() {
+            out["note"] = "No Lean library is here, so only scenes answer. Clone PhysLib with `gp repo update`.".into();
+        }
+        Ok(out)
+    }
+
+    fn related(&self, a: &Related) -> Result<Value> {
+        let (k, limit) = (self.knowledge(), a.limit.unwrap_or(15).clamp(1, 50));
+        let links = k.related(&a.id, limit).or_else(|| k.related(&format!("decl:{}", a.id), limit));
+        let links = links.with_context(|| format!("nothing has the id {:?}; ids come from find_knowledge", a.id))?;
+        Ok(json!({"id": a.id, "links": links}))
     }
 
     fn search(&self, a: &Search) -> Value {
@@ -361,9 +434,17 @@ fn run_scene(a: Run) -> Result<Value> {
         .into_iter()
         .map(|c| json!({"law": c.law, "holds": c.holds(), "error": c.residual, "tolerance": c.tolerance, "proved_as": c.lean}))
         .collect();
-    Ok(
-        json!({"scene": spec.id, "t": a.t, "params": spec.sanitize(&a.params), "readings": scene.frame(a.t).readouts, "laws": laws}),
-    )
+    let readings = scene.frame(a.t).readouts;
+    let mut v =
+        json!({"scene": spec.id, "t": a.t, "params": spec.sanitize(&a.params), "readings": readings, "laws": laws});
+    // At the start many scenes have not reached the settings yet: the black body still heats up.
+    if a.t == 0.0 {
+        let end = scene.frame(spec.duration).readouts;
+        if end.iter().map(|r| r.value).ne(readings.iter().map(|r| r.value)) {
+            v["end"] = json!({"t": spec.duration, "readings": end});
+        }
+    }
+    Ok(v)
 }
 
 fn sweep(a: Sweep) -> Result<Value> {
