@@ -177,9 +177,9 @@ Version 0.1, an early release.
 | | |
 |---|---|
 | Works, and is tested | IDE on Linux, web player, desktop player, command line, agent tools, Lean proofs |
-| Builds, passes its tests and plays a scene on hosted machines, not signed by Apple | IDE on macOS, for Intel and Apple silicon |
+| Builds, passes its tests and plays a scene on hosted machines, not signed | IDE on macOS, for Intel and Apple silicon, and on Windows |
 | Written but not tested | Calls to the live model services, real GPU hardware |
-| Not started | Windows build, TPU and other accelerators, a study with learners |
+| Not started | TPU and other accelerators, a study with learners |
 
 Whether people learn more with GrandPhysics is an open question. The [roadmap](ROADMAP.md) says what comes next and how each phase is tested.
 
