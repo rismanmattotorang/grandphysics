@@ -181,4 +181,7 @@ fn report(chat: &dyn Chat, rows: &[Row]) {
         100.0 * right as f64 / rows.len() as f64,
         times[times.len() / 2]
     );
+    if let Some(device) = chat.device() {
+        println!("  {device}");
+    }
 }

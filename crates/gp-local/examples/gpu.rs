@@ -22,6 +22,7 @@ fn main() -> anyhow::Result<()> {
     let threads = std::thread::available_parallelism()?.get();
     let pool = Pool::new(threads);
     let prompt: Vec<u32> = (0..tokens).map(|i| ((i * 37) % 1000 + 5) as u32).collect();
+    #[allow(clippy::type_complexity)]
     let read = |device: Option<Offloaded>| -> anyhow::Result<(Vec<f32>, Vec<f32>, f64, Option<Offloaded>)> {
         let mut state = State::new(&c, 64, 1, context, threads, model.rope_factors.as_deref());
         state.offload = device;

@@ -13,8 +13,8 @@ use smiley_core::serve::{Engine, Finish, SlotCfg, SlotId};
 use smiley_core::template::Template;
 use std::collections::{HashSet, VecDeque};
 use std::path::Path;
-use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::{Arc, Mutex, PoisonError};
 
 #[derive(Clone, Copy, Debug)]
 pub struct EngineConfig {
@@ -24,11 +24,13 @@ pub struct EngineConfig {
     pub context: usize,
     /// Conversations served at once.
     pub slots: usize,
+    /// Lets a graphics processor read prompts when it is faster than the processor.
+    pub gpu: bool,
 }
 
 impl Default for EngineConfig {
     fn default() -> Self {
-        Self { threads: 0, context: crate::catalog::CONTEXT, slots: 2 }
+        Self { threads: 0, context: crate::catalog::CONTEXT, slots: 2, gpu: true }
     }
 }
 
@@ -37,6 +39,7 @@ pub struct LocalEngine {
     model: Arc<Model>,
     layout: Layout,
     context: usize,
+    device: Arc<Mutex<Option<String>>>,
 }
 
 struct Job {
@@ -105,6 +108,8 @@ impl LocalEngine {
         let context = config.context.clamp(1024, model.cfg.ctx_train);
         let (jobs, queue) = channel();
         let m = model.clone();
+        let said = Arc::new(Mutex::new(None));
+        let says = said.clone();
         std::thread::Builder::new().name("local-model".into()).spawn(move || {
             let per_conversation = {
                 let c = m.cfg;
@@ -124,13 +129,22 @@ impl LocalEngine {
             // The first question should not wait for the disk.
             let ahead = m.clone();
             let _ = std::thread::Builder::new().name("read-ahead".into()).spawn(move || ahead.read_ahead());
-            run(engine, &m, template, &queue);
+            let (found, device) = channel();
+            if config.gpu {
+                open_device(m.clone(), context, found);
+            }
+            run(engine, &m, template, &queue, &device, &says);
         })?;
-        Ok(Self { jobs, model, layout, context })
+        Ok(Self { jobs, model, layout, context, device: said })
     }
 
     pub fn context(&self) -> usize {
         self.context
+    }
+
+    /// What the graphics processor does for this model, for people. `None` when there is none.
+    pub fn device(&self) -> Option<String> {
+        self.device.lock().unwrap_or_else(PoisonError::into_inner).clone()
     }
 
     pub fn count(&self, text: &str) -> usize {
@@ -186,7 +200,46 @@ struct Active {
     usage: Usage,
 }
 
-fn run(mut engine: Engine, model: &Model, template: Template, queue: &Receiver<Job>) {
+type Device = Box<dyn smiley_core::offload::Offload>;
+
+/// Puts the model on the graphics processor while the processor already answers.
+fn open_device(model: Arc<Model>, context: usize, found: Sender<Result<Device, String>>) {
+    #[cfg(feature = "gpu")]
+    {
+        let any = std::env::var_os("GP_ANY_DEVICE").is_some();
+        let _ = std::thread::Builder::new().name("graphics".into()).spawn(move || {
+            let device = crate::gpu::Gpu::open(&model, context, any);
+            let _ = found.send(device.map(|d| Box::new(d) as Device).map_err(|e| format!("{e:#}")));
+        });
+    }
+    #[cfg(not(feature = "gpu"))]
+    drop((model, context, found));
+}
+
+fn describe(engine: &Engine) -> Option<String> {
+    let d = engine.offload()?;
+    let (device, processor) = d.speeds();
+    let rate = |ns: f64| format!("{:.0} tokens a second", 1e9 / ns);
+    Some(match (&d.failed, device, processor) {
+        (Some(e), ..) => format!("{} stopped ({e}), so the processor does everything", d.name()),
+        (_, Some(g), Some(p)) if g < p => {
+            format!("{} reads prompts, {} against {}", d.name(), rate(g), rate(p))
+        }
+        (_, Some(g), Some(p)) => {
+            format!("{} is slower ({} against {}), so the processor does everything", d.name(), rate(g), rate(p))
+        }
+        _ => format!("{} is being tried", d.name()),
+    })
+}
+
+fn run(
+    mut engine: Engine,
+    model: &Model,
+    template: Template,
+    queue: &Receiver<Job>,
+    device: &Receiver<Result<Device, String>>,
+    says: &Mutex<Option<String>>,
+) {
     let stop = template.stop_ids(&model.tk);
     let mut active: Vec<Active> = vec![];
     loop {
@@ -225,6 +278,17 @@ fn run(mut engine: Engine, model: &Model, template: Template, queue: &Receiver<J
             } else {
                 i += 1;
             }
+        }
+        let said = match device.try_recv() {
+            Ok(Ok(d)) => {
+                engine.set_offload(d, true);
+                describe(&engine)
+            }
+            Ok(Err(e)) => Some(format!("not used: {e}")),
+            Err(_) => describe(&engine),
+        };
+        if said.is_some() {
+            *says.lock().unwrap_or_else(PoisonError::into_inner) = said;
         }
         for e in engine.step() {
             let Some(at) = active.iter().position(|a| a.id == e.slot) else { continue };

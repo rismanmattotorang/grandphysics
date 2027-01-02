@@ -14,7 +14,7 @@ path = "src/main.rs"
 
 [features]
 default = ["gpu"]
-gpu = ["gp-compute/gpu"]
+gpu = ["gp-compute/gpu", "gp-local/gpu"]
 
 [lints]
 workspace = true

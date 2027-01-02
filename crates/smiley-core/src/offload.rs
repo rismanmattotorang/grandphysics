@@ -103,3 +103,59 @@ impl Offloaded {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kv::KvPrec;
+
+    /// Adds one to each number, slowly or quickly, and fails at the position it is told.
+    struct Fake {
+        wait: Duration,
+        fails_at: usize,
+    }
+    impl Offload for Fake {
+        fn name(&self) -> &str {
+            "fake"
+        }
+        fn max_rows(&self) -> usize {
+            64
+        }
+        fn run(&mut self, kv: &mut KvCache, x: &mut [f32], start: usize) -> Result<(), String> {
+            if start == self.fails_at {
+                return Err("lost".into());
+            }
+            std::thread::sleep(self.wait);
+            x.iter_mut().for_each(|v| *v += 1.0);
+            kv.advance(start + x.len());
+            Ok(())
+        }
+    }
+
+    fn read(off: &mut Offloaded, kv: &mut KvCache, chunk: usize, rows: usize) -> bool {
+        let mut x = vec![0.0; rows];
+        let by_device = off.run(kv, rows, &mut x, chunk * 64);
+        assert_eq!(x[0] == 1.0, by_device, "a device that fails leaves the numbers alone");
+        by_device
+    }
+
+    #[test]
+    fn the_faster_one_reads_and_a_failure_ends_it() {
+        let cache = || KvCache::new(KvPrec::F16, 1, 1, 8, 1024);
+        let device = |ms, fails_at| Box::new(Fake { wait: Duration::from_millis(ms), fails_at });
+        for (ms, wins) in [(1, true), (40, false)] {
+            let (mut off, mut kv) = (Offloaded::new(device(ms, usize::MAX), true), cache());
+            assert!(!read(&mut off, &mut kv, 0, 4), "a few tokens stay on the processor");
+            assert!(read(&mut off, &mut kv, 0, 64), "the first chunk prepares the device");
+            assert!(read(&mut off, &mut kv, 1, 64), "the second is timed");
+            assert!(!read(&mut off, &mut kv, 2, 64), "the processor reads one to compare");
+            off.ran_here(64, Duration::from_millis(10));
+            assert_eq!(read(&mut off, &mut kv, 3, 64), wins);
+        }
+        let (mut off, mut kv) = (Offloaded::new(device(0, 64), false), cache());
+        assert!(read(&mut off, &mut kv, 0, 64));
+        assert!(!read(&mut off, &mut kv, 1, 64));
+        assert!(!read(&mut off, &mut kv, 2, 64), "it is not asked again");
+        assert_eq!(off.failed.as_deref(), Some("lost"));
+    }
+}
