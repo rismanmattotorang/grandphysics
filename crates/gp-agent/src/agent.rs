@@ -113,6 +113,11 @@ The notes before a question come from a search of the library. They may miss the
 
 Write Markdown with formulas in plain characters, such as T = 2π√(L/g). The app cannot show LaTeX.";
 
+/// For a local model that cannot use tools. The notes, the checks and the grounds still work.
+const NO_TOOLS: &str = "You are the physics tutor in GrandPhysics. Answer the question first, then explain it to a learner in a few short sentences.
+- The notes before a question come from a library of physics that is proved in Lean. Use only what fits the question. Cite a declaration by its full name in backticks, and never invent a name.
+- Write formulas in plain characters, such as T = 2π√(L/g). Do not write LaTeX.";
+
 const PLAIN: &str =
     "You are a physics tutor. Answer the question first, then explain it to a learner in a few short sentences.";
 
@@ -238,11 +243,12 @@ impl Agent {
         Self { tools: Arc::new(gp_mcp::Tools::new(root)), learner: None, parts: Parts::default() }
     }
 
-    fn system(&self, small: bool) -> &'static str {
-        match (self.parts.tools, small) {
-            (false, _) => PLAIN,
-            (_, true) => SMALL,
-            _ => LARGE,
+    fn system(&self, chat: &dyn Chat) -> &'static str {
+        match (self.parts.tools && chat.uses_tools(), chat.is_small()) {
+            (true, true) => SMALL,
+            (true, false) => LARGE,
+            (false, _) if self.parts.evidence => NO_TOOLS,
+            _ => PLAIN,
         }
     }
 
@@ -253,7 +259,7 @@ impl Agent {
     /// Lets a local model read the part that never changes, so that the first question starts faster.
     pub fn warm_up(&self, chat: &dyn Chat, cancel: &Cancel) {
         let req = ChatRequest {
-            messages: vec![Message::system(self.system(chat.is_small())), Message::user("Hello")],
+            messages: vec![Message::system(self.system(chat)), Message::user("Hello")],
             tools: self.specs(chat),
             thinking: Thinking::Quick,
             reasoning_limit: None,
@@ -469,7 +475,7 @@ impl Agent {
             let small = chat.is_small();
             let room = chat.context().saturating_sub(settings.limits.answer_tokens + thoughts + 1200).max(1500);
             fit(&mut talk.messages, room);
-            let mut messages = vec![Message::system(self.system(small))];
+            let mut messages = vec![Message::system(self.system(chat))];
             messages.extend(talk.messages.iter().cloned());
             let req = ChatRequest {
                 messages,
@@ -564,6 +570,7 @@ impl Agent {
                 if small
                     && self.parts.checks
                     && self.parts.tools
+                    && line.chat().uses_tools()
                     && !counted
                     && reply.stop != Stop::Circles
                     && out.facts.is_empty()

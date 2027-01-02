@@ -41,14 +41,32 @@ When a provider cannot be reached before its first word, a local model answers a
 
 ## Measurements
 
-MEASUREMENTS
+On 1 January 2027, with the 24 `test` questions of `eval/questions.json`, which no one had used for tuning. The machine is a container with four cores of a server processor and no GPU. Thinking is *Balanced*.
+
+| | MiniCPM5 2B with the harness | MiniCPM5 2B alone | MiniCPM5 1B alone |
+|---|---|---|---|
+| Numbers (10) | 10 | 8 | 4 |
+| Concepts, multiple choice (6) | 3 | 4 | 4 |
+| Simulations (4) | 4 | 2 | 1 |
+| Library (4) | 3 | 0 | 0 |
+| All (24) | **20 (83 %)** | 14 (58 %) | 9 (38 %) |
+| Half of the answers within | 49 s | 26 s | 13 s |
+
+- 24 questions are few. A difference of two or three can be chance.
+- The harness helps with numbers, simulations and the library. It does not help with concepts.
+- Other programs ran on the machine during parts of these runs, so the times are upper limits.
+- Two changes came after the run of the 2B model: the engine stops a text that goes in circles, and a model loses its tools after the last step. They were not measured again.
+- **The 1B model gets worse with tools.** In a run that was stopped after six number questions, all six were wrong. Alone, it had three of the same six right. It cannot fill in the formulas.
+- **Cloud models were not measured.** The project has no keys, so the cloud path is tested with mock servers only. With a key: `gp ai key set claude`, then `gp ai eval --provider claude`.
+
+The raw answers are in `crates/gp-agent/eval/results`.
 
 ## Limits
 
 - The checks find wrong arithmetic and invented names. They do not find a wrong idea in correct words. *Not checked* marks an answer that rests on the model alone.
 - An equation with units or letters in it is not computed again.
 - The library is searched in English.
-- A search that misses the right theorem is not repaired by a small model. Two of the four library questions of the tuning half fail for this reason.
+- A search that misses the right theorem is not repaired by a small model. One of the four library questions of the test half failed for this reason.
 - No study with learners has been done.
 
 ## Sources

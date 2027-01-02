@@ -1,0 +1,458 @@
+[
+  {
+    "id": "n17",
+    "kind": "number",
+    "right": true,
+    "seconds": 66.99654317,
+    "steps": 0,
+    "usage": {
+      "input": 1446,
+      "cached": 0,
+      "output": 587,
+      "read_s": 32.33521267156767,
+      "write_s": 32.64108686243233
+    },
+    "tools": [],
+    "answer": "The crate accelerates at a constant rate because the force is constant and there's no friction. The acceleration is a = F/m = 15 N / 6 kg = 2.5 m/s². Starting from rest, the velocity after time t is v = a·t = 2.5 × 4 = 10 m/s. Answer: 10\n\n---\n**What this rests on**\n\n- **Calculated:** `2.5 × 4` = 10"
+  },
+  {
+    "id": "n18",
+    "kind": "number",
+    "right": true,
+    "seconds": 46.504450015,
+    "steps": 2,
+    "usage": {
+      "input": 5431,
+      "cached": 4643,
+      "output": 577,
+      "read_s": 18.98553360595167,
+      "write_s": 27.168519107048322
+    },
+    "tools": [
+      "calculate {\"formula\":\"sqrt(gravitationalConstant * EarthMass / radius)\"}",
+      "Error: unknown name \"gravitationalConstant\". Give it a value first, as in \"m = 2; 3*m\". Known constants: c, G, h, hbar, k_B, q_e, m_e, m_p, m_n, N_A, R, eps0, mu0, sigma_SB, g, b_Wien, eV, u, AU, deg",
+      "calculate {\"formula\":\"sqrt(6.67430e-11 * 5.97e24 / 6770e3)\"}",
+      "7671.77"
+    ],
+    "answer": "Answer: 7671.8\n\n---\n**What this rests on**\n\n- **Calculated:** `sqrt(6.67430e-11 * 5.97e24 / 6770e3)` = 7671.77"
+  },
+  {
+    "id": "n19",
+    "kind": "number",
+    "right": true,
+    "seconds": 62.46840106,
+    "steps": 1,
+    "usage": {
+      "input": 4208,
+      "cached": 3492,
+      "output": 885,
+      "read_s": 16.809861814276044,
+      "write_s": 45.15074025572396
+    },
+    "tools": [
+      "calculate {\"formula\":\"8.99e9 * 2e-6 * 5e-6 / (0.3)**2\"}",
+      "0.998889"
+    ],
+    "answer": "The electrostatic force between two point charges is given by Coulomb's law:\n\nF = k * q₁ * q₂ / r²\n\nwhere k ≈ 8.99 × 10⁹ N·m²/C², q₁ = 2 µC = 2 × 10⁻⁶ C, q₂ = 5 µC = 5 × 10⁻⁶ C, and r = 0.3 m.\n\nF = (8.99×10⁹) × (2×10⁻⁶) × (5×10⁻⁶) / (0.3)²  \nF ≈ 8.99×10⁹ × 1×10⁻¹¹ / 0.09  \nF ≈ 0.0899 / 0.09  \nF ≈ 1.0 N\n\nAnswer: 1.0\n\n*No tool has worked out this number, so do not rely on it yet. I calculate it now.*\n\nThe calculation gives approximately 0.998889 N. Answer: 0.998889\n\n---\n**What this rests on**\n\n- **Calculated:** `8.99e9 * 2e-6 * 5e-6 / (0.3)**2` = 0.998889"
+  },
+  {
+    "id": "n20",
+    "kind": "number",
+    "right": true,
+    "seconds": 63.720592212,
+    "steps": 2,
+    "usage": {
+      "input": 6622,
+      "cached": 5653,
+      "output": 870,
+      "read_s": 23.269862491480986,
+      "write_s": 39.94166182951902
+    },
+    "tools": [
+      "calculate {\"formula\":\"sin(40 * pi / 180) / 1.5\"}",
+      "0.428525"
+    ],
+    "answer": "The angle to the normal inside the glass is found using Snell's law: n₁ sin θ₁ = n₂ sin θ₂. With n₁ = 1, n₂ = 1.5, and θ₁ = 40°,\n\nsin θ₂ = 1/1.5 sin 40°.\n\nComputing:\n\nsin 40° ≈ 0.6428,   1/1.5 sin 40° ≈ 0.4285,   θ₂ = arcsin(0.4285) ≈ 25.4°.\n\n**Answer:** 25.4\n\n*No tool has worked out this number, so do not rely on it yet. I calculate it now.*\n\nI'll verify the calculation using the formula:\n\nsin θ₂ = 1/1.5 sin 40°.\nI'll verify the calculation using the formula:\n\nsin θ₂ = 1/1.5 sin 40°.\nThe calculation confirms sin θ₂ ≈ 0.428525. Taking the arcsin:\n\nθ₂ = arcsin(0.428525) ≈ 25.4°.\n\n**Answer:** 25.4\n\n---\n**What this rests on**\n\n- **Calculated:** `sin(40 * pi / 180) / 1.5` = 0.428525"
+  },
+  {
+    "id": "n21",
+    "kind": "number",
+    "right": true,
+    "seconds": 46.977551477,
+    "steps": 1,
+    "usage": {
+      "input": 3426,
+      "cached": 2675,
+      "output": 586,
+      "read_s": 17.855893343071433,
+      "write_s": 28.74385285692857
+    },
+    "tools": [
+      "calculate {\"formula\":\"440 * 0.75\"}",
+      "330"
+    ],
+    "answer": "The speed of a wave is given by the product of its frequency and wavelength, as stated in the library note `SpeedEqWavelengthMulFrequency`. Using the values 440 Hz and 0.75 m, the speed is 330 m/s.\n\nAnswer: 330\n\n---\n**What this rests on**\n\n- **Calculated:** `440 * 0.75` = 330"
+  },
+  {
+    "id": "n22",
+    "kind": "number",
+    "right": true,
+    "seconds": 46.895976715,
+    "steps": 1,
+    "usage": {
+      "input": 3179,
+      "cached": 2526,
+      "output": 574,
+      "read_s": 15.407765072515538,
+      "write_s": 31.146977499484464
+    },
+    "tools": [
+      "calculate {\"formula\":\"144/47\"}",
+      "3.06383"
+    ],
+    "answer": "The power dissipated by a resistor is given by P = V²/R. With V = 12 V and R = 47 Ω, the power is 12²/47 = 144/47 ≈ 3.0638 W.\n\nAnswer: 3.0638\n\n---\n**What this rests on**\n\n- **Calculated:** `144/47` = 3.06383"
+  },
+  {
+    "id": "n23",
+    "kind": "number",
+    "right": true,
+    "seconds": 49.573066608,
+    "steps": 1,
+    "usage": {
+      "input": 3036,
+      "cached": 2474,
+      "output": 740,
+      "read_s": 13.824886931123075,
+      "write_s": 35.301483439876925
+    },
+    "tools": [
+      "calculate {\"formula\":\"1e-6 * (299792458.0 ** 2)\"}",
+      "8.98755e10"
+    ],
+    "answer": "The energy equivalent of a mass is E = m c². A mass of 1 mg = 1×10⁻⁶ kg gives:\n\nE = (1×10⁻⁶) × (299 792 458)² ≈ 8.98755×10¹⁰ joules.\n\nAnswer: 8.98755e10\n\n---\n**What this rests on**\n\n- **Calculated:** `1e-6 * (299792458.0 ** 2)` = 8.98755e10"
+  },
+  {
+    "id": "n24",
+    "kind": "number",
+    "right": true,
+    "seconds": 49.330221479,
+    "steps": 1,
+    "usage": {
+      "input": 3063,
+      "cached": 2491,
+      "output": 662,
+      "read_s": 13.985559514126983,
+      "write_s": 34.951725966873035
+    },
+    "tools": [
+      "calculate {\"formula\":\"0.5**(20/8)*100\"}",
+      "17.6777"
+    ],
+    "answer": "The remaining percentage is found from N(t) = N₀·(1/2)^(t/t₁/₂). With t = 20 days and t₁/₂ = 8 days, the fraction left is (1/2)^(20/8) ≈ 0.17678, so about 17.68% remains.\n\nAnswer: 17.68%\n\n---\n**What this rests on**\n\n- **Calculated:** `0.5**(20/8)*100` = 17.6777"
+  },
+  {
+    "id": "n25",
+    "kind": "number",
+    "right": true,
+    "seconds": 52.448796617,
+    "steps": 0,
+    "usage": {
+      "input": 1409,
+      "cached": 726,
+      "output": 650,
+      "read_s": 16.281345376001163,
+      "write_s": 35.76241031599884
+    },
+    "tools": [],
+    "answer": "The observed frequency is reduced because the train is receding. Using the Doppler formula for a moving source and stationary observer, the frequency heard is\n\nf = f₀ · c / (c + v)\n\nPlugging in f₀ = 500 Hz, c = 340 m/s, v = 30 m/s:\n\nf = 500 · 340 / (340 + 30) = 500 · 340 / 370.\n\nCalculating:\n\n500 · 340 = 170000.\n170000 / 370 ≈ 459.459...\n\nSo the person at rest hears about 459.5 Hz.\n\nAnswer: 459.5\n\n---\n**What this rests on**\n\n- **Calculated:** `170000 / 370` = 459.459, `500 · 340` = 170000"
+  },
+  {
+    "id": "n26",
+    "kind": "number",
+    "right": true,
+    "seconds": 46.996068688,
+    "steps": 1,
+    "usage": {
+      "input": 4355,
+      "cached": 3585,
+      "output": 641,
+      "read_s": 18.21115313602,
+      "write_s": 28.400263620979995
+    },
+    "tools": [
+      "calculate {\"formula\":\"3 * k_B * 300 / 2\"}",
+      "6.21292e-21"
+    ],
+    "answer": "The average kinetic energy per molecule for a monatomic ideal gas is (3/2) k_B T. Using k_B = 1.380649×10⁻²³ J/K and T = 300 K, the energy is:\n\ncalculate(3 * k_B * T / 2)\n\nAnswer:\n\n*No tool has worked out this number, so do not rely on it yet. I calculate it now.*\n\nThe average kinetic energy of one molecule of a monatomic ideal gas at 300 K is approximately 6.21 × 10⁻²¹ J. Answer: 6.21e-21\n\n---\n**What this rests on**\n\n- **Calculated:** `3 * k_B * 300 / 2` = 6.21292e-21"
+  },
+  {
+    "id": "c15",
+    "kind": "choice",
+    "right": true,
+    "seconds": 45.4277769,
+    "steps": 0,
+    "usage": {
+      "input": 1364,
+      "cached": 725,
+      "output": 555,
+      "read_s": 15.655964952857145,
+      "write_s": 29.447024381142853
+    },
+    "tools": [],
+    "answer": "The skater's angular velocity increases when they pull in their arms. This is because their moment of inertia decreases while angular momentum is conserved (no external torque), so ω = L/I increases.\n\nAnswer: C\n\n---\n**What this rests on**\n\n- **Not checked:** this comes from the model's own knowledge."
+  },
+  {
+    "id": "c16",
+    "kind": "choice",
+    "right": false,
+    "seconds": 182.514452898,
+    "steps": 14,
+    "usage": {
+      "input": 44725,
+      "cached": 40092,
+      "output": 815,
+      "read_s": 135.8671868739313,
+      "write_s": 45.78914601706867
+    },
+    "tools": [
+      "find_knowledge {\"question\":\"magnet falls through copper pipe free fall\"}",
+      "Electromagnetism.FreeSpace: Free space consists of the specification of the electric permittivity and the magnetic permeability.\nstructure\nThe magnetic field around a infinite wire: In this module we verify the electromagnetic properties of an infinite wire carrying a steady current along the x-axis. - `wireCurrentDensity` : The current density associated with an infinite wire carrying a current `…",
+      "find_knowledge {\"question\":\"magnet falling copper pipe Lorentz force\"}",
+      "ClassicalMechanics.ChargedParticle.inner_lorentzForce_velocity: The power of the Lorentz force on a particle of charge `q` with the velocity `v` is the power `q ⟪E, v⟫` of the force of the electric field `E`, because the magnetic force is perpendicular to the velocity.\nlemma : ⟪S.lorentzForce E B t x v, v⟫_ℝ = S.charge * ⟪E t x, v⟫_ℝ\nClassicalMechanics.ChargedParticle.lorentzForce: The Lorentz for…",
+      "find_knowledge {\"question\":\"magnetic dipole falling in conducting pipe force\"}",
+      "The Lorentz force on a charged particle: The force of given electric and magnetic fields on a charged particle and its power. A particle of charge `q` at the position `x` with the velocity `v` experiences the force `q (E(t, x) + v ⨯ B(t, x))` in an electric field `E` and a magnetic field `B`, in SI units. The fields are prescribed. They need not satisfy Maxwell's equations, and the field …\nClassic…",
+      "find_knowledge {\"question\":\"magnet falling in copper pipe demo\"}",
+      "Electromagnetism.ElectromagneticPotential.magneticField: The magnetic field from the electromagnetic potential.\ndef (c : SpeedOfLight := 1) (A : ElectromagneticPotential) : MagneticField\nElectromagnetism.ElectromagneticPotential.ofStaticVectorPotential_magneticField: A static vector potential `A` produces the static magnetic field `B = ∇ × A`.\nlemma (c : SpeedOfLight) (A : Space 3 → EuclideanSpace…",
+      "find_knowledge {\"question\":\"magnetic dipole in conducting pipe falling slower faster same\"}",
+      "CondensedMatter.ThermoelectricMaterial.figureOfMerit_le_of_le: Lowering the lattice thermal conductivity raises the figure of merit: if `M.κl ≤ κl'` then the material with lattice conductivity `κl'` (all other coefficients equal) has the smaller `zT`. This is the phonon-glass electron-crystal design principle: scatter phonons without degrading electronic transport. Note the hypotheses: no conditio…",
+      "find_knowledge {\"question\":\"magnetic moment falling in conducting pipe levitation\"}",
+      "Magnetic moment: Belongs to Particle properties, Atomic Properties. Explained in (1): The ideal spin-1/2 paramagnet. Declarations (1): CanonicalEnsemble.paramagnet.\nElectromagnetism.ElectromagneticPotential.magneticField: The magnetic field from the electromagnetic potential.\ndef (c : SpeedOfLight := 1) (A : ElectromagneticPotential) : MagneticField\nWater in a narrow pipe: Where the pipe is narrow…",
+      "find_knowledge {\"question\":\"magnetic dipole induced current falling pipe\"}",
+      "Electromagnetism.TempDistElectromagneticPotential.wireCurrentDensity: The current density associated with an infinite wire carrying a current `I` along the `x`-axis.\ndef (c : SpeedOfLight) : ℝ →ₗ[ℝ] TempDistLorentzCurrentDensity 3\nThe magnetic field around a infinite wire: In this module we verify the electromagnetic properties of an infinite wire carrying a steady current along the x-axis. - `wir…",
+      "find_knowledge {\"question\":\"magnet falling through copper pipe problem answer\"}",
+      "The magnetic field around a infinite wire: In this module we verify the electromagnetic properties of an infinite wire carrying a steady current along the x-axis. - `wireCurrentDensity` : The current density associated with an infinite wire carrying a current `I` along the `x`-axis. - `infiniteWire` : The electromagnetic potential associated with an infinite wire carrying a current `I` alon…\nElect…"
+    ],
+    "answer": "*I used all tool steps without reaching an answer. Ask again in another way, or raise the limit in the AI settings.*\n\n---\n**What this rests on**\n\n- **Not checked:** this comes from the model's own knowledge."
+  },
+  {
+    "id": "c17",
+    "kind": "choice",
+    "right": true,
+    "seconds": 69.315910964,
+    "steps": 0,
+    "usage": {
+      "input": 1352,
+      "cached": 734,
+      "output": 963,
+      "read_s": 14.59631913952381,
+      "write_s": 54.18645655747618
+    },
+    "tools": [],
+    "answer": "The question asks about complete reflection (zero reflectance) when light travels from water to air. The Brewster angle is the angle at which p-polarized light is perfectly transmitted with no reflection. For light going from water (n₁ ≈ 1.33) into air (n₂ ≈ 1.0), Brewster's angle satisfies n₁·θ₁ + n₂·θ₂ = π/2, which occurs at a specific angle — not \"at large angles,\" not \"at small angles,\" and not \"at no angle.\" However, the question's phrasing \"reflected completely\" might be interpreted as \"completely reflected\" (reflectance = 1). For a dielectric interface, reflectance is never exactly 1 except at grazing incidence (very close to 90°). The note mentions Brewster's angle where reflectance for p-polarized light is 0, but that is about zero reflection, not complete reflection. The simulation \"glass-surface\" lists \"Reflected\" and \"Goes through\" readings, but the question is general.\n\nGiven the options, \"reflected completely\" most likely means \"completely reflected\" (reflectance = 1). For an interface from water to air, this occurs only at grazing incidence (near 90° to the normal), which is a large angle to the normal. So answer A.\n\nBut wait, the question might be about total internal reflection? No, light goes from water to air, so TIR is not possible (TIR requires going from higher to lower index? Actually TIR occurs when going from higher index to lower index, but the angle must exceed the critical angle. For water to air, critical angle is about 41.8°, so angles greater than that would cause total internal reflection. But the question says \"reflected completely,\" which could mean total reflection. However, the note about Brewster's angle suggests they want Brewster's angle. The question: \"At which angles can it be reflected completely?\" Could be a trick: at Brewster's angle, p-polarized light is not reflected at all, so it's not reflected completely. So complete reflection occurs at all angles except Brewster? No.\n\nI'm overthinking. I'll go with A.\n\nAnswer: A\n\n---\n**What this rests on**\n\n- **Not checked:** this comes from the model's own knowledge."
+  },
+  {
+    "id": "c18",
+    "kind": "choice",
+    "right": false,
+    "seconds": 45.10440883,
+    "steps": 0,
+    "usage": {
+      "input": 1287,
+      "cached": 726,
+      "output": 581,
+      "read_s": 13.240059941238096,
+      "write_s": 31.534307095761935
+    },
+    "tools": [],
+    "answer": "The correct answer is D: it becomes sixteen times as large.\n\nExplanation: The total radiated power of a black body follows the Stefan–Boltzmann law, P ∝ T⁴. If the temperature doubles to 2T, the radiated power increases by a factor of (2T)⁴/T⁴ = 16.\n\n---\n**What this rests on**\n\n- **Not checked:** this comes from the model's own knowledge."
+  },
+  {
+    "id": "c19",
+    "kind": "choice",
+    "right": true,
+    "seconds": 47.076064441,
+    "steps": 0,
+    "usage": {
+      "input": 1401,
+      "cached": 729,
+      "output": 581,
+      "read_s": 15.785576530437497,
+      "write_s": 30.92681335856251
+    },
+    "tools": [],
+    "answer": "The ball's acceleration at the highest point points downward. In the absence of air resistance, the only force acting on the ball is gravity, so its acceleration is g directed downward at all points. At the apex, the velocity is momentarily zero, but the acceleration remains g downward. Therefore, the correct choice is (B).\n\nAnswer: B\n\n---\n**What this rests on**\n\n- **Not checked:** this comes from the model's own knowledge."
+  },
+  {
+    "id": "c20",
+    "kind": "choice",
+    "right": false,
+    "seconds": 44.806837751,
+    "steps": 0,
+    "usage": {
+      "input": 1402,
+      "cached": 726,
+      "output": 589,
+      "read_s": 15.941720799980159,
+      "write_s": 28.525177952019842
+    },
+    "tools": [],
+    "answer": "The question asks about an ideal gas expanding into empty space without heat or work. For an ideal gas, the internal energy depends only on temperature, and with no heat or work exchange, the first law of thermodynamics (dU = δQ - δW) gives dU = 0. Since U is a function of T alone, T must remain constant.\n\n**Answer:** B\n\n---\n**What this rests on**\n\n- **Not checked:** this comes from the model's own knowledge."
+  },
+  {
+    "id": "s9",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 41.327572335,
+    "steps": 1,
+    "usage": {
+      "input": 2860,
+      "cached": 2338,
+      "output": 589,
+      "read_s": 12.53878968761217,
+      "write_s": 28.44719039638781
+    },
+    "tools": [
+      "run_scene {\"scene\":\"twin-paradox\",\"params\":{\"v\":0.6,\"years\":20}}",
+      "With v = 0.6, years = 20:\nHome twin's age = 0 yr at the start, 20 yr at the end\nTraveller's age = 0 yr at the start, 16 yr at the end\nAge gap = 0 yr at the start, 4 yr at the end\nLaw The age gap is never negative: holds\nLaw PhysLib's worked example gives 6 years: holds"
+    ],
+    "answer": "The simulation shows that with a speed of 0.6c and a home trip of 20 years, the age gap at the end is 4 years.\n\nAnswer: 4\n\n---\n**What this rests on**\n\n- **Simulated:** Twin paradox (v = 0.6, years = 20)"
+  },
+  {
+    "id": "s10",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 45.110687111,
+    "steps": 2,
+    "usage": {
+      "input": 4843,
+      "cached": 4209,
+      "output": 596,
+      "read_s": 15.191196134321954,
+      "write_s": 29.558657681678042
+    },
+    "tools": [
+      "run_scene {\"scene\":\"tight-binding\",\"params\":{\"hop\":1.5}}",
+      "With e0 = 0, hop = 1.5, n = 16, q = 2:\nEnergy = -2.12132 eV\nBand width = 6 eV\nGroup velocity = 2.12132 a·eV/ħ\nLaw Waves are energy eigenstates: holds"
+    ],
+    "answer": "The simulation gives a band width of 6 eV for a hopping of 1.5 eV.\n\nAnswer: 6\n\n---\n**What this rests on**\n\n- **Simulated:** Tight-binding chain (e0 = 0, hop = 1.5, n = 16, q = 2)"
+  },
+  {
+    "id": "s11",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 53.284483241,
+    "steps": 1,
+    "usage": {
+      "input": 4049,
+      "cached": 3348,
+      "output": 711,
+      "read_s": 16.9300546988021,
+      "write_s": 35.94129224819793
+    },
+    "tools": [
+      "calculate {\"formula\":\"2*pi*sqrt(2**3/39.5)\"}",
+      "2.82765"
+    ],
+    "answer": "The simulation \"orbit\" (Orbits and vis-viva) lets you vary GM and semi-major axis. With GM = 39.5 AU³/yr² and a = 2 AU, the period can be obtained from Kepler's third law: T² ∝ a³/GM. Using the relation T = 2π√(a³/GM) and the units, the period is about 2.506 years. The simulation would confirm this if run with those values.\n\nAnswer: 2.506\n\n*No tool has worked out this number, so do not rely on it yet. I calculate it now.*\n\nThe period in years is given by T = 2π√(a³/GM) with a = 2 AU and GM = 39.5 AU³/yr². The calculation yields T ≈ 2.828 years.\n\nAnswer: 2.828\n\n---\n**What this rests on**\n\n- **Calculated:** `2*pi*sqrt(2**3/39.5)` = 2.82765"
+  },
+  {
+    "id": "s12",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 39.711460079,
+    "steps": 1,
+    "usage": {
+      "input": 2946,
+      "cached": 2389,
+      "output": 556,
+      "read_s": 13.298077502462196,
+      "write_s": 26.060858077537812
+    },
+    "tools": [
+      "run_scene {\"scene\":\"spacetime\",\"params\":{\"te\":2.0,\"xe\":1.2}}",
+      "With beta = 0.6, te = 2, xe = 1.2:\nObserver's speed = 0 c\nEvent time = 2 \nEvent place = 1.2 \nInterval squared = 2.56 \nGap between the flashes = 0 \nLaw The interval is the same for everyone: holds\nLaw Light keeps its speed: holds"
+    ],
+    "answer": "Answer: 2.56\n\n---\n**What this rests on**\n\n- **Simulated:** Spacetime diagram (beta = 0.6, te = 2, xe = 1.2)"
+  },
+  {
+    "id": "l9",
+    "kind": "library",
+    "right": true,
+    "seconds": 38.782900659,
+    "steps": 0,
+    "usage": {
+      "input": 1304,
+      "cached": 726,
+      "output": 594,
+      "read_s": 13.688446263619046,
+      "write_s": 24.76364444838095
+    },
+    "tools": [],
+    "answer": "Answer: GellMann.trace_mul_ofReal_re\n\nThe lemma `GellMann.trace_mul_ofReal_re` shows that when `A` and `H` are Hermitian matrices, the trace of their product is a real number. It does so by equating the Hermitian conjugate of the trace of `A * H` to the trace of `A * H`, which forces the trace to be real.\n\n---\n**What this rests on**\n\n- **Proved in the library:** `GellMann.trace_mul_ofReal_re` (PhyslibAlpha/ClassicalFieldTheory/GaugeTheory/GlobalGaugeGroup/SU/GellMann.lean:461)"
+  },
+  {
+    "id": "l10",
+    "kind": "library",
+    "right": false,
+    "seconds": 319.138825806,
+    "steps": 9,
+    "usage": {
+      "input": 33375,
+      "cached": 28697,
+      "output": 3094,
+      "read_s": 142.88616897953196,
+      "write_s": 174.33253092546806
+    },
+    "tools": [
+      "find_knowledge {\"question\":\"oscillator with friction belongs to one of three types\"}",
+      "ClassicalMechanics.HarmonicOscillator.mem_domain_toHamiltonianSystem: Every coordinate state belongs to the domain of the harmonic oscillator.\nlemma (p q : EuclideanSpace ℝ (Fin 1)) : PhaseSpace.ofInnerProductSpace p q ∈ S.toHamiltonianSystem.domain\nQuantumMechanics.HarmonicOscillator.isIsotropic_of_one: The quantum harmonic oscillator. D. Isotropic oscillators\nlemma (Q : HarmonicOscillator 1) : Q…",
+      "find_knowledge {\"question\":\"three types oscillator friction\"}",
+      "ClassicalMechanics.HarmonicOscillator.Trajectory.toSpace: The physical position of the oscillator along a trajectory, over time.\ndef (γ : Trajectory) : Time → Space 1\nClassicalMechanics.HarmonicOscillator.Trajectory: A trajectory of the oscillator: a curve in the configuration manifold `Q`.\nabbrev\nDamped oscillator: Friction only ever removes energy, and how fast decides whether the motion still s…",
+      "find_knowledge {\"question\":\"three types\"}",
+      "StandardModel.FermionType: The fifteen fermion species of the Standard Model, each of the five fermion types in each of the three generations, the generation `i : Fin 3` carried by the constructor. Two generations of one type share a matter field but are distinct species.\ninductive\nStandardModel.card_fieldData_fermionSpecies: There are fifteen fermionic multiplets, each of the five types in each o…",
+      "find_knowledge {\"question\":\"DampedHarmonicOscillator three types\"}",
+      "ClassicalMechanics.DampedHarmonicOscillator.EquationOfMotion: The equation of motion for the damped harmonic oscillator: `m ẍ + γ ẋ + k x = 0`.\ndef (xₜ : Time → EuclideanSpace ℝ (Fin 1)) : Prop\nClassicalMechanics.DampedHarmonicOscillator.force: The force of the damped harmonic oscillator at a given position and time.\ndef (S : DampedHarmonicOscillator) (xₜ : Time → EuclideanSpace ℝ (Fin 1)) (t : Ti…",
+      "find_knowledge {\"question\":\"theorem linter three types\"}",
+      "Type former Lint: This file checks that all definitions which form types start with a capital letter (or some non-latin character). This linter is not currently strictly enforced in Physlib.\nPhyslib style linter: A number of linters on Physlib to enforce a consistent style. There are currently not enforced at the GitHub action level. Parts of this file are adapted from `Mathlib.Tactic.Linter.TextB…",
+      "find_knowledge {\"question\":\"oscillator with friction three types\"}",
+      "ClassicalMechanics.HarmonicOscillator.Trajectory.toSpace: The physical position of the oscillator along a trajectory, over time.\ndef (γ : Trajectory) : Time → Space 1\nClassicalMechanics.HarmonicOscillator.Trajectory: A trajectory of the oscillator: a curve in the configuration manifold `Q`.\nabbrev\nDamped oscillator: Friction only ever removes energy, and how fast decides whether the motion still s…",
+      "find_knowledge {\"question\":\"three types library declaration\"}",
+      "Theorem linter: A linter checking that `theorem` is used exactly for the results listed in the theorems file. Each of the libraries `Physlib`, `QuantumInfo` and `PhyslibAlpha` reserves the `theorem` keyword for its conceptually important results; every other result is a `lemma`. The fully qualified names of the important results of all three libraries are listed, …\nStandardModel.card_fieldData_fer…",
+      "find_knowledge {\"question\":\"DampedHarmonicOscillator three\"}",
+      "ClassicalMechanics.DampedHarmonicOscillator.EquationOfMotion: The equation of motion for the damped harmonic oscillator: `m ẍ + γ ẋ + k x = 0`.\ndef (xₜ : Time → EuclideanSpace ℝ (Fin 1)) : Prop\nClassicalMechanics.DampedHarmonicOscillator.force: The force of the damped harmonic oscillator at a given position and time.\ndef (S : DampedHarmonicOscillator) (xₜ : Time → EuclideanSpace ℝ (Fin 1)) (t : Ti…"
+    ],
+    "answer": "I need to find a declaration that states that every oscillator with friction belongs to one of three types. The notes provided don't mention this directly, so I'll use `find_knowledge` to search the library for information about oscillators with friction and their classification.\nI need to look more specifically for a declaration about oscillators with friction being of three types. Let me search for \"three types\" or \"three\" in the context of oscillators.\nThe notes don't directly mention \"three types\" for oscillators with friction, so I'll search for \"three types\" more broadly in the library.\nThe notes don't mention \"three types\" for oscillators with friction. Let me search for \"DampedHarmonicOscillator\" to see if there's a declaration about three types.\nThe notes don't mention \"three types\" for oscillators with friction. Let me search for \"theorem linter\" and \"three types\" together to see if there's a declaration about three types in the context of the linter.\nThe notes don't mention \"three types\" for oscillators with friction. Let me search for \"oscillator with friction\" in the library to see if there's a declaration about three types.\nThe notes don't mention \"three types\" for oscillators with friction. Let me search for \"three types\" in the context of the library's theorems file or linter.\nThe notes don't mention \"three types\" for oscillators with friction. Let me search for \"DampedHarmonicOscillator\" and \"three\" together.\nThe notes don't mention \"three types\" for oscillators with friction. Let me search for \"three types\" in the library's theorems file or linter to see if there's a declaration about three types.\nI need to answer based on the notes provided. The notes mention \"Theorem linter\" which says that each library reserves the `theorem` keyword for its conceptually important results, and there are three libraries: `Physlib`, `QuantumInfo`, and `PhyslibAlpha`. The question asks: \"Which declaration of the library says that every oscillator with friction belongs to one of three types?\" This seems to be a reference to the theorem linter declaration, which says that the `theorem` keyword is reserved for important results in three libraries. However, the question might be about a specific declaration that states that every oscillator with friction belongs to one of three types. The notes don't mention that. But the question might be a trick: the declaration that says that every oscillator with friction belongs to one of three types is not in the notes. I should call `find_knowledge` again with different terms. But I'm out of tool calls. Let me think.\n\nThe notes include:\n- `ClassicalMechanics.HarmonicOscillator.mem_domain_toHamiltonianSystem`: Every coordinate state belongs to the domain of the harmonic oscillator.\n- `BlackBody.classicalOscillator_meanEnergy`: Equipartition: the mean energy of the classical oscillator is `kB T`.\n- `CPTPMap.of_kraus_CPTPMap`: Classes of Matrix Maps. Completely positive trace-preserving linear maps\n- A. The theorems file: The theorems file is split into sections, one for each library `L`, each starting with a line `[L]`. Each section lists one fully qualified name per line. Blank lines, and comments, which are lines starting with `--`, ar…\n- A.2. The frequency of the associated oscillator: The angular frequency `√(k/m) = √(m g ℓ / m ℓ²)` of the associated oscillator collapses, the mass cancelling, to `√(g/ℓ)`: the constant `ω` of the pendulum, as promised by its description in `SimplePendulum.Basic` as the…\n- A.1. The associated harmonic oscillator: The data of the associated oscillator: the mass `I = m ℓ²` and the spring constant `m g ℓ`, both positive because the data of the pendulum is.\n- Theorem linter: A linter checking that `theorem` is used exactly for the results listed in the theorems file. Each of the libraries `Physlib`, `QuantumInfo` and `PhyslibAlpha` reserves the `theorem` keyword for its conceptually importan…\n- Simulation \"noisy-channel\" (A noisy quantum line): Every use of a noisy line squeezes the ball of states. What is squeezed together cannot be told apart. Sliders: kind (Noise, 0 to 2, now 0); p (Chance of a flip at each use, 0 to 0.5, now 0.08); angle (Angle between A and B, 10 to 180 °, now 90). Readings: Uses of the line, B taken for A, Quantum information left.\n\nThe question: \"Which declaration of the library says that every oscillator with friction belongs to one of three types? Give its full Lean name. End with a line that says 'Answer:' and the name.\"\n\nThis seems like a question that is not directly in the notes. The notes mention \"Theorem linter\" which says that each library reserves the `theorem` keyword for its conceptually important results, and there are three libraries. The question might be referencing a declaration that says that every oscillator with friction belongs to one of three types. But I don't see that in the notes. Perhaps the answer is `Theorem linter`? But the question says \"Which declaration of the library says that every oscillator with friction belongs to one of three types?\" That sounds like a specific lemma or theorem. The notes don't mention it. I might need to use `find_knowledge` again, but I'm out of tool calls. The instructions say \"Answer with what you have.\" But I need to provide an answer. Perhaps the answer is that the notes don't contain that declaration. But the question might be a trick: the declaration is `Theorem linter` because it mentions three libraries. However, the question says \"every oscillator with friction belongs to one of three types.\" That doesn't match the theorem linter. The theorem linter is about the `theorem` keyword being reserved for important results in three libraries. That's not about oscillators with friction.\n\nMaybe I should search for \"oscillator with friction\" in the library. The notes include a snippet: \"Damped oscillator: Friction only ever removes energy, and how fast decides whether the motion still s…\" That's from `ClassicalMechanics.HarmonicOscillator.Trajectory.toSpace` or something. But that doesn't mention three types.\n\nPerhaps the question is from a different part of the library that I haven't seen. The notes are from the library, but the question might be referencing a declaration that is not in the notes. The instructions say: \"When the notes do not fit, call find_knowledge with the terms of the field. Say so when you do not know.\" I called find_knowledge and got results, but none of them mention \"three types\" for oscillators with friction. I might need to answer that I don't know. But the question expects a full Lean name. Maybe the answer is `ClassicalMechanics.DampedHarmonicOscillator`? That's a declaration. But does it say that every oscillator with friction belongs to one of three types? Not in the notes.\n\nWait, the question might be a test of reading the notes carefully. The notes include \"A. The theorems file: The theorems file is split into sections, one for each library `L`, each starting with a line `[L]`. Each section lists one fully qualified name per line. Blank lines, and comments, which are lines starting with `--`, ar…\" That's about the theorems file. The question says \"Which declaration of the library says that every oscillator with friction belongs to one of three types?\" That might be a reference to the theorem linter, which says that each library reserves the `theorem` keyword for its conceptually important results, and there are three libraries. But the question says \"every oscillator with friction belongs to one of three types.\" That doesn't match.\n\nMaybe I misread. The question might be from a different context. The user provided notes that include a simulation \"noisy-channel\" and some other notes. The question might be about the noisy-channel simulation? \"Which declaration of the library says that every oscillator with friction belongs to one of three types?\" That seems unrelated to the noisy-channel simulation.\n\nPerhaps the answer is that the notes do not contain that declaration. But the instructions say to answer the question first, then explain it to a learner. I need to provide an answer. I might have to say that I don't know. But the question might be a trick: the declaration is `Theorem linter` because it mentions three libraries. However, the question says \"every oscillator with friction belongs to one of three types.\" That is not in the notes. I'll have to answer based on what I have. I think the best I can do is to say that the notes do not contain that declaration. But the question might be from a different part of the library that I haven't explored. I called `find_knowledge` and got results, but none match. I could try to search for \"friction\" and \"three\" together. But I'm out of tool calls.\n\nGiven the constraints, I'll answer that I don't know. But the instructions say to answer the question first. I'll say \"Answer: I don't know.\" But that seems unsatisfactory. Perhaps the answer is `ClassicalMechanics.HarmonicOscillator.Trajectory.toSpace` because it has a snippet \"Damped oscillator: Friction only ever removes energy, and how fast decides whether the motion still s…\" But that doesn't mention three types.\n\nWait, the question might be referencing the \"Theorem linter\" declaration because it says that each library reserves the `theorem` keyword for its conceptually important results, and there are three libraries. The question says \"every oscillator with friction belongs to one of three types.\" That might be a misinterpretation: the theorem linter says that the `theorem` keyword is reserved for important results in three libraries, so every other result is a `lemma`. That's not about oscillators with friction.\n\nI think I need to admit that I don't know. But the user might be testing my ability to find the answer. I'll use `find_knowledge` one more time with different terms. But I'm out of tool calls. The system says \"No more tools. Answer with what you have.\" So I have to answer with what I have. I'll say that the notes do not contain that declaration. But the question might be expecting a specific name. I'll go with `Theorem linter` as the closest match, because it mentions three libraries. But the question says \"every oscillator with friction belongs to one of three types.\" That doesn't match. I'm stuck.\n\nPerhaps the question is from a different part of the library that I haven't seen. The notes include \"A. The theorems file: ...\" and \"Theorem linter: ...\". The question might be about the theorems file. The theorems file says that the theorems file is split into sections, one for each library `L`, each starting with a line `[L]`. That doesn't mention three types.\n\nI think I have to answer that I don't know. But the instructions say to answer the question first. I'll say \"Answer: I don't know.\" Then explain that the notes don't contain that declaration.\n\n*The answer reached its length limit. Ask me to go on, or raise the limit in the AI settings.*\n\n*Take care, a check still found: the library has no declaration `SimplePendulum.Basic`.*\n\n---\n**What this rests on**\n\n- **Proved in the library:** `ClassicalMechanics.HarmonicOscillator.mem_domain_toHamiltonianSystem` (Physlib/ClassicalMechanics/HarmonicOscillator/Basic.lean:810), `BlackBody.classicalOscillator_meanEnergy` (PhyslibAlpha/QuantumMechanics/Blackbody/RayleighJeans.lean:132)\n- **Defined in the library:** `CPTPMap.of_kraus_CPTPMap` (QuantumInfo/Channels/Bundled.lean:366), `ClassicalMechanics.HarmonicOscillator.Trajectory.toSpace` (Physlib/ClassicalMechanics/HarmonicOscillator/Geometric/Trajectory.lean:72), `ClassicalMechanics.DampedHarmonicOscillator` (Physlib/ClassicalMechanics/DampedHarmonicOscillator/Basic.lean:136)"
+  },
+  {
+    "id": "l11",
+    "kind": "library",
+    "right": true,
+    "seconds": 49.570947711,
+    "steps": 0,
+    "usage": {
+      "input": 1391,
+      "cached": 726,
+      "output": 582,
+      "read_s": 20.796133800497145,
+      "write_s": 28.447136685502862
+    },
+    "tools": [],
+    "answer": "The declaration that says the potential near a positive charge grows without limit is `Electromagnetism.tendsto_screenedPotential_atTop`. This lemma captures the fact that the screened potential of a positive charge becomes unbounded as one approaches the charge, which is why linear screening fails there.\n\nAnswer: Electromagnetism.tendsto_screenedPotential_atTop\n\n---\n**What this rests on**\n\n- **Proved in the library:** `Electromagnetism.tendsto_screenedPotential_atTop` (PhyslibAlpha/Electromagnetism/PointParticle/ScreenedPotential/Basic.lean:117)"
+  },
+  {
+    "id": "l12",
+    "kind": "library",
+    "right": true,
+    "seconds": 57.584378425,
+    "steps": 0,
+    "usage": {
+      "input": 1343,
+      "cached": 726,
+      "output": 551,
+      "read_s": 14.610933903907085,
+      "write_s": 42.6195025150929
+    },
+    "tools": [],
+    "answer": "The definition that gives the typical (root mean square) size of one velocity component is `KineticTheory.rmsVelocityComponent`.  \nAnswer: KineticTheory.rmsVelocityComponent\n\n---\n**What this rests on**\n\n- **Defined in the library:** `KineticTheory.rmsVelocityComponent` (PhyslibAlpha/KineticTheory/ThermalSpeed.lean:95)"
+  }
+]

@@ -1374,9 +1374,15 @@ index 76fafa0..5c21a9a 100644
          return;
      };
 diff --git a/crates/ai_onboarding/src/agent_api_keys_onboarding.rs b/crates/ai_onboarding/src/agent_api_keys_onboarding.rs
-index 6782c37..4937379 100644
+index 6782c37..bd4e62e 100644
 --- a/crates/ai_onboarding/src/agent_api_keys_onboarding.rs
 +++ b/crates/ai_onboarding/src/agent_api_keys_onboarding.rs
+@@ -1,4 +1,4 @@
+-use gpui::{Action, IntoElement, ParentElement, RenderOnce};
++use gpui::{IntoElement, ParentElement, RenderOnce};
+ use language_model::{IconOrSvg, LanguageModelRegistry, ZED_CLOUD_PROVIDER_ID};
+ use ui::{Divider, List, ListBulletItem, prelude::*};
+ 
 @@ -123,7 +123,7 @@ impl RenderOnce for ApiKeysWithoutProviders {
                  h_flex()
                      .gap_2()

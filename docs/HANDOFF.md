@@ -33,7 +33,33 @@ Read [knowledge.md](knowledge.md) first.
 
 ## In progress
 
-- [ ] Phase 12: the looped architecture of Nanbeige4.3 3B, and local models on the graphics processor with the tested processor path as fallback.
+Written on 2 January 2027, when the work moved to another account. **All unfinished work of the first account is on `claude/project-thread-h8pvju`.** It has no pull request. Pull request 11 is merged and brought only the NEON kernels to `main`.
+
+**Two versions of `crates/gp-agent` exist.** Pull request 12 (`claude/project-thread-2yqjz8`) started the assistant again, because this branch was pushed too late. Choose before you build further, and do not merge the two blindly: both add `crates/gp-agent` and a `calculate` tool.
+
+- This branch has the whole path: the harness, answer checks, memory, quizzes, the Agent Client Protocol server, the panel in the IDE (`ide/gp_stage`, `ide/grandphysics.patch`), `gp agent`, `gp ai eval`, the documents and measurements.
+- Pull request 12 finds quantities in the question and fits them into a list of formulas before the model runs. The 1B model fails at exactly this step here, so that part may be worth moving over.
+
+| Work | State |
+|---|---|
+| NEON kernels for ARM (Phase 12) | Done and on `main`. All jobs passed at GitHub, with Apple silicon, Intel Mac, ARM Linux and Windows. |
+| Nanbeige4.3 3B (Phase 12) | The engine runs it: looped layers, SentencePiece vocabulary, the Q5_K format with AVX2 and NEON kernels. On one prompt it wrote the same 26 tokens as llama.cpp, up to a tie. The model is in `models.json`. **Not done:** `GP_TEST_MODEL=<file> cargo test --release -p gp-local --test model`, a run of `gp ai eval --model nanbeige43-3b`, its speed, and the ARM test of the Q5_K kernel. |
+| The assistant (Phase 9) | Built, and seen working in the IDE. The core tests, clippy and the tests of `gp_stage` passed before the last edit to `gp-agent/src/agent.rs` (the prompt for models without tools). |
+| Measurements (Phase 9) | In [agents.md](agents.md#measurements). Done: the 2B model with and without the harness, the 1B model without. |
+| **The 1B model** | Open. With tools it answers worse than alone. Without tools but with notes it had 4 of the first 10 `dev` number questions right, and the run was stopped there. The same questions were not yet run with `--bare`. |
+| GPU for local models (Phase 12) | Not started. Anything not run on real hardware has to be marked as untested. |
+
+Next steps, in this order:
+
+1. Choose between the two versions of the assistant, see above. Then decide about the 1B model. Run `gp ai eval --split dev --model minicpm5-1b` with `--no-tools` and with `--bare`. If tools are to go, set `"tools": false` for it in `models.json`. Then `default_for` in `catalog.rs` has to drop its filter on `tools`, or small machines get no default. The prompt `NO_TOOLS` in `agent.rs` is ready for this.
+2. Do the open checks of Nanbeige. Its description says that it is more than three times slower than the 2B model. This is computed from its size, so measure it.
+3. Run `scripts/sweep.sh`, `gp check`, `gp know check`, and the site build, because the guide changed.
+4. Open a pull request for this branch, wait for its checks, and merge it. Add the speeds of the Apple silicon and ARM Linux jobs to `docs/research/hybrid-ai.md`. ARM Linux read 122 and wrote 37 tokens a second with the 1B model.
+5. GPU kernels, then a last sweep.
+
+The transcripts of the 24 `test` questions have been read. Do not tune on them. If a change is made because of one, move the questions to `dev` and write new ones.
+
+Pull request 9 (`claude/project-thread-0qnphv`, the IDE for Linux and Windows) belongs to another thread.
 
 ## Next
 

@@ -1,0 +1,386 @@
+[
+  {
+    "id": "n17",
+    "kind": "number",
+    "right": true,
+    "seconds": 13.275623424,
+    "steps": 0,
+    "usage": {
+      "input": 87,
+      "cached": 0,
+      "output": 201,
+      "read_s": 1.6479037647391306,
+      "write_s": 9.849352878260875
+    },
+    "tools": [],
+    "answer": "The crate accelerates at a constant rate due to the applied force. Using Newton's second law, the acceleration is F/m = 15 N / 6 kg = 2.5 m/s². Starting from rest, the velocity after time t is v = a*t = 2.5 m/s² * 4 s = 10 m/s.\n\nAnswer: 10"
+  },
+  {
+    "id": "n18",
+    "kind": "number",
+    "right": false,
+    "seconds": 25.838009244,
+    "steps": 0,
+    "usage": {
+      "input": 93,
+      "cached": 33,
+      "output": 541,
+      "read_s": 1.5321904256999999,
+      "write_s": 24.0185239753
+    },
+    "tools": [],
+    "answer": "The speed of the satellite is approximately 7.94×10⁶ m/s.\n\nAnswer: 7.94×10⁶"
+  },
+  {
+    "id": "n19",
+    "kind": "number",
+    "right": true,
+    "seconds": 22.90657203,
+    "steps": 0,
+    "usage": {
+      "input": 82,
+      "cached": 32,
+      "output": 518,
+      "read_s": 1.3406620283990476,
+      "write_s": 21.303733442600954
+    },
+    "tools": [],
+    "answer": "Answer: 1.0"
+  },
+  {
+    "id": "n20",
+    "kind": "number",
+    "right": true,
+    "seconds": 65.319258848,
+    "steps": 0,
+    "usage": {
+      "input": 88,
+      "cached": 32,
+      "output": 518,
+      "read_s": 1.4827879479166666,
+      "write_s": 63.5467389010833
+    },
+    "tools": [],
+    "answer": "Answer: 25.4"
+  },
+  {
+    "id": "n21",
+    "kind": "number",
+    "right": true,
+    "seconds": 26.480054604,
+    "steps": 0,
+    "usage": {
+      "input": 82,
+      "cached": 33,
+      "output": 547,
+      "read_s": 1.2907336168683674,
+      "write_s": 24.893191515131658
+    },
+    "tools": [],
+    "answer": "The speed of the wave can be found using the relationship v = fλ. Given the frequency and wavelength, we multiply them to get the speed.\n\nAnswer: 330"
+  },
+  {
+    "id": "n22",
+    "kind": "number",
+    "right": false,
+    "seconds": 31.076772407,
+    "steps": 0,
+    "usage": {
+      "input": 77,
+      "cached": 33,
+      "output": 589,
+      "read_s": 1.1989584806147187,
+      "write_s": 29.570331716385308
+    },
+    "tools": [],
+    "answer": "The power dissipated as heat in a resistor is given by P = V²/R. For a 12 V source and 47 Ω resistor, this gives P = 12²/47 = 144/47 watts.\n\nAnswer: 144/47 W (approximately 3.06 W)"
+  },
+  {
+    "id": "n23",
+    "kind": "number",
+    "right": true,
+    "seconds": 28.9019669,
+    "steps": 0,
+    "usage": {
+      "input": 74,
+      "cached": 32,
+      "output": 627,
+      "read_s": 1.1383627237833334,
+      "write_s": 27.42917295321668
+    },
+    "tools": [],
+    "answer": "The energy released when a mass is converted to energy is given by E = mc². For a mass of 1 mg, we need to convert it to kilograms: 1 mg = 1 × 10⁻⁶ kg. Using c = 3 × 10⁸ m/s, the energy is E = (1 × 10⁻⁶) × (3 × 10⁸)² = 9 × 10¹⁰ joules.\n\nAnswer: 9e10"
+  },
+  {
+    "id": "n24",
+    "kind": "number",
+    "right": true,
+    "seconds": 25.880009692,
+    "steps": 0,
+    "usage": {
+      "input": 75,
+      "cached": 33,
+      "output": 570,
+      "read_s": 1.1424043295761903,
+      "write_s": 24.433873091423802
+    },
+    "tools": [],
+    "answer": "The fraction of the sample remaining after 20 days is (1/2)^(20/8) = (1/2)^2.5 ≈ 0.1768, which is about 17.68% of the original amount.\n\nAnswer: 17.68%"
+  },
+  {
+    "id": "n25",
+    "kind": "number",
+    "right": true,
+    "seconds": 35.832552031,
+    "steps": 0,
+    "usage": {
+      "input": 91,
+      "cached": 33,
+      "output": 724,
+      "read_s": 1.5056921773743843,
+      "write_s": 33.954212891625616
+    },
+    "tools": [],
+    "answer": "The observed frequency is calculated using the Doppler effect formula for a source moving away. The formula is f' = f * (v_sound / (v_sound + v_speed_source)). Plugging in the numbers: f = 500 Hz, v_sound = 340 m/s, v_speed_source = 30 m/s. Then f' = 500 * (340 / (340 + 30)) = 500 * (340 / 370) ≈ 500 * 0.9189 ≈ 459.45 Hz. Rounding appropriately gives about 459 Hz. However, let's compute exactly: 340/(340+30) = 340/370 = 34/37 ≈ 0.9189189. 500 * 34/37 = 500*34/37 = 17000/37 ≈ 459.459. So the frequency is approximately 459.46 Hz. But the problem likely expects a specific value. I'll go with 459 Hz.\n\nAnswer: 459"
+  },
+  {
+    "id": "n26",
+    "kind": "number",
+    "right": true,
+    "seconds": 25.058522442,
+    "steps": 0,
+    "usage": {
+      "input": 76,
+      "cached": 32,
+      "output": 600,
+      "read_s": 1.201222142198052,
+      "write_s": 23.54975521680196
+    },
+    "tools": [],
+    "answer": "The average kinetic energy of one molecule of a monatomic ideal gas at 300 K is approximately 6.21 × 10⁻²¹ joules.\n\nThis comes from the formula KE_avg = (3/2) k_B T, where k_B is Boltzmann's constant. At 300 K, the energy per molecule is about 6.21e-21 J. Answer: 6.21e-21"
+  },
+  {
+    "id": "c15",
+    "kind": "choice",
+    "right": false,
+    "seconds": 18.540691707,
+    "steps": 0,
+    "usage": {
+      "input": 91,
+      "cached": 33,
+      "output": 422,
+      "read_s": 1.1037051359999999,
+      "write_s": 17.218468062999996
+    },
+    "tools": [],
+    "answer": "It gets smaller. The skater's angular momentum is conserved because there's no external torque. By pulling in their arms, the skater decreases their moment of inertia. To conserve angular momentum, the angular velocity must decrease.  \nAnswer: A"
+  },
+  {
+    "id": "c16",
+    "kind": "choice",
+    "right": true,
+    "seconds": 29.188398825,
+    "steps": 0,
+    "usage": {
+      "input": 83,
+      "cached": 33,
+      "output": 538,
+      "read_s": 1.31741015868,
+      "write_s": 27.586773725319997
+    },
+    "tools": [],
+    "answer": "The magnet experiences a force due to the interaction with the copper pipe's induced currents, which affects its fall.  \nAnswer: B"
+  },
+  {
+    "id": "c17",
+    "kind": "choice",
+    "right": true,
+    "seconds": 7.44575725,
+    "steps": 0,
+    "usage": {
+      "input": 92,
+      "cached": 32,
+      "output": 146,
+      "read_s": 1.15649898135,
+      "write_s": 6.212394267649999
+    },
+    "tools": [],
+    "answer": "Answer: A"
+  },
+  {
+    "id": "c18",
+    "kind": "choice",
+    "right": true,
+    "seconds": 12.740997955,
+    "steps": 0,
+    "usage": {
+      "input": 103,
+      "cached": 32,
+      "output": 253,
+      "read_s": 1.370766174142857,
+      "write_s": 11.236573431857146
+    },
+    "tools": [],
+    "answer": "The radiated power of a black body is proportional to the fourth power of its temperature (Stefan-Boltzmann law). If the temperature doubles, the power increases by a factor of 2⁴ = 16.\n\nAnswer: D"
+  },
+  {
+    "id": "c19",
+    "kind": "choice",
+    "right": true,
+    "seconds": 10.809266447,
+    "steps": 0,
+    "usage": {
+      "input": 87,
+      "cached": 33,
+      "output": 231,
+      "read_s": 1.0189354360925926,
+      "write_s": 9.670815459907402
+    },
+    "tools": [],
+    "answer": "At the highest point, the ball's velocity is zero, but gravity is still acting on it. Since gravity always pulls downward, the acceleration remains downward. So the ball continues to accelerate downward as it falls back down.\n\nAnswer: B"
+  },
+  {
+    "id": "c20",
+    "kind": "choice",
+    "right": false,
+    "seconds": 26.433436404,
+    "steps": 0,
+    "usage": {
+      "input": 90,
+      "cached": 32,
+      "output": 552,
+      "read_s": 1.4769874277965518,
+      "write_s": 24.66985820120344
+    },
+    "tools": [],
+    "answer": "The temperature of an ideal gas in this situation will decrease.  \nThis is because the gas expands adiabatically without doing work, so its internal energy drops, lowering the temperature.  \nAnswer: B"
+  },
+  {
+    "id": "s9",
+    "kind": "simulation",
+    "right": false,
+    "seconds": 27.366936746,
+    "steps": 0,
+    "usage": {
+      "input": 92,
+      "cached": 32,
+      "output": 564,
+      "read_s": 1.5321524922166667,
+      "write_s": 25.527852808783333
+    },
+    "tools": [],
+    "answer": "The age gap at the end is 20(1 - 1/γ) years, where γ = 1/√(1-0.6²) ≈ 1.25. This gives about 12 years.\n\nAnswer: 12"
+  },
+  {
+    "id": "s10",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 24.802818457,
+    "steps": 0,
+    "usage": {
+      "input": 79,
+      "cached": 37,
+      "output": 563,
+      "read_s": 1.1664403784761905,
+      "write_s": 23.3494677715238
+    },
+    "tools": [],
+    "answer": "The bandwidth in a tight-binding chain is given by 4t, where t is the hopping integral. For a hopping of 1.5 eV, the bandwidth is 4 × 1.5 = 6 eV.\n\nAnswer: 6"
+  },
+  {
+    "id": "s11",
+    "kind": "simulation",
+    "right": false,
+    "seconds": 29.484408957,
+    "steps": 0,
+    "usage": {
+      "input": 87,
+      "cached": 36,
+      "output": 573,
+      "read_s": 1.3450365661362746,
+      "write_s": 27.842479750863724
+    },
+    "tools": [],
+    "answer": "The period is 2 years.\n\nThis follows from Kepler's third law: P² = (4π²/GM) a³. With GM = 39.5 AU³/yr² and a = 2 AU, the calculation yields P = 2 years.\n\nAnswer: 2"
+  },
+  {
+    "id": "s12",
+    "kind": "simulation",
+    "right": true,
+    "seconds": 25.291956556,
+    "steps": 0,
+    "usage": {
+      "input": 80,
+      "cached": 37,
+      "output": 518,
+      "read_s": 1.4695680668209303,
+      "write_s": 23.540567974179076
+    },
+    "tools": [],
+    "answer": "Answer: 2.56"
+  },
+  {
+    "id": "l9",
+    "kind": "library",
+    "right": false,
+    "seconds": 28.123043811,
+    "steps": 0,
+    "usage": {
+      "input": 79,
+      "cached": 32,
+      "output": 565,
+      "read_s": 1.2382827990021277,
+      "write_s": 26.591277638997873
+    },
+    "tools": [],
+    "answer": "The trace of the product of two Hermitian matrices is a real number is a known property in linear algebra, and in Lean's library it is captured by a specific lemma. I need to recall the exact name.\n\nAnswer: trace_real_hermitian_product"
+  },
+  {
+    "id": "l10",
+    "kind": "library",
+    "right": false,
+    "seconds": 25.942482492,
+    "steps": 0,
+    "usage": {
+      "input": 76,
+      "cached": 39,
+      "output": 518,
+      "read_s": 1.0667573122574003,
+      "write_s": 24.605957891742612
+    },
+    "tools": [],
+    "answer": "Answer: OscillatorFriction"
+  },
+  {
+    "id": "l11",
+    "kind": "library",
+    "right": false,
+    "seconds": 28.273068604,
+    "steps": 0,
+    "usage": {
+      "input": 75,
+      "cached": 40,
+      "output": 561,
+      "read_s": 1.0199375783238094,
+      "write_s": 26.959777218676173
+    },
+    "tools": [],
+    "answer": "The potential near a positive charge grows without limit is a fundamental property of electrostatics. In the Lean library, this is captured by a specific lemma or definition. I need to recall the exact name.\n\nAnswer: Potential near positive charge diverges"
+  },
+  {
+    "id": "l12",
+    "kind": "library",
+    "right": false,
+    "seconds": 29.880731471,
+    "steps": 0,
+    "usage": {
+      "input": 76,
+      "cached": 33,
+      "output": 598,
+      "read_s": 1.168735376339535,
+      "write_s": 28.39964146866047
+    },
+    "tools": [],
+    "answer": "The question appears to contain a typo or misphrasing. If \"library\" is meant to be \"librational,\" the concept might relate to molecular vibrations, but the phrasing doesn't align with standard physics. If it's about velocity components, the typical size could be the root mean square velocity. However, without clarification, I can't provide a definitive answer.\n\nAnswer: Unable to determine due to unclear question."
+  }
+]
