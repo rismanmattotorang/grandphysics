@@ -5,15 +5,17 @@ The assistant answers questions about physics, asks the learner to predict, buil
 ## One question
 
 1. **Look.** The program searches the [knowledge graph](knowledge.md) for the question and puts up to eight passages before it. The open simulation is added when the learner points at it or the search finds it. This happens before the model runs, because a small model often does not know that it should search.
-2. **Answer.** The model reads the notes, thinks within a limit, and calls tools. A local model has five: `calculate`, `run_scene`, `sweep`, `find_knowledge` and `read_declaration`. A cloud model has these and all tools of `gp mcp`.
-3. **Check.** Each equation in the answer is computed again, and each Lean name is looked up in the library. When a small model gives a number that no tool worked out, it is told to calculate it. The learner sees what was wrong and then the new answer. There is one such round.
-4. **Grounds.** The answer ends with *What this rests on*: theorems and definitions with a link to their line, simulations with their settings, calculations, files that the Lean kernel accepted, or *not checked*. The program writes this list from what happened. The model has no part in it.
+2. **Work out.** For a local model the program also reads the quantities in the question, with their units. It fits them into a sheet of 92 formulas and computes the result, or it sets up the simulation that the question describes and takes the reading. A question for a declaration gets a short list to choose from.
+3. **Explain.** When there is a result, a local model gets only the result and the question, and puts it into words. When there is none, it reads the passages, thinks within a limit, and calls tools. A local model has five: `calculate`, `run_scene`, `sweep`, `find_knowledge` and `read_declaration`. A cloud model has these and all tools of `gp mcp`.
+4. **Check.** Each number in an explanation has to agree with the results, and each equation is computed again. Each Lean name is looked up in the library. A refused explanation is written again, at most twice. After that the program shows its own result and says so.
+5. **Grounds.** The answer ends with *What this rests on*: theorems and definitions with a link to their line, simulations with their settings, calculations, files that the Lean kernel accepted, or *not checked*. The program writes this list from what happened. The model has no part in it.
 
 ## Made for small models
 
 | Problem of a small model | What the program does |
 |---|---|
 | It reads slowly: about 50 tokens a second | The system text and the tools are short and never change, so the engine reads them once. They are read when the panel opens. The question comes last. |
+| It finds the right formula badly and copies numbers wrongly | The program works the number out first, and the model explains it |
 | It gets lost in JSON | Tool results are a few plain lines |
 | It makes slips in tool calls: a title instead of an id, a label instead of a slider, `Real.pi` instead of `pi` | The program corrects what has only one meaning. For everything else it lists the valid names. |
 | It goes in circles | The same call gets the old result. An answer that ends with such a call counts as the answer. After a few repeats or at the step limit it is told to answer, and then its tools are taken away. The engine stops a text when four fifths of its last 256 tokens stood in it before. |
@@ -21,7 +23,7 @@ The assistant answers questions about physics, asks the learner to predict, buil
 | It loses the thread of long work | `/scene` and `/prove` are led by the program: draft, check, show the errors, draft again, up to four times |
 | It tells the learner that a wrong prediction is right | `/quiz` needs no model. The simulator runs both settings and decides. |
 
-Anyone can ask for a rule here to be left out: `gp ai eval` has `--no-evidence`, `--no-tools`, `--no-checks` and `--bare`.
+Anyone can ask for a rule here to be left out: `gp ai eval` has `--no-evidence`, `--no-results`, `--no-tools`, `--no-checks` and `--bare`. `--prepared` shows what the program works out before a model reads the question, and needs no model.
 
 ## Memory
 
