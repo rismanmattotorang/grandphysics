@@ -8,6 +8,10 @@ repository.workspace = true
 authors.workspace = true
 publish.workspace = true
 
+[features]
+# Prompts read by a graphics processor, through Vulkan, Metal or Direct3D 12.
+gpu = ["dep:wgpu", "dep:pollster", "dep:bytemuck"]
+
 [lints]
 workspace = true
 
@@ -20,3 +24,6 @@ smiley-core = { path = "../smiley-core" }
 dirs = "6"
 sysinfo = { version = "0.37", default-features = false, features = ["system", "disk"] }
 ureq = { version = "3", features = ["platform-verifier"] }
+bytemuck = { version = "1", optional = true }
+pollster = { version = "0.4", optional = true }
+wgpu = { version = "31", optional = true }

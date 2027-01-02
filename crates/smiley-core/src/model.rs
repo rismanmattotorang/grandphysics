@@ -213,6 +213,18 @@ pub struct Model {
     loop_norm: bool,
 }
 
+// grandphysics: what an accelerator needs of a layer.
+pub struct Matrix<'a> {
+    pub kind: Format,
+    pub width: usize,
+    pub rows: usize,
+    pub bytes: &'a [u8],
+}
+pub struct LayerWeights<'a> {
+    pub norms: [Vec<f32>; 2],
+    pub matrices: Vec<Matrix<'a>>,
+}
+
 /// Reusable scratch. Allocated once per session so a decode step does no allocation.
 pub struct State {
     pub x: Vec<f32>,
@@ -250,6 +262,8 @@ pub struct State {
     /// empty when nothing was converted, so the dense path pays nothing.
     lb_x: Vec<f32>,
     lb_t: Vec<f32>,
+    // grandphysics: a graphics processor that can run the layers of a prompt. `None` reads it here.
+    pub offload: Option<crate::offload::Offloaded>,
 }
 
 impl State {
@@ -318,6 +332,7 @@ impl State {
             inputs: Vec::new(),
             lb_x: Vec::new(),
             lb_t: Vec::new(),
+            offload: None,
         }
     }
 
@@ -932,6 +947,40 @@ impl Model {
     }
 
     /// The file's metadata, for the template detector and the host's telemetry.
+    // grandphysics: the weights of layer `i` of the file for an accelerator: the two norms, then the matrices for
+    // queries, keys, values and output, then gate, up and down. `None` when the layer has something more, such as biases.
+    pub fn layer_weights(&self, i: usize) -> Option<LayerWeights<'_>> {
+        let l = self.layers.get(i)?;
+        if l.bq.is_some() || l.q_norm.is_some() || self.cfg.rope_neox {
+            return None;
+        }
+        fn of<'a>(g: &'a Gguf, w: &Linear) -> Option<Matrix<'a>> {
+            let Linear::Dense(t) = w else { return None };
+            Some(Matrix { kind: t.kind, width: t.dims[0] as usize, rows: t.dims[1] as usize, bytes: g.bytes(t) })
+        }
+        let mut matrices = Vec::with_capacity(7);
+        for w in [&l.wq, &l.wk, &l.wv, &l.wo, &l.gate, &l.up, &l.down] {
+            matrices.push(of(&self.g, w)?);
+        }
+        Some(LayerWeights { norms: [self.vector(&l.attn_norm), self.vector(&l.ffn_norm)], matrices })
+    }
+
+    // grandphysics: the norm that runs between two passes over the layers, when this model has one.
+    pub fn between_passes(&self) -> Option<Vec<f32>> {
+        (self.loop_norm && self.layers.len() < self.cfg.n_layer).then(|| self.vector(&self.out_norm))
+    }
+
+    // grandphysics: how many layers the file holds.
+    pub fn stored_layers(&self) -> usize {
+        self.layers.len()
+    }
+
+    fn vector(&self, t: &TensorInfo) -> Vec<f32> {
+        let mut v = vec![0.0; t.numel() as usize];
+        crate::quant::dequant_row(t.kind, self.g.bytes(t), &mut v);
+        v
+    }
+
     pub fn gguf(&self) -> &Gguf {
         &self.g
     }
@@ -1612,8 +1661,16 @@ impl Model {
             st8.x[row * c.d_model..(row + 1) * c.d_model].copy_from_slice(&v);
         }
 
+        // grandphysics: a graphics processor may run every layer of a prompt. The result is the same residual stream and
+        // the same cache, so what follows does not know. When it fails, the layers run here.
+        let t_layers = Instant::now();
+        let mut offloaded = false;
+        if let (Caches::Shared(kv), Some(off), true) = (&mut *caches, &mut st8.offload, st8.tap_layers.is_empty()) {
+            offloaded = off.run(kv, nb, &mut st8.x[..nb * c.d_model], positions[0]);
+        }
+
         let kvd = c.kv_dim();
-        for li in 0..c.n_layer {
+        for li in 0..if offloaded { 0 } else { c.n_layer } {
             // grandphysics: a looped model runs the same weights again, with the cache of its own pass.
             let l = &self.layers[li % self.layers.len()];
             if li > 0 && li % self.layers.len() == 0 && self.loop_norm {
@@ -1741,6 +1798,11 @@ impl Model {
                     st8.tap[dst..dst + d].copy_from_slice(&st8.x[b * d..(b + 1) * d]);
                 }
             }
+        }
+
+        // grandphysics: the time of this pass decides who reads the next chunks.
+        if let (Caches::Shared(_), Some(off), false) = (&*caches, &mut st8.offload, offloaded) {
+            off.ran_here(nb, t_layers.elapsed());
         }
 
         // ---- output head ----

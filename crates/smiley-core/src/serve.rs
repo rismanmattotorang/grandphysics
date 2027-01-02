@@ -351,6 +351,14 @@ impl Engine {
         }
     }
 
+    // grandphysics: lets a graphics processor read prompts. `offload` says who read the last ones and why.
+    pub fn set_offload(&mut self, device: Box<dyn crate::offload::Offload>, trial: bool) {
+        self.state.offload = Some(crate::offload::Offloaded::new(device, trial));
+    }
+    pub fn offload(&self) -> Option<&crate::offload::Offloaded> {
+        self.state.offload.as_ref()
+    }
+
     pub fn max_slots(&self) -> usize {
         self.max_slots
     }

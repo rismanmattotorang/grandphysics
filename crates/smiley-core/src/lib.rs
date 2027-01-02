@@ -27,6 +27,7 @@ pub mod gguf;
 pub mod kv;
 pub mod lbq;
 pub mod model;
+pub mod offload;
 // grandphysics: kernels for 64-bit ARM.
 #[cfg(target_arch = "aarch64")]
 pub mod neon;

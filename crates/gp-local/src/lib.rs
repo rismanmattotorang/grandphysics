@@ -12,6 +12,8 @@
 pub mod catalog;
 pub mod chat;
 pub mod engine;
+#[cfg(feature = "gpu")]
+pub mod gpu;
 pub mod machine;
 pub mod prompt;
 pub mod store;

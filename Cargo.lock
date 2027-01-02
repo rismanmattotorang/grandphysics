@@ -1264,13 +1264,16 @@ name = "gp-local"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "bytemuck",
  "dirs",
+ "pollster",
  "serde",
  "serde_json",
  "sha2 0.10.9",
  "smiley-core",
  "sysinfo",
  "ureq",
+ "wgpu",
 ]
 
 [[package]]
