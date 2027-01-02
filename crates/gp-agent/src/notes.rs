@@ -15,6 +15,8 @@ use serde_json::json;
 pub struct Note {
     pub text: String,
     pub facts: Vec<Fact>,
+    /// The result alone, with its unit.
+    pub answer: Option<String>,
 }
 
 /// Results for a question that wants a number. Empty when nothing fits it.
@@ -23,13 +25,16 @@ pub fn results(tools: &Tools, question: &str, scene: Option<&str>) -> Vec<Note> 
     if !matches!(wants, Wants::Number | Wants::Factor) {
         return vec![];
     }
-    let formulas = worked(question, 3);
+    // Who asks for a simulation wants its reading.
+    let simulated = question.to_lowercase().contains("in the simulation");
+    let formulas = if simulated { vec![] } else { worked(question, 3) };
     let best = formulas.iter().find_map(|n| Some((n.value?, n.used)));
     let mut out: Vec<Note> = formulas
         .into_iter()
         .filter(|n| !n.worked.is_empty())
         .map(|n| Note {
             text: n.text,
+            answer: n.shown,
             facts: n.worked.into_iter().map(|(formula, value)| Fact::Computed { formula, value }).collect(),
         })
         .collect();
@@ -48,7 +53,11 @@ pub fn results(tools: &Tools, question: &str, scene: Option<&str>) -> Vec<Note> 
     for s in scenes.take(3) {
         let Some(m) = measured(question, s) else { continue };
         let Some(ran) = run(tools, s, &m.params) else { continue };
-        let note = |text: &str, ran: Fact| Note { text: format!("Simulation \"{}\". {text}", s.id), facts: vec![ran] };
+        let note = |text: &str, ran: Fact| Note {
+            text: format!("Simulation \"{}\". {text}", s.id),
+            facts: vec![ran],
+            answer: m.shown.clone(),
+        };
         if m.exact {
             return vec![note(&m.text, ran)];
         }
@@ -81,16 +90,27 @@ pub struct Named {
     pub text: String,
 }
 
+/// Whether the learner asks which declaration says something. "Explain this theorem" is another question.
+fn asks_for_name(question: &str) -> bool {
+    let low = question.to_lowercase();
+    let words: Vec<&str> = low.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+    let thing = |w: &str| ["theorem", "lemma", "declaration", "definition"].contains(&w);
+    // "Which theorem", "what Lean theorem", "is there a proved theorem", "find the theorem".
+    let asks = |w: &str| ["which", "what", "there", "find", "name"].contains(&w);
+    let near = words.iter().enumerate().any(|(i, w)| asks(w) && words[i + 1..].iter().take(3).any(|w| thing(w)));
+    near && !low.starts_with("explain") && !low.contains("what does") && !low.contains("mean")
+}
+
 /// The declarations that fit a question for a name.
 ///
 /// A question for a theorem gets theorems, and one for a definition gets definitions.
 pub fn named(tools: &Tools, question: &str, scene: Option<&str>, most: usize) -> Vec<Named> {
-    if wants(question) != Wants::Name {
+    if wants(question) != Wants::Name || !asks_for_name(question) {
         return vec![];
     }
     let low = question.to_lowercase();
-    let proved = ["theorem", "lemma", "prove", "states"].iter().any(|w| low.contains(w));
-    let defined = !proved && low.contains("defin");
+    let defined = low.contains("definition");
+    let proved = !defined && ["theorem", "lemma", "prove", "states"].iter().any(|w| low.contains(w));
     let library = tools.knowledge().library();
     let fits = |name: &str| {
         library.find(name).is_none_or(|(_, _, d)| {

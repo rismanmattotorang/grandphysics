@@ -126,9 +126,10 @@ fn near(written: &str, v: f64, known: &[f64]) -> bool {
             return *k == v;
         }
         let ratio = (v / k).abs();
-        // Powers of ten change the unit, 100 makes a percentage.
-        let scaled = ratio / 10f64.powf(ratio.log10().round());
-        (scaled - 1.0).abs() <= slack && ratio.log10().round().abs() <= 12.0
+        // A thousand changes the unit, and a hundred makes centimetres or a percentage.
+        let step = ratio.log10().round();
+        let unit = step % 3.0 == 0.0 && step.abs() <= 12.0 || step.abs() == 2.0;
+        unit && (ratio / 10f64.powf(step) - 1.0).abs() <= slack
     })
 }
 

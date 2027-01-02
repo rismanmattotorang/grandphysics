@@ -5,7 +5,7 @@
 
 use crate::memory::{Conversation, Learner, Quiz, Turn, fit, now};
 use crate::tools::{self, Fact};
-use crate::{check, math};
+use crate::{check, gate, math, notes};
 use gp_ai::{Author, Chat, Kind, Problem, Settings};
 use gp_know::Query;
 use gp_local::{Cancel, ChatRequest, Delta, Message, Stop, Thinking, ToolCall, Usage};
@@ -60,13 +60,15 @@ pub struct Parts {
     pub evidence: bool,
     pub tools: bool,
     pub checks: bool,
+    /// Results that the program works out before a small model reads the question.
+    pub results: bool,
     /// Most tokens of reasoning for a small model, in place of what the settings give.
     pub thoughts: Option<usize>,
 }
 
 impl Default for Parts {
     fn default() -> Self {
-        Self { evidence: true, tools: true, checks: true, thoughts: None }
+        Self { evidence: true, tools: true, checks: true, results: true, thoughts: None }
     }
 }
 
@@ -121,6 +123,14 @@ const NO_TOOLS: &str = "You are the physics tutor in GrandPhysics. Answer the qu
 const PLAIN: &str =
     "You are a physics tutor. Answer the question first, then explain it to a learner in a few short sentences.";
 
+/// For a small model when the program has already worked out the result.
+const EXPLAIN: &str = "You are a physics tutor. Before each question come notes that a program looked up and worked out. \
+Their numbers are right. Pick the note that fits the question and answer with its result and unit, in one to three short sentences.";
+
+const MATCH: &str = "You match questions to theorems of a physics library.";
+
+/// How often an explanation of a worked result is sent back.
+const REFUSALS: usize = 2;
 /// How often the same words may come back before the loop ends.
 const MAX_REPEATS: usize = 2;
 /// Rounds of repair for a simulation or a proof.
@@ -437,6 +447,16 @@ impl Agent {
         out: &mut Answer,
     ) -> Result<(), Problem> {
         let small = line.chat().is_small();
+        if small && self.parts.results && ask.attached.is_empty() && talk.quiz.is_none() {
+            let found = notes::named(&self.tools, ask.text, ask.scene, 6);
+            if !found.is_empty() {
+                return self.pick(line.chat(), talk, ask, &found, cancel, screen, out);
+            }
+            let found = notes::results(&self.tools, ask.text, ask.scene);
+            if !found.is_empty() {
+                return self.explain(line.chat(), settings, talk, ask, found, cancel, screen, out);
+            }
+        }
         let before = talk.turns.last().map(|t| t.ask.as_str());
         let query = json!({"question": ask.text});
         let name = "find_knowledge".to_owned();
@@ -627,16 +647,182 @@ impl Agent {
             }
             talk.messages.extend(last);
         }
-        if self.parts.checks && !out.cancelled && !(evidence.is_empty() && out.facts.is_empty()) {
+        if !(evidence.is_empty() && out.facts.is_empty()) {
+            self.ground(screen, out);
+        }
+        self.meet(topics);
+        Ok(())
+    }
+
+    /// Lets a small model explain a result that the program has worked out.
+    ///
+    /// The model sees neither tools nor the conversation. With them it calculates again, and wrongly. The learner
+    /// sees its words only after the check.
+    #[allow(clippy::too_many_arguments)]
+    fn explain(
+        &self,
+        chat: &dyn Chat,
+        settings: &Settings,
+        talk: &mut Conversation,
+        ask: &Ask,
+        notes: Vec<notes::Note>,
+        cancel: &Cancel,
+        screen: &mut Screen,
+        out: &mut Answer,
+    ) -> Result<(), Problem> {
+        let list: String = notes.iter().map(|n| format!("- {}\n", n.text)).collect();
+        let (id, name) = ("worked".to_owned(), "calculate".to_owned());
+        let args = json!({"question": ask.text});
+        screen.host.on(Event::ToolStarted { id: id.clone(), name, title: "Work out the numbers".into(), args });
+        screen.host.on(Event::ToolEnded { id, ok: true, text: list.clone(), place: None });
+        let asked = format!("Notes:\n{list}\nQuestion: {}", ask.text);
+        let values = |s: &str| -> Vec<f64> { gate::numbers(s).into_iter().map(|n| n.1).collect() };
+        let given = values(ask.text);
+        let results = |n: &notes::Note| {
+            let mut v = values(&n.text);
+            v.retain(|r| !given.contains(r));
+            v
+        };
+        let mut known: Vec<f64> = gp_sim::calc::CONSTANTS.iter().map(|c| c.1).collect();
+        known.extend(values(&asked));
+        let all: Vec<f64> = notes.iter().flat_map(results).collect();
+        let mut prompt = asked.clone();
+        let mut text = String::new();
+        for round in 0..=REFUSALS {
+            let req = ChatRequest {
+                messages: vec![Message::system(EXPLAIN), Message::user(prompt)],
+                tools: vec![],
+                // What is already worked out needs no long thought.
+                thinking: Thinking::Quick,
+                reasoning_limit: None,
+                max_tokens: settings.limits.answer_tokens.min(600),
+            };
+            let reply = chat.chat(&req, cancel, &mut |d| match d {
+                Delta::Reading(a, b) => screen.host.on(Event::Reading(a, b)),
+                Delta::Reasoning(t) => screen.host.on(Event::Thinking(t)),
+                Delta::Text(_) => {}
+            })?;
+            out.usage = add(out.usage, reply.usage);
+            text = math::plain(reply.message.text.trim());
+            if reply.stop == Stop::Cancelled {
+                out.cancelled = true;
+                screen.say(&text);
+                talk.messages.push(Message::user(ask.text));
+                talk.messages.push(Message::assistant(if text.is_empty() {
+                    "(The learner stopped this answer.)".into()
+                } else {
+                    text
+                }));
+                return Ok(());
+            }
+            let invented = gate::invented(&text, &known);
+            let problems = self.problems(&text);
+            if !self.parts.checks
+                || reply.stop == Stop::Done
+                    && invented.is_empty()
+                    && problems.is_empty()
+                    && gate::has_result(&text, &all)
+            {
+                break;
+            }
+            // A small model defends what it wrote, so the refused answer goes, and the question comes again with what to mind.
+            let problems =
+                if problems.is_empty() { String::new() } else { format!(" A check found: {}.", problems.join(". ")) };
+            prompt = format!(
+                "{asked}\n\nDo not work anything out again. Repeat the result from the note that fits the question, with its unit.{problems}"
+            );
+            if round == REFUSALS {
+                // The number is known, and only the words of the model are wrong. So they go, and the number stays.
+                let n = &notes[0];
+                text =
+                    format!("The model did not explain this well, so here is what the program worked out. {}", n.text);
+                if let Some(a) = &n.answer {
+                    let _ = write!(text, "\n\nAnswer: {a}");
+                }
+            }
+        }
+        screen.say(&text);
+        // Only the notes that the answer uses are its grounds.
+        let uses = |n: &&notes::Note| gate::has_result(&text, &results(n));
+        let used: Vec<_> = notes.iter().filter(uses).flat_map(|n| n.facts.clone()).collect();
+        out.facts.extend(used);
+        out.last.clone_from(&text);
+        talk.messages.push(Message::user(asked));
+        talk.messages.push(Message::assistant(text));
+        self.ground(screen, out);
+        let k = self.tools.knowledge();
+        let topics = k.concepts_in(ask.text);
+        let titles = topics.iter().filter_map(|n| k.graph().nodes.get(*n as usize)).map(|n| n.title.clone());
+        self.meet(titles.collect());
+        Ok(())
+    }
+
+    /// Lets a small model point at a declaration. It reads a list well and copies a long name badly.
+    #[allow(clippy::too_many_arguments)]
+    fn pick(
+        &self,
+        chat: &dyn Chat,
+        talk: &mut Conversation,
+        ask: &Ask,
+        found: &[notes::Named],
+        cancel: &Cancel,
+        screen: &mut Screen,
+        out: &mut Answer,
+    ) -> Result<(), Problem> {
+        let list: String = found.iter().zip(1..).map(|(n, i)| format!("{i}. {}: {}\n", n.name, n.text)).collect();
+        let (name, args) = ("find_knowledge".to_owned(), json!({"question": ask.text}));
+        screen.host.on(Event::ToolStarted { id: LOOK.into(), name, title: "Look in the library".into(), args });
+        screen.host.on(Event::ToolEnded { id: LOOK.into(), ok: true, text: list.clone(), place: None });
+        let prompt = format!(
+            "{list}\nQuestion: {}\n\nWhich of these {} answers the question? Write only its number, or 0 if none does.",
+            ask.text,
+            found.len()
+        );
+        let req = ChatRequest {
+            messages: vec![Message::system(MATCH), Message::user(prompt)],
+            tools: vec![],
+            thinking: Thinking::Quick,
+            reasoning_limit: None,
+            max_tokens: 12,
+        };
+        let reply = chat.chat(&req, cancel, &mut |d| {
+            if let Delta::Reading(a, b) = d {
+                screen.host.on(Event::Reading(a, b));
+            }
+        })?;
+        out.usage = add(out.usage, reply.usage);
+        out.cancelled = reply.stop == Stop::Cancelled;
+        let n = gate::numbers(&reply.message.text).first().map_or(0, |n| n.1 as usize);
+        let text = match n.checked_sub(1).and_then(|i| found.get(i)) {
+            Some(n) => format!("The library has `{}`. {}", n.name, n.text),
+            None => {
+                let near: Vec<_> = found.iter().take(3).map(|n| format!("`{}`", n.name)).collect();
+                format!("I found no declaration that answers this. The nearest ones are {}.", near.join(", "))
+            }
+        };
+        screen.say(&text);
+        out.last.clone_from(&text);
+        talk.messages.push(Message::user(ask.text));
+        talk.messages.push(Message::assistant(text));
+        self.ground(screen, out);
+        Ok(())
+    }
+
+    /// Ends an answer with what it rests on.
+    fn ground(&self, screen: &mut Screen, out: &Answer) {
+        if self.parts.checks && !out.cancelled {
             let text = check::grounds(&out.last, &out.facts, self.tools.knowledge().library(), screen.host.links());
             screen.say(&format!("---\n**What this rests on**\n{text}"));
         }
+    }
+
+    /// Counts the topics that the learner asked about.
+    fn meet(&self, topics: Vec<String>) {
         self.learn(|l| {
             for t in topics.into_iter().take(3) {
                 *l.topics.entry(t).or_default() += 1;
             }
         });
-        Ok(())
     }
 
     /// What is wrong with an answer, in words for the model and the learner.

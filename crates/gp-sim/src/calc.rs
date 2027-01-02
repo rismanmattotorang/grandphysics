@@ -86,9 +86,15 @@ fn plain(s: &str) -> String {
     let mut raised = false;
     let mut s = s.trim_matches(['`', '$', ' ', '\n']).to_owned();
     // `Real.pi` is how the library writes it, and `math.pi` how Python does.
-    for (from, to) in
-        [("**", "^"), ("Real.", ""), ("math.", ""), ("np.", ""), ("arcsin", "asin"), ("arccos", "acos"), ("arctan", "atan")]
-    {
+    for (from, to) in [
+        ("**", "^"),
+        ("Real.", ""),
+        ("math.", ""),
+        ("np.", ""),
+        ("arcsin", "asin"),
+        ("arccos", "acos"),
+        ("arctan", "atan"),
+    ] {
         s = s.replace(from, to);
     }
     for c in s.chars() {

@@ -6,8 +6,11 @@ pub mod acp;
 pub mod agent;
 pub mod check;
 pub mod eval;
+mod gate;
 mod math;
 pub mod memory;
+mod notes;
+mod quantities;
 pub mod tools;
 
 pub use agent::{Agent, Answer, Ask, COMMANDS, Event, Host, Parts};

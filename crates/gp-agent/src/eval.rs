@@ -29,6 +29,9 @@ pub struct Run {
     pub params: Params,
     pub t: f64,
     pub reading: String,
+    /// The question asks for a percentage, and the simulation gives a fraction.
+    #[serde(default)]
+    pub percent: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -43,6 +46,9 @@ pub struct Question {
     pub value: Option<String>,
     pub tolerance: Option<f64>,
     pub choice: Option<char>,
+    /// Without letters to choose from: words that a right answer has, and words that it has not, separated by `|`.
+    pub right: Option<String>,
+    pub wrong: Option<String>,
     pub run: Option<Run>,
     /// Any of these names is right.
     #[serde(default)]
@@ -61,12 +67,13 @@ impl Question {
         }
         let r = self.run.as_ref()?;
         let s = gp_sim::sample(gp_sim::Source::Id(&r.scene), &r.params, r.t).ok()?;
-        s.readouts.iter().find(|x| x.label == r.reading).map(|x| x.value)
+        s.readouts.iter().find(|x| x.label == r.reading).map(|x| if r.percent { 100.0 * x.value } else { x.value })
     }
 
     fn prompt(&self) -> String {
         let last = match self.kind {
-            Topic::Choice => "the letter",
+            Topic::Choice if self.choice.is_some() => "the letter",
+            Topic::Choice => "one word",
             Topic::Library => "the name",
             _ => "the number",
         };
@@ -81,6 +88,14 @@ impl Question {
         let end = if line.trim().is_empty() { text.trim().lines().last().unwrap_or("") } else { line };
         match self.kind {
             Topic::Library => self.names.iter().any(|n| end.contains(n.as_str())),
+            Topic::Choice if self.choice.is_none() => {
+                let end = end.to_lowercase();
+                let words: Vec<&str> = end.split(|c: char| !c.is_alphanumeric()).collect();
+                let has = |list: &Option<String>| {
+                    list.iter().flat_map(|l| l.split('|')).any(|w| words.iter().any(|x| x.starts_with(w)))
+                };
+                has(&self.right) && !has(&self.wrong)
+            }
             Topic::Choice => {
                 let first = |s: &str| s.trim_start_matches(|c: char| !c.is_alphanumeric()).chars().next();
                 // "The answer is (C) ..." leaves no doubt either.
@@ -129,6 +144,20 @@ impl Host for Notebook {
     }
 }
 
+/// What the program tells a small model before the model reads the question, and whether it has the right answer.
+pub fn prepared(agent: &Agent, q: &Question) -> Option<(bool, String)> {
+    let prompt = q.prompt();
+    let named = crate::notes::named(&agent.tools, &prompt, None, 6);
+    if !named.is_empty() {
+        let list: Vec<_> = named.iter().map(|n| format!("{}: {}", n.name, n.text)).collect();
+        return Some((named.iter().any(|n| q.names.contains(&n.name)), list.join("\n")));
+    }
+    let results = crate::notes::results(&agent.tools, &prompt, None);
+    let first = results.first()?;
+    let right = first.answer.as_ref().is_some_and(|a| q.grade(&format!("Answer: {a}")));
+    Some((right, results.iter().map(|n| n.text.as_str()).collect::<Vec<_>>().join("\n")))
+}
+
 /// Asks one question in a fresh conversation.
 pub fn ask(agent: &Agent, chat: &dyn Chat, settings: &Settings, q: &Question) -> Result<Row, Problem> {
     let mut talk = Conversation::new("eval".into(), ".".into());
@@ -160,6 +189,9 @@ mod tests {
         for q in &all {
             match q.kind {
                 Topic::Number | Topic::Simulation => assert!(q.number().is_some_and(f64::is_finite), "{}", q.id),
+                Topic::Choice if q.choice.is_none() => {
+                    assert!(q.right.is_some() && q.wrong.is_some() && !q.grade("Answer: both"), "{}", q.id);
+                }
                 Topic::Choice => assert!(q.choice.is_some_and(|c| q.question.contains(&format!("({c})"))), "{}", q.id),
                 Topic::Library => assert!(!q.names.is_empty(), "{}", q.id),
             }

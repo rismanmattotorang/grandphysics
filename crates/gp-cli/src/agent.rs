@@ -98,6 +98,12 @@ pub struct Eval {
     no_tools: bool,
     #[arg(long)]
     no_checks: bool,
+    /// Let a local model work out every number itself.
+    #[arg(long)]
+    no_results: bool,
+    /// Only show what the program works out before a local model reads each question. This needs no model.
+    #[arg(long)]
+    prepared: bool,
     /// Most tokens of reasoning for a local model.
     #[arg(long)]
     thoughts: Option<usize>,
@@ -110,6 +116,15 @@ pub struct Eval {
 
 pub fn measure(root: &Path, a: Eval) -> Result<()> {
     ensure!(matches!(a.split.as_str(), "dev" | "test" | "all"), "--split is dev, test or all");
+    if a.prepared {
+        let agent = Agent::new(root.to_owned());
+        for q in eval::questions().iter().filter(|q| a.split == "all" || q.split == a.split) {
+            if let Some((right, text)) = eval::prepared(&agent, q) {
+                println!("{} {}\n  {}\n{text}\n", q.id, if right { "right" } else { "WRONG" }, q.question);
+            }
+        }
+        return Ok(());
+    }
     let settings = a.with.settings()?;
     let chat = gp_ai::connect(&settings)?;
     let mut agent = Agent::new(root.to_owned());
@@ -117,6 +132,7 @@ pub fn measure(root: &Path, a: Eval) -> Result<()> {
         evidence: !a.bare && !a.no_evidence,
         tools: !a.bare && !a.no_tools,
         checks: !a.bare && !a.no_checks,
+        results: !a.bare && !a.no_results,
         thoughts: a.thoughts,
     };
     if chat.is_cloud() {

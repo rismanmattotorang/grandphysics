@@ -115,6 +115,7 @@ impl Room {
 #[test]
 fn a_question_goes_through_a_tool_to_an_answer_with_grounds() {
     let mut r = Room::new("tool");
+    r.agent.parts.results = false;
     let chat = Script::new(
         true,
         vec![call("calculate", json!({"formula": "2*pi*sqrt(2/9.81)"})), say("The period is $T \\approx 2.84$ s.")],
@@ -135,6 +136,27 @@ fn a_question_goes_through_a_tool_to_an_answer_with_grounds() {
     let second = chat.asked(2);
     assert_eq!((&second.messages[0], &second.tools), (&first.messages[0], &first.tools));
     assert!(second.messages.last().unwrap().text.contains("simple-pendulum"), "a short question keeps its subject");
+}
+
+#[test]
+fn a_small_model_explains_what_the_program_worked_out() {
+    let q = "What is the period of a pendulum of 2 m?";
+    let mut r = Room::new("worked");
+    let chat = Script::new(true, vec![say("It takes 3.9 s."), say("The pendulum needs 2.84 s for one swing.")]);
+    let a = r.ask(&chat, q).unwrap();
+    // The learner never sees the number that the model made up.
+    assert!(a.text.starts_with("The pendulum needs 2.84 s") && !a.text.contains("3.9"), "{}", a.text);
+    assert!(a.text.contains("**Calculated:**") || a.text.contains("**Simulated:**"), "{}", a.text);
+    let asked = chat.asked(0);
+    assert!(asked.tools.is_empty() && asked.messages[1].text.contains("the result is 2.8"), "{:?}", asked.messages);
+    // When the model never gets it right, its words go and the number stays.
+    let chat = Script::new(true, (0..3).map(|i| say(&format!("It takes {}.7 s.", i + 5))).collect());
+    let a = r.ask(&chat, q).unwrap();
+    assert!(a.text.contains("what the program worked out") && a.text.contains("Answer: 2.8"), "{}", a.text);
+    // A large model decides for itself.
+    let chat = Script::new(false, vec![say("About 2.84 s.")]);
+    r.ask(&chat, q).unwrap();
+    assert!(!chat.asked(0).tools.is_empty());
 }
 
 #[test]

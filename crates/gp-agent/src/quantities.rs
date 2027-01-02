@@ -27,6 +27,8 @@ const UNITS: &[(&str, f64, &str)] = &[
     ("kg", 1.0, "kg"),
     ("kilograms", 1.0, "kg"),
     ("kilogram", 1.0, "kg"),
+    ("milligrams", 1e-6, "kg"),
+    ("mg", 1e-6, "kg"),
     ("grams", 1e-3, "kg"),
     ("gram", 1e-3, "kg"),
     ("g", 1e-3, "kg"),
@@ -62,6 +64,7 @@ const UNITS: &[(&str, f64, &str)] = &[
     ("year", 1.0, "yr"),
     ("yr", 1.0, "yr"),
     ("Gyr", 1e9, "yr"),
+    ("days", 1.0 / 365.25, "yr"),
     ("hours", 3600.0, "s"),
     ("hour", 3600.0, "s"),
     ("minutes", 60.0, "s"),
@@ -77,6 +80,9 @@ const UNITS: &[(&str, f64, &str)] = &[
     ("centimeters", 1e-2, "m"),
     ("millimetres", 1e-3, "m"),
     ("millimeters", 1e-3, "m"),
+    ("microseconds", 1e-6, "s"),
+    ("µs", 1e-6, "s"),
+    ("μs", 1e-6, "s"),
     ("nanometres", 1e-9, "m"),
     ("nanometers", 1e-9, "m"),
     ("metres", 1.0, "m"),
@@ -130,6 +136,8 @@ const UNITS: &[(&str, f64, &str)] = &[
     ("C", 1.0, "C"),
     ("tesla", 1.0, "T"),
     ("T", 1.0, "T"),
+    ("moles", 1.0, "mol"),
+    ("mole", 1.0, "mol"),
     ("mol", 1.0, "mol"),
     ("times the speed of light", 1.0, "c"),
     ("of the speed of light", 1.0, "c"),
@@ -178,6 +186,7 @@ const SPOKEN: &[(&str, f64)] = &[
 ];
 
 fn quantities(question: &str) -> Vec<Quantity> {
+    let question = &with_air(question);
     let mut out = vec![];
     let mut add = |begin: usize, end: usize, value: f64, kind: &'static str| {
         let (before, after) = (&question[..begin], &question[end..]);
@@ -212,9 +221,15 @@ fn quantities(question: &str) -> Vec<Quantity> {
     let low = question.to_lowercase();
     if low.len() == question.len() {
         for (w, v) in SPOKEN {
-            if let Some(i) = low.find(w) {
+            if let Some(i) = low.find(w).filter(|i| !low[*i..].starts_with("half-life")) {
                 add(i, i + w.len(), *v, "");
             }
+        }
+    }
+    for (w, v) in [("two", 2.0), ("three", 3.0), ("four", 4.0), ("five", 5.0)] {
+        // "Two moles" is an amount. "Two charges" counts things.
+        if let Some(i) = low.find(&format!("{w} mole")) {
+            add(i, i + w.len() + 5, v, "mol");
         }
     }
     // "Squeezed to one tenth of its volume" is a factor of ten.
@@ -273,6 +288,12 @@ fn fill(slots: &[Slot], found: &[Quantity]) -> HashMap<String, f64> {
                 .count() as i32;
             let order =
                 (label.contains("first") && first(found, j) || label.contains("secon") && !first(found, j)) as i32;
+            let same = || found.iter().filter(|o| o.kind == k).map(|o| o.value);
+            let order = order
+                + (rivals == 2
+                    && all == 2
+                    && (label.contains("cold") && same().all(|v| q.value <= v)
+                        || label.contains("hot") && same().all(|v| q.value >= v))) as i32;
             let alone = (!k.is_empty() && rivals == 1 && all == 1) as i32;
             // A bare number fits only what it is named after.
             let score = 8 * named as i32 + 2 * shared + 2 * order + alone;
@@ -364,7 +385,7 @@ impl Formula {
 }
 
 /// How often each word appears in the list, so that rare words decide.
-fn rank(question: &str, least: f64) -> Vec<&'static Formula> {
+fn rank(question: &str, least: f64, fits: impl Fn(&Formula) -> bool) -> Vec<&'static Formula> {
     static SHARE: OnceLock<HashMap<String, f64>> = OnceLock::new();
     let of = |f: &Formula| -> HashSet<String> {
         words(&format!("{} {}", f.name, f.words)).iter().map(|w| stem(w)).collect()
@@ -382,6 +403,7 @@ fn rank(question: &str, least: f64) -> Vec<&'static Formula> {
     let asked: HashSet<String> = words(question).iter().filter(|w| w.len() > 2).map(|w| stem(w)).collect();
     let mut found: Vec<(f64, &Formula)> = formulas()
         .iter()
+        .filter(|f| fits(f))
         .map(|f| (of(f).intersection(&asked).map(|w| weight[w]).sum::<f64>(), f))
         .filter(|(s, _)| *s > least)
         .collect();
@@ -402,9 +424,31 @@ fn wanted(question: &str) -> Vec<(&str, f64, &'static str)> {
     out
 }
 
+/// What people say for a quantity when they compare two things.
+const SAME: &[(&str, &str)] = &[
+    ("length", "long"),
+    ("speed", "fast"),
+    ("distance", "far"),
+    ("mass", "heavy"),
+    ("temperature", "hot"),
+    ("height", "high"),
+];
+
+/// Light that comes from air comes from an index of 1, which few questions say.
+fn with_air(question: &str) -> String {
+    if question.contains("index") && !question.contains("air (") {
+        question.replacen("from air ", "from air (index 1.0) ", 1)
+    } else {
+        question.to_owned()
+    }
+}
+
 /// The factor in "four times as long", "doubles" or "from 300 K to 1200 K".
-fn multiple(question: &str, found: &[Quantity]) -> Option<f64> {
-    let low = question.to_lowercase();
+///
+/// The kind is empty when the words give the factor, and otherwise the kind of the two numbers.
+fn multiple(question: &str, found: &[Quantity]) -> Option<(f64, &'static str)> {
+    // The options of a choice have factors too.
+    let low = question.split("(A)").next().unwrap_or(question).to_lowercase();
     if !["factor", "fraction", "share", "how many times", "times as", "what happens"].iter().any(|w| low.contains(w)) {
         return None;
     }
@@ -426,16 +470,16 @@ fn multiple(question: &str, found: &[Quantity]) -> Option<f64> {
         ("eight times", 8.0),
     ];
     if let Some(x) = spoken.iter().chain(&more).find(|(w, _)| low.contains(w)) {
-        return Some(x.1);
+        return Some((x.1, ""));
     }
     if let Some(q) = found
         .iter()
         .find(|q| q.kind.is_empty() && q.near.iter().any(|w| matches!(w.as_str(), "times" | "multiplied" | "factor")))
     {
-        return Some(q.value);
+        return Some((q.value, ""));
     }
     match found {
-        [a, b] if a.kind == b.kind && a.value != 0.0 => Some(b.value / a.value),
+        [a, b] if a.kind == b.kind && a.value != 0.0 => Some((b.value / a.value, a.kind)),
         _ => None,
     }
 }
@@ -459,31 +503,33 @@ pub fn wants(question: &str) -> Wants {
         Wants::Name
     } else if multiple(question, &found).is_some() {
         Wants::Factor
-    } else if (!found.is_empty() || !wanted(question).is_empty())
-        && has(&[
-            "how long",
-            "how much",
-            "how many",
-            "how far",
-            "how fast",
-            "how old",
-            "how wide",
-            "how high",
-            "how large",
-            "how big",
-            "how hot",
-            "what is the",
-            "what is its",
-            "what are the",
-            "at which",
-            "which angle",
-            "what temperature",
-            "calculate",
-            "compute",
-            "find the",
-            "what speed",
-            "what force",
-        ])
+    } else if (!found.is_empty() && !wanted(question).is_empty())
+        || (!found.is_empty() || !wanted(question).is_empty())
+            && has(&[
+                "how long",
+                "how much",
+                "how many",
+                "how far",
+                "how fast",
+                "how old",
+                "how wide",
+                "how high",
+                "how large",
+                "how big",
+                "how hot",
+                "what is the",
+                "what is its",
+                "what are the",
+                "at which",
+                "which angle",
+                "what temperature",
+                "calculate",
+                "compute",
+                "find the",
+                "what speed",
+                "what force",
+                "percentage",
+            ])
     {
         Wants::Number
     } else {
@@ -500,6 +546,8 @@ pub struct Note {
     pub value: Option<(f64, &'static str)>,
     /// How many numbers of the question went into it.
     pub used: usize,
+    /// The result with its unit, as the question wants it.
+    pub shown: Option<String>,
 }
 
 /// Formulas that fit the question, with its numbers put in where they fit.
@@ -510,8 +558,30 @@ pub fn worked(question: &str, most: usize) -> Vec<Note> {
     let found = quantities(question);
     let factor = multiple(question, &found);
     let asked = wanted(question);
+    let low = words(question);
+    // What the question changes, by the kind of its two numbers or by a word.
+    let changed = |v: &Var, kind: &str| {
+        if kind.is_empty() {
+            words(&v.label).iter().any(|w| {
+                // "Four times as long" changes the length.
+                let other = SAME.iter().find(|s| s.0 == w).map_or("", |s| s.1);
+                w.len() > 3 && low.iter().any(|l| l == w || l == other)
+            })
+        } else {
+            unit_at(&v.unit).is_some_and(|u| u.1 == kind)
+        }
+    };
+    // A formula for a speed does not answer a question for a time.
+    let fits = |f: &Formula| {
+        let kind = unit_at(&f.unit).filter(|u| u.2 == f.unit.len()).map(|u| u.1);
+        factor.is_some()
+            || asked.is_empty()
+            || kind.map_or(!f.unit.is_empty(), |k| asked.iter().any(|a| a.2 == k))
+            // Megawatts for each square metre.
+            || f.unit.strip_suffix("/m²").and_then(unit_at).is_some_and(|u| asked.iter().any(|a| a.2 == u.1))
+    };
     let mut out: Vec<(bool, Note)> = vec![];
-    for f in rank(question, least).into_iter().take(most + 2) {
+    for f in rank(question, least, fits).into_iter().take(most + 2) {
         let vars = f.sorted();
         let meaning: Vec<_> = vars
             .iter()
@@ -525,24 +595,26 @@ pub fn worked(question: &str, most: usize) -> Vec<Note> {
             .collect();
         let mut text = format!("Formula. {}: {}, where {}.", f.name, f.formula, meaning.join(", "));
         let mut result = vec![];
-        let (mut value, mut used) = (None, 0);
-        if let Some(x) = factor {
-            // Only what the question changes, when it says so by name.
-            let low = words(question);
-            let changed = |v: &Var| words(&v.label).iter().any(|w| w.len() > 3 && low.contains(w));
-            let any = vars.iter().any(|(_, v)| changed(v));
+        let (mut value, mut used, mut answer) = (None, 0, None);
+        if let Some((x, kind)) = factor {
             // The same place has the same gravity, unless the question says otherwise.
             let still = |k: &str| k == "gravity" && !low.iter().any(|w| w == "gravity" || w == "planet" || w == "moon");
             let goes: Vec<_> = vars
                 .iter()
-                .filter(|(k, v)| (!any || changed(v)) && !still(k))
+                .filter(|(k, v)| changed(v, kind) && !still(k))
                 .filter_map(|(k, v)| {
                     let p = f.power(k)?;
                     let name = v.label.split(',').next().unwrap_or(k);
-                    result.push((format!("{}^{}", short(x), if p < 0.0 { format!("({})", short(p)) } else { short(p) }), x.powf(p)));
+                    result.push((
+                        format!("{}^{}", short(x), if p < 0.0 { format!("({})", short(p)) } else { short(p) }),
+                        x.powf(p),
+                    ));
                     Some(format!("{} times the {name} gives {} times the result", short(x), short(x.powf(p))))
                 })
                 .collect();
+            if let ([_], [(_, y)]) = (&goes[..], &result[..]) {
+                answer = Some(format!("{} times", short(*y)));
+            }
             if !goes.is_empty() {
                 text += &format!(" So {}.", goes.join(", and "));
             }
@@ -551,7 +623,6 @@ pub fn worked(question: &str, most: usize) -> Vec<Note> {
             let mut values = fill(&slots, &found);
             used = values.len();
             for (var, by_word) in &f.choices {
-                let low = words(question);
                 let fits = by_word.iter().filter(|(_, w)| w.split(' ').any(|w| low.iter().any(|l| l == w)));
                 if let [(value, _)] = fits.collect::<Vec<_>>()[..] {
                     values.insert(var.clone(), value.parse().unwrap_or(f64::NAN));
@@ -573,6 +644,9 @@ pub fn worked(question: &str, most: usize) -> Vec<Note> {
                 let put: Vec<_> = vars.iter().map(|(k, _)| format!("{k} = {}", short(values[*k]))).collect();
                 value = Some(unit_at(&f.unit).filter(|u| u.2 == f.unit.len()).map_or((y, ""), |u| (y * u.0, u.1)));
                 let mut shown = format!("{} {}", short(y), f.unit).trim().to_owned();
+                if f.unit.is_empty() && question.to_lowercase().contains("percent") {
+                    shown = format!("{} %", short(100.0 * y));
+                }
                 // One number only. Given two, a small model takes the wrong one.
                 if let Some(whole) = f.unit.strip_suffix("/m²")
                     && let Some((size, kind, _)) = unit_at(whole)
@@ -586,10 +660,11 @@ pub fn worked(question: &str, most: usize) -> Vec<Note> {
                     shown = format!("{} {name}", short(y * size / other));
                 }
                 text += &format!(" With {} the result is {shown}.", put.join(", "));
+                answer = Some(shown);
                 result.push((format!("{}; {}", put.join("; "), f.formula), y));
             }
         }
-        out.push((result.is_empty(), Note { text, worked: result, value, used }));
+        out.push((result.is_empty(), Note { text, worked: result, value, used, shown: answer }));
     }
     // What could be worked out fits the question better.
     out.sort_by_key(|n| n.0);
@@ -603,6 +678,8 @@ pub struct Measured {
     /// The question asks for a reading by its name, and no slider had to be guessed.
     pub exact: bool,
     pub used: usize,
+    /// The one reading that the question asks for by its name.
+    pub shown: Option<String>,
     set: String,
     /// Each reading in words, in SI units, and its kind.
     readings: Vec<(String, f64, &'static str)>,
@@ -680,7 +757,11 @@ pub fn measured(question: &str, spec: &SceneSpec) -> Option<Measured> {
     let question = question.to_lowercase();
     let named: Vec<_> = shown
         .iter()
-        .filter(|(r, _)| r.label.contains(' ') && question.contains(&r.label.to_lowercase()))
+        .filter(|(r, _)| {
+            // One word such as "period" names a reading only when the unit fits too.
+            let fits = || unit_at(&r.unit).is_some_and(|u| asked.iter().any(|a| a.2 == u.1));
+            question.contains(&r.label.to_lowercase()) && (r.label.contains(' ') || fits())
+        })
         .cloned()
         .collect();
     let by_name = !named.is_empty();
@@ -693,6 +774,7 @@ pub fn measured(question: &str, spec: &SceneSpec) -> Option<Measured> {
     });
     let readings: Vec<_> = readings.collect();
     let shown: Vec<_> = shown.into_iter().map(|s| s.1).collect();
+    let answer = shown.first().filter(|_| by_name && shown.len() == 1).cloned();
     if shown.is_empty() {
         return None;
     }
@@ -706,7 +788,7 @@ pub fn measured(question: &str, spec: &SceneSpec) -> Option<Measured> {
     let kept = if left.is_empty() { String::new() } else { format!(" ({} by default)", left.join(", ")) };
     let set = format!("With {}{kept}", put.join(", "));
     let text = format!("{set} it shows: {}.", shown.join("; "));
-    Some(Measured { exact: by_name && left.is_empty(), params, text, used, set, readings })
+    Some(Measured { exact: by_name && left.is_empty(), params, text, used, shown: answer, set, readings })
 }
 
 #[cfg(test)]
@@ -739,17 +821,16 @@ mod tests {
             "A lens has a focal length of 20 cm and the object is 60 cm away. Where is the image, in centimetres?",
         );
         assert!(t.contains("is 30 centimetres"), "{t}");
-        let t = note("The radius of a circular orbit doubles. By what factor does the speed of the satellite change?");
         let u = note(
             "Light goes into diamond (index 2.4) from air (index 1.0) at 30 degrees from the normal. What is the angle of refraction?",
         );
         assert!(u.contains("n1 = 1, w = 30, n2 = 2.4"), "{u}");
-        assert!(u.contains("result is 12.025 °"), "{u}");
+        assert!(u.contains("result is 12.0247 °"), "{u}");
         let t =
             note("Argon at 200 K is compressed to one eighth of its volume, adiabatically. What is its temperature?");
         assert!(t.contains("is 800 K"), "{t}");
         let t = note("The radius of a circular orbit doubles. By what factor does the speed of the satellite change?");
-        assert!(t.contains("2 times the radius of the orbit gives 0.70711 times"), "{t}");
+        assert!(t.contains("2 times the radius of the orbit gives 0.707107 times"), "{t}");
     }
 
     #[test]
