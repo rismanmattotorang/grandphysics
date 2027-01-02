@@ -699,7 +699,13 @@ unsafe fn wide_k<const Q5: bool>(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
             };
             let codes = |j: usize| crate::avx512::join(q4l[j], q4h[j]);
             let codes = [codes(0), codes(1), codes(2), codes(3)];
-            crate::avx512::sums(&codes, &[scale(0), scale(1), scale(2), scale(3)], acts, sb, &mut sums);
+            crate::avx512::sums(
+                &codes,
+                &[scale(0), scale(1), scale(2), scale(3)],
+                acts,
+                sb,
+                &mut sums,
+            );
         } else {
             for (t, sumi) in (0..n).step_by(TILE).zip(sums.chunks_exact_mut(TILE)) {
                 let sumi = sumi.try_into().unwrap();
@@ -787,7 +793,13 @@ unsafe fn wide_q6_k(w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
             let code = |j: usize| crate::avx512::join(codes[2 * j], codes[2 * j + 1]);
             let scale = |j: usize| crate::avx512::join_scales(scales[2 * j], scales[2 * j + 1]);
             let codes = [code(0), code(1), code(2), code(3)];
-            crate::avx512::sums(&codes, &[scale(0), scale(1), scale(2), scale(3)], acts, sb, &mut sums);
+            crate::avx512::sums(
+                &codes,
+                &[scale(0), scale(1), scale(2), scale(3)],
+                acts,
+                sb,
+                &mut sums,
+            );
         } else {
             for (t, sumi) in (0..n).step_by(TILE).zip(sums.chunks_exact_mut(TILE)) {
                 let sumi = sumi.try_into().unwrap();

@@ -29,6 +29,8 @@ pub mod lbq;
 pub mod model;
 pub mod offload;
 // grandphysics: kernels for 64-bit ARM.
+#[cfg(target_arch = "x86_64")]
+mod avx512;
 #[cfg(target_arch = "aarch64")]
 pub mod neon;
 pub mod pool;
@@ -38,8 +40,6 @@ pub mod safetensors;
 pub mod sample;
 pub mod serve;
 pub mod session;
-#[cfg(target_arch = "x86_64")]
-mod avx512;
 #[cfg(target_arch = "x86_64")]
 pub mod simd;
 pub mod suffix;

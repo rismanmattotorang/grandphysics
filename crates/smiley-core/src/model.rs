@@ -956,18 +956,27 @@ impl Model {
         }
         fn of<'a>(g: &'a Gguf, w: &Linear) -> Option<Matrix<'a>> {
             let Linear::Dense(t) = w else { return None };
-            Some(Matrix { kind: t.kind, width: t.dims[0] as usize, rows: t.dims[1] as usize, bytes: g.bytes(t) })
+            Some(Matrix {
+                kind: t.kind,
+                width: t.dims[0] as usize,
+                rows: t.dims[1] as usize,
+                bytes: g.bytes(t),
+            })
         }
         let mut matrices = Vec::with_capacity(7);
         for w in [&l.wq, &l.wk, &l.wv, &l.wo, &l.gate, &l.up, &l.down] {
             matrices.push(of(&self.g, w)?);
         }
-        Some(LayerWeights { norms: [self.vector(&l.attn_norm), self.vector(&l.ffn_norm)], matrices })
+        Some(LayerWeights {
+            norms: [self.vector(&l.attn_norm), self.vector(&l.ffn_norm)],
+            matrices,
+        })
     }
 
     // grandphysics: the norm that runs between two passes over the layers, when this model has one.
     pub fn between_passes(&self) -> Option<Vec<f32>> {
-        (self.loop_norm && self.layers.len() < self.cfg.n_layer).then(|| self.vector(&self.out_norm))
+        (self.loop_norm && self.layers.len() < self.cfg.n_layer)
+            .then(|| self.vector(&self.out_norm))
     }
 
     // grandphysics: how many layers the file holds.
@@ -1665,7 +1674,9 @@ impl Model {
         // the same cache, so what follows does not know. When it fails, the layers run here.
         let t_layers = Instant::now();
         let mut offloaded = false;
-        if let (Caches::Shared(kv), Some(off), true) = (&mut *caches, &mut st8.offload, st8.tap_layers.is_empty()) {
+        if let (Caches::Shared(kv), Some(off), true) =
+            (&mut *caches, &mut st8.offload, st8.tap_layers.is_empty())
+        {
             offloaded = off.run(kv, nb, &mut st8.x[..nb * c.d_model], positions[0]);
         }
 

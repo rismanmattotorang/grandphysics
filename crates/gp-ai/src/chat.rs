@@ -168,12 +168,8 @@ fn local(s: &Settings) -> Result<Box<dyn Chat>> {
     }
     let store = Store::default();
     let spec = local_choice(s, &store)?;
-    let config = EngineConfig {
-        threads: s.local.threads,
-        context: s.local.context,
-        gpu: s.local.gpu,
-        ..Default::default()
-    };
+    let config =
+        EngineConfig { threads: s.local.threads, context: s.local.context, gpu: s.local.gpu, ..Default::default() };
     let engine = LocalEngine::open(&store.path(spec), config).map_err(|e| {
         Problem::new(Kind::NoModel, format!("{} could not be opened ({e:#}). Remove and download it again.", spec.name))
     })?;

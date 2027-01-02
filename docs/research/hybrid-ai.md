@@ -109,6 +109,24 @@ The harness is the program around the model: what it is shown, which tools it ma
 
 ## Acceleration
 
-Smiley Core has no GPU code. A learner with an NVIDIA, AMD or Apple GPU can run a local server such as Ollama, LM Studio or llama.cpp, and GrandPhysics uses it like a local model: no key, and nothing leaves the machine. The container has no GPU, so this path is tested against a server on the CPU only.
+Reading a prompt is arithmetic, and writing an answer is memory traffic. The engine treats them apart.
 
-Next step for the engine: GPU kernels through `wgpu`, which `gp-compute` uses already.
+**The processor** reads a prompt in chunks of 64 tokens, so each weight is unpacked once for all of them. On processors with AVX-512 VNNI the inner step is two instructions for 64 weights instead of six (`smiley-core/src/avx512.rs`). Every result is the same to the last bit.
+
+**A graphics processor** can read prompts through Vulkan, Metal or Direct3D 12 (`gp-local/src/gpu.rs`). It runs every layer in the same 8-bit arithmetic and returns the keys and values to the processor's cache. The processor then writes the answer. That division has three reasons:
+
+- Most of a question to this assistant is reading: evidence, results and rules are long, and answers are short.
+- Nothing else in the engine changes, so sampling, tool calls and the store of conversations need no second version.
+- A device that fails costs one chunk. The processor reads that chunk again and goes on.
+
+The engine gives one chunk to each of the two, compares the times, and keeps the faster one. The first answer never waits, because the weights move to the device in the background.
+
+| Check | Result |
+|---|---|
+| Weights in the device's form against the decoder of the format | Equal, for Q4_K, Q5_K and Q6_K |
+| MiniCPM5 1B, software driver against processor, first layer | 2.5e-7 apart |
+| The same, probabilities of the next token | Divergence 0.004. The processor differs from itself by 0.006 when each input moves by one part in a million, because the arithmetic has 8 bits |
+| A device lost in the middle of a prompt | The answer is the same as without it |
+| Speed on a real graphics processor | Not measured yet, so the switch is off. Turn it on with `gp ai use local --gpu on` |
+
+Not supported there: models of the Qwen family, which stay on the processor. For large models a local server such as Ollama, LM Studio or llama.cpp is better. GrandPhysics uses it like a local model: no key, and nothing leaves the machine. This path is tested against a server on a processor only.

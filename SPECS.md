@@ -152,7 +152,7 @@ The planner times each backend at 128 and 1,536 bodies, fits setup time and time
 | Device | State |
 |---|---|
 | CPU, one core and many | Done |
-| GPU through wgpu: Vulkan, Metal, Direct3D 12 | Done. Tested with a software driver only. |
+| GPU through wgpu: Vulkan, Metal, Direct3D 12 | Done. Tested on an AMD Radeon Pro 555X through Metal, and with a software driver through Vulkan. |
 | CUDA, ROCm, native Metal | Open, needs the hardware. See [Later](ROADMAP.md#later). |
 | TPU and other accelerators through PJRT | Open, needs access to a TPU |
 

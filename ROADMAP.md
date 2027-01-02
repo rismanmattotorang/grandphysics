@@ -152,7 +152,10 @@ The research is in [`docs/research/hybrid-ai.md`](docs/research/hybrid-ai.md).
 
 - [x] NEON kernels for Apple silicon and other ARM machines, equal to the portable code to the last bit
 - [x] The looped architecture of Nanbeige4.3 3B, compared with llama.cpp
-- [ ] GPU kernels with a tested CPU fallback
+- [x] Prompts read with AVX-512 VNNI on Intel and AMD processors that have it, equal to the AVX2 code to the last bit
+- [x] Prompts read by a graphics processor through Vulkan, Metal or Direct3D 12, with the processor as a tested fallback
+- [ ] The same, timed on real graphics processors. Until then it is off, and `gp ai use local --gpu on` turns it on
+- [ ] The graphics processor for the assistant inside the IDE
 
 ## Later
 
@@ -161,7 +164,7 @@ These need something that development in the cloud cannot supply.
 | Item | Needs |
 |---|---|
 | Signed and notarized macOS application | An Apple developer account |
-| GPU timings, CUDA and ROCm kernels | A machine with the hardware |
+| CUDA and ROCm kernels | A machine with the hardware |
 | TPU backend through PJRT | Access to a TPU |
 | Success rates of AI authors | A budget for model calls |
 | Study with learners | Participants and an approved protocol |

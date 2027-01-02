@@ -72,12 +72,16 @@ unsafe fn tile<const T: usize>(
     let mut acc = [zero; T];
     for j in 0..4 {
         for (t, acc) in acc.iter_mut().enumerate() {
-            let q8 = _mm512_loadu_si512(acts[t].qk.as_ptr().add(sb * 256 + j * 64) as *const __m512i);
+            let q8 =
+                _mm512_loadu_si512(acts[t].qk.as_ptr().add(sb * 256 + j * 64) as *const __m512i);
             *acc = _mm512_dpwssd_epi32(*acc, _mm512_dpbusd_epi32(zero, codes[j], q8), scales[j]);
         }
     }
     for (t, acc) in acc.iter().enumerate() {
-        let (low, high) = (_mm512_castsi512_si256(*acc), _mm512_extracti64x4_epi64::<1>(*acc));
+        let (low, high) = (
+            _mm512_castsi512_si256(*acc),
+            _mm512_extracti64x4_epi64::<1>(*acc),
+        );
         sums[t] = _mm256_add_epi32(low, high);
     }
 }

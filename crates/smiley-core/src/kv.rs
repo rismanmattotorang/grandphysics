@@ -225,7 +225,14 @@ impl KvCache {
     }
 
     // grandphysics: the same, to be written. `advance` has to follow, as after `put`.
-    pub fn stored_mut(&mut self, is_k: bool, layer: usize, head: usize, from: usize, to: usize) -> &mut [u8] {
+    pub fn stored_mut(
+        &mut self,
+        is_k: bool,
+        layer: usize,
+        head: usize,
+        from: usize,
+        to: usize,
+    ) -> &mut [u8] {
         let size = self.head_dim * self.prec.elem();
         let at = self.vec_index(layer, head, 0) * size;
         let buf = if is_k { &mut self.k } else { &mut self.v };

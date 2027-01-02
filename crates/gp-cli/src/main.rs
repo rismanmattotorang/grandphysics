@@ -155,6 +155,12 @@ enum KeyCmd {
     Remove { provider: CloudArg },
 }
 
+#[derive(Clone, Copy, PartialEq, clap::ValueEnum)]
+enum Switch {
+    On,
+    Off,
+}
+
 #[derive(Subcommand)]
 enum AiCmd {
     /// Show which AI is in use, what is ready and which keys exist.
@@ -167,6 +173,9 @@ enum AiCmd {
         /// With `local`: a server on this machine, such as http://127.0.0.1:11434/v1 for Ollama.
         #[arg(long)]
         server: Option<String>,
+        /// With `local`: let the graphics processor read prompts when it is faster, `--gpu on` or `--gpu off`.
+        #[arg(long)]
+        gpu: Option<Switch>,
     },
     /// Manage the keys of cloud providers.
     #[command(subcommand)]
@@ -614,7 +623,9 @@ fn main() -> Result<()> {
         Cmd::Ask { question, with } => agent::ask(&root, &question.join(" "), with),
         Cmd::Ai(cmd) => match cmd {
             AiCmd::Status => models::status(),
-            AiCmd::Use { provider, model, server } => models::choose_ai(provider.cloud(), model, server),
+            AiCmd::Use { provider, model, server, gpu } => {
+                models::choose_ai(provider.cloud(), model, server, gpu.map(|g| g == Switch::On))
+            }
             AiCmd::Key(KeyCmd::Set { provider }) => models::set_key(provider.into()),
             AiCmd::Key(KeyCmd::Test { provider }) => models::test_key(provider.into()),
             AiCmd::Key(KeyCmd::Remove { provider }) => models::remove_key(provider.into()),

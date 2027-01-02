@@ -229,7 +229,9 @@ fn a_wide_batch_equals_its_tiles_to_the_last_bit() {
         let mut w = prng_bytes(0xFACE, row_bytes(fmt, n));
         sane(fmt, &mut w);
         for nb in [5usize, 8, 13, 31, 128] {
-            let mut acts: Vec<QuantAct> = (0..nb).map(|i| activations(n, 77 + i as u64 * 7919)).collect();
+            let mut acts: Vec<QuantAct> = (0..nb)
+                .map(|i| activations(n, 77 + i as u64 * 7919))
+                .collect();
             // The largest numbers that the quantiser can give.
             acts[0].fill(&vec![-3.0; n]);
             acts[1].fill(&vec![3.0; n]);
