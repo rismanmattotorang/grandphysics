@@ -2,17 +2,58 @@
 
 For whoever continues the work, with nothing but this repository. Read `CLAUDE.md` first for the map, commands and rules, then `ROADMAP.md`. Update this note with every push that changes the state.
 
-## State
+## State (2 January 2027, 01:30 UTC)
 
-- `main` is the default branch and holds Phases 0 to 8, done and tested. Each phase is merged when its checks are green, as the owner asked on 1 January 2027.
-- **Hybrid AI** (Phases 7, 8, 9 and 12) is built on branch `claude/project-thread-h8pvju`. The plan and its sources are in `docs/research/hybrid-ai.md`, and the requirements in section 16 of `SPECS.md`.
-  - Phase 7, local AI: `crates/smiley-core` (the engine from Nafs-Aql) and `crates/gp-local` (list of models, machine, downloads, prompts, engine thread), with `gp ask` and `gp ai models|download|verify|remove`.
-  - To try it: `gp ai download`, then `gp ask "How long does a ball fall from 20 m?"`.
-  - To check a new model: add it to `crates/gp-local/models.json` with its revision and checksum, then run `GP_TEST_MODEL=<file> cargo test --release -p gp-local --test model`.
-  - Phase 8, cloud AI and settings: `crates/gp-ai` (`chat.rs` is the interface, `wire_tests.rs` tests every provider against a mock server) and `ide/gp_stage/src/ai_settings.rs`. No provider has been tested with a real key: run `gp ai key set claude`, then `gp ask --provider claude "..."`.
-  - `.github/workflows/local-ai.yml` runs the engine, a real model and the real keychain on macOS and Windows.
-- **Retrieval over a graph of the library** (Phases 10 and 11) is separate work on branch `claude/project-thread-g2zoar`.
-- Pull request 3 updates an old branch only. It is not needed, and the owner can close it.
+`main` holds Phases 0 to 8, 10 and 11, and the vector kernels for ARM machines (pull request 11, merged).
+
+| Pull request | What | State |
+|---|---|---|
+| 9, `claude/project-thread-0qnphv` | IDE packages for Linux, Windows and macOS | Tests pass on all four machines, and the Linux and Windows packages are built. IDE run 53220130909 still builds the two Mac packages and then starts each package and takes a picture (artifacts `window-*`, also as base64 after `PICTURE` in the log). When a Mac picture shows the spring pendulum in the Stage, combine with `main` and merge. |
+| 12, `claude/project-thread-2yqjz8` | The assistant (`crates/gp-agent`), the graph crate (`crates/gp-graph`), and everything below | In progress. All new work goes here. |
+| 3 | Updates an old branch | Not needed. The owner can close it. |
+
+### What the owner asked for, in order
+
+1. Merge pull requests 9 and 11. Finish and measure Phase 9 (the assistant) on unseen questions. Finish Phase 12 with Nanbeige4.3 3B and graphics cards, and every other open phase. Local AI stays the default, cloud AI is optional, and only models that are strong at maths are listed. Say what could not be tested.
+2. Added on 2 January: reuse Nafs-Aql's Smiley Core for local AI, and make the engine and the harness faster and more accurate, "to be the new state of the art".
+3. Added on 2 January: build graph visualization on Nafs-Aql's crates. Study its graph construction, semantics, ontology, analytics and visualization, and reuse the code for GrandPhysics. High quality and high performance.
+4. Cite Nafs-Aql, which the owner made, in the paper and on the website.
+5. Then launch: sweep test of every feature, new screenshots for README, website and paper, a revised film (teaching and research in physics with hybrid AI), a README landing page with the video playing in it, a website after weighing design directions, a practical user guide with screenshots and no development plans, and a paper without the roadmap, with further R&D, by "Gaussian AI R&D Team of Gaussian.id", ready for publication.
+6. Last: sync the owner's iMac folder with `main` without discarding local changes, then `cargo clean` there.
+
+Rules from the owner: merge into `main` when all checks pass. Claim only what is built and measured. Push often. Keep this note current. List apart what needs paid accounts, real keys, special hardware, a budget or study participants.
+
+### Phase 9, the assistant
+
+`crates/gp-agent`: `Assistant::answer` runs the loop, `toolbox.rs` looks up evidence, `quantities.rs` puts the numbers of a question into `formulas.json` and into scenes, and `gate.rs` refuses numbers and names without a source. A small model with a worked result gets no tools. When it fails the gate three times, the program shows the worked note instead. For a theorem it picks a number from a list.
+
+Questions: `eval/questions.json`, 35 `dev` and 35 `test`, written before the harness. Run `cargo run --release -p gp-agent --example eval -- --model=minicpm5-1b --thinking=balanced --split=dev --help-level=full`.
+
+| `dev` half, MiniCPM5 | Right of 35 | Seconds for each |
+|---|---|---|
+| 1B alone, quick | 8 | |
+| 1B with the harness, quick, older version | 23 | 5 |
+| 1B with the harness, balanced, now | 29 | 12 |
+| 2B with the harness, balanced, before the last fixes | 31 | 10 |
+
+The `test` half has not been run. Freeze the harness first, then run it once for both models with `none`, `tools` and `full`. One author wrote the questions, the formula sheet and the harness, which every report has to say.
+
+Left: the `dev` misses a55, a59, a61 (ideas) and a63, a65, a67 (1B picks the wrong theorem or none), the long reasoning on questions for ideas (up to 80 s), memory and learner files, quiz, scenes by chat, compaction, the Agent Client Protocol server and its registration in the IDE, `gp ask` on the assistant, tests with scripted models, documents.
+
+### Graph, from Nafs-Aql
+
+`crates/gp-graph` takes code from `nafs-kb/src/{graph,graph_export,index,ontology}.rs` and `drawGraph` in `nafs-web/assets/app.js` (commit 64461a1). Each file says what it took and what changed. `crates/gp-know/src/map.rs` applies it. Measure with `cargo run --release -p gp-know --example graph`.
+
+- Groups of 36,479 things: 35 ms, where Nafs-Aql's own function takes 247 ms on the same links, with modularity 0.891 and 0.889. Measured before the change of the links below, on a 4-core cloud machine that did other work too, so measure again before publishing.
+- Places for everything: 3.6 s. Places for 60 things: 3 ms.
+- `links.rs` now knows names that the text binds (arguments, `fun`, `variable`). That removed 6,160 links such as those to a declaration called `a`. Search stayed the same (71 % in the first five on all questions). The comparison with the compiled library runs in `index.yml`, and its new numbers belong in `docs/knowledge.md`.
+- `docs/knowledge.md` gives wrong totals: 36,479 things is right, not 36,567.
+
+Left: `gp export` writes `map.json` and `map.bin` (`Atlas::to_bytes`), a map page in `web` drawn with WebGL2 (whole library, what is around a thing, the way between two things; `gp-wasm` has `gp_map`, `around` and `way` ready), `gp know way|open|export`, tests, `NOTICE.md`, `docs/knowledge.md`, `CLAUDE.md`.
+
+### Smiley Core
+
+Our copy has everything that Nafs-Aql has at 64461a1. Left: make it faster (AVX-512 and VNNI kernels are the first candidates, benchmarks in `examples`), and report before and after.
 
 When a scene is added, the counts change in `README.md`, `ROADMAP.md`, `site/index.html`, `site/check.mjs`, `site/film/film.ts`, `site/public/media/film.vtt`, `paper/main.tex` and the table in `paper/appendix.tex`. Take them from `gp check` and `gp coverage`. The paper has to stay at 10 pages.
 
@@ -26,10 +67,6 @@ Branch `claude/project-thread-g2zoar`. Read [knowledge.md](knowledge.md) first.
 - To see the IDE without a screen: install `mesa-vulkan-drivers`, `libasound2-dev` and `xvfb`, set `ZED_ALLOW_EMULATED_GPU=1` and `ZED_ALLOW_ROOT=true`, and drive it with `xdotool`.
 - There are now twelve agent tools. The README, the website and the paper still say ten. They are to be revised at the end, together with the numbers of the new phases.
 - Do not tune search on the `test` half of `eval/questions.json`.
-
-## In progress
-
-- [ ] Phase 9: the assistant itself (`crates/gp-agent`), which speaks the Agent Client Protocol to the IDE's agent panel. Then the comparison of local and cloud setups.
 
 ## Next
 
