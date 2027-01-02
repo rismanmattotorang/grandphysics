@@ -12,6 +12,7 @@ For whoever continues the work, with nothing but this repository. Read `CLAUDE.m
 - **The knowledge graph and the map**: [knowledge.md](knowledge.md). `cargo run --release -p gp-know --example graph` repeats the measurements. `index.yml` compares links read from text with compiled Lean and prints the result as a notice. Do not tune search on the `test` half of `eval/questions.json`.
 - To see the IDE without a screen: install `mesa-vulkan-drivers`, `libasound2-dev` and `xvfb`, set `ZED_ALLOW_EMULATED_GPU=1` and `ZED_ALLOW_ROOT=true`, and drive it with `xdotool`.
 - When two branches change `ide/grandphysics.patch`, do not edit its conflict markers. Apply one patch to a clean `zed/`, make the other changes again, run `cargo metadata` there to update the lock file, and then `./ide/export.sh`.
+- **The film**: `site/film/record.sh` records the IDE, `render.mjs` draws the shots and the captions, and `join.sh` joins them with the sound. The README shows it as `docs/images/film.webp`, because GitHub removes `<video>` elements. Each file says how to run it.
 
 When a scene is added, the counts change in `README.md`, `ROADMAP.md`, `site/index.html`, `site/check.mjs`, `site/film/film.ts`, `site/public/media/film.vtt`, `paper/main.tex` and the table in `paper/appendix.tex`. Take them from `gp check` and `gp coverage`. The paper has to stay at 10 pages.
 
@@ -19,6 +20,7 @@ When a scene is added, the counts change in `README.md`, `ROADMAP.md`, `site/ind
 
 - Nanbeige4.3 3B runs in the engine and wrote the same 26 tokens as llama.cpp on one prompt. Still to do: `GP_TEST_MODEL=<file> cargo test --release -p gp-local --test model`, `gp ai eval --model nanbeige43-3b`, its speed, and the ARM test of the Q5_K kernel.
 - The graphics processor for local models (`crates/gp-local/src/gpu.rs`) has run on one AMD card through Metal and on a software driver. Other makers are untested, and the IDE does not use it: give `gp_stage` the feature `gpu` of `gp-local`, and build all packages again. To measure: `cargo run --release -p gp-local --features gpu --example gpu -- <model.gguf> 512`.
+- The kernels for AVX-512 VNNI give the same bits, but no speed has been measured on a quiet machine: `cargo run --release -p smiley-core --example prefill_bench -- <model.gguf> 4 512 2 64,128`, with and without `SMILEY_CORE_NO_AVX512=1`.
 
 ## Next
 
