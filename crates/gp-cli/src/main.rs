@@ -449,6 +449,9 @@ fn export(root: &Path, dir: &Path) -> Result<()> {
     std::fs::create_dir_all(dir)?;
     let know = gp_know::Knowledge::open(root)?;
     library::write(dir, &library::areas(&indexes, &catalog), &know, |repo, path| read_source(root, repo, path))?;
+    let map = know.map();
+    std::fs::write(dir.join("map.bin"), map.atlas.to_bytes())?;
+    std::fs::write(dir.join("map.json"), serde_json::to_string(&know.names(&map))?)?;
     std::fs::write(dir.join("catalog.json"), serde_json::to_string(&catalog)?)?;
     std::fs::write(
         dir.join("bindings.json"),

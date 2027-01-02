@@ -51,6 +51,10 @@ Read [knowledge.md](knowledge.md) first.
 - There are now twelve agent tools. The README, the website and the paper still say ten. They are to be revised at the end, together with the numbers of the new phases.
 - Do not tune search on the `test` half of `eval/questions.json`.
 
+### Graph features and the map
+
+Done: `crates/gp-graph`, `crates/gp-know/src/map.rs`, `gp know way|open|export`, `map.bin` and `map.json` from `gp export`, and the page `#map` in `web/src/Map.tsx` with its browser test. [knowledge.md](knowledge.md#the-map) has the measurements. `cargo run --release -p gp-know --example graph` repeats them.
+
 ## In progress
 
 Written on 2 January 2027, when the work moved to another account. **All unfinished work of the first account is on `claude/project-thread-h8pvju`.** It has no pull request. Pull request 11 is merged and brought only the NEON kernels to `main`.

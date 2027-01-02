@@ -241,13 +241,14 @@ Actions: `stage::Open`, `stage::OpenToTheSide`, `stage::TogglePlay`, `stage::Res
 ## 13. Web player
 
 - It is a static site. `web/dist` must work from any folder of a web server and without network access.
-- `gp.wasm` exports `gp_alloc`, `gp_call` and `gp_free_result`. A request is JSON with `catalog`, `open`, `frame`, `sample`, `judge` or `close`, and the answer is `{"ok": ...}` or `{"error": "..."}`.
+- `gp.wasm` exports `gp_alloc`, `gp_call`, `gp_free_result` and `gp_map`, which takes the bytes of `map.bin`. A request is JSON with `catalog`, `open`, `frame`, `sample`, `judge`, `close`, `around` or `way`, and the answer is `{"ok": ...}` or `{"error": "..."}`.
 - The gallery shows every scene with a live preview and finds it by topic or by theorem.
 - The Library page (`#library`) must list every declaration in the index, sorted by area of physics. Each must open with its statement, an explanation and its source with the proof. The explanation is the comment of its author. Without one, the page shows the notes of the section and the file, and says that the declaration has no comment.
 - `gp coverage` counts, for each area, the declarations that can be read and those that a scene cites.
 - A run can be kept. It then stays on the stage in grey and in the charts as dashed lines while the sliders move.
 - A sweep charts any reading against any slider with Nivo, and says whether every law held in every run.
 - The library page lists every declaration of every area and finds it by name. `#library`, `#library/<area>` and `#library/<declaration>` open it.
+- `#map` must show every thing of the knowledge graph at once, find it by name, show what is around it, and name each link on the way between two things. `#map/<id>` and `#map/<id> to <id>` open it. The names, the picture around a thing and the way must work without WebGL.
 - The address carries the scene and the sliders, so a link reproduces what is on screen. Pictures export as PNG and charts as CSV.
 - Every chart must have a table view. Every control must work from the keyboard. Motion must start paused when the system asks for reduced motion.
 - `gp serve` must bind to the local machine and refuse other host names.

@@ -11,6 +11,7 @@ GrandPhysics is an IDE for relearning physics: Zed with a *Stage* that animates 
 | `crates/gp-lean` | Index of Lean source text |
 | `crates/gp-repos` | Clone and update Lean repositories |
 | `crates/gp-know` | The knowledge graph and the search over it. `docs/knowledge.md` explains it, `eval/questions.json` tests it. |
+| `crates/gp-graph` | Groups, weights, layout, ways and exports of any graph, from Nafs-Aql. `gp-know/src/map.rs` applies it to the library, and `web/src/Map.tsx` draws it. |
 | `crates/gp-compute` | `Backend` trait, CPU and GPU kernels, planner |
 | `crates/smiley-core` | The engine that runs local models, copied from Nafs-Aql. Mark each change with `// grandphysics:`. |
 | `crates/gp-local` | Local models: the list (`models.json`), the machine, downloads, prompts, and the engine's thread |

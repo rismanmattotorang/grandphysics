@@ -1225,10 +1225,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "gp-graph"
+version = "0.1.0"
+dependencies = [
+ "rayon",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "gp-know"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "gp-graph",
  "gp-lean",
  "gp-repos",
  "gp-scene",
@@ -1308,6 +1318,7 @@ dependencies = [
 name = "gp-wasm"
 version = "0.1.0"
 dependencies = [
+ "gp-graph",
  "gp-scene",
  "gp-sim",
  "serde",

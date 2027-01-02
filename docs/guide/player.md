@@ -28,6 +28,17 @@ Below a declaration stand the ones it uses, the ones that use it, and its topics
 
 The address of a declaration is `#library/` and its name, so you can send it to someone.
 
+## See how physics hangs together
+
+Press `M`, or choose *see them on a map*. Each dot is a theorem, a definition, a concept or a simulation. Things that use each other lie close together, and what many others use is larger. Drag to move, scroll or pinch to come closer, and choose a dot.
+
+- **Find a thing** takes you to any name, such as `entropy`.
+- **Around it** shows the closest things. Choose one to go there.
+- **Find the way to** tells how two things are connected. From the simple pendulum to the hydrogen atom it goes through angular momentum, and each step says why it is there.
+- **Colour by depth** shows what stands on few others, and what stands on a long chain.
+
+In the terminal, `gp know way scene:simple-pendulum scene:hydrogen` prints the same way with the file and line of each step, and `gp know open` lists the statements whose proof is not complete, those that carry the most first.
+
 ## Share
 
 The address holds the scene and the sliders. Copy it, and someone else sees the same state.
@@ -43,5 +54,6 @@ The address holds the scene and the sliders. Copy it, and someone else sees the 
 | `[` and `]` | Previous and next scene |
 | `G` | All scenes |
 | `L` | Library |
+| `M` | Map |
 | `/` | Search |
 | `?` | Show this list |

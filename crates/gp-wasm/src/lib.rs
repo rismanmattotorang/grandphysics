@@ -1,4 +1,4 @@
-//! The renderer as a WebAssembly module with a five-function C ABI.
+//! The renderer as a WebAssembly module with a small C ABI.
 //!
 //! Strings cross the boundary as UTF-8 JSON. Results come back as a pointer to
 //! a little-endian `u32` length followed by that many bytes, which the caller
@@ -47,6 +47,33 @@ enum Request {
         #[serde(default)]
         file: Option<String>,
     },
+    /// What is around a thing of the map, with places of its own. Needs [`gp_map`] first.
+    Around {
+        thing: u32,
+        most: usize,
+    },
+    /// How two things of the map are connected.
+    Way {
+        from: u32,
+        to: u32,
+    },
+}
+
+#[derive(Serialize)]
+struct Place {
+    thing: u32,
+    x: f32,
+    y: f32,
+    r: f32,
+}
+
+/// One step of a way: the thing that it leads to, and the link that it takes.
+#[derive(Serialize)]
+struct Step {
+    to: u32,
+    forward: bool,
+    relation: u8,
+    line: u32,
 }
 
 fn source<'a>(id: &'a Option<String>, file: &'a Option<String>) -> Result<Source<'a>, String> {
@@ -65,7 +92,10 @@ struct Opened {
     checks: Vec<gp_scene::LawCheck>,
 }
 
+const NO_MAP: &str = "the map is not loaded";
+
 thread_local! {
+    static MAP: RefCell<Option<gp_graph::Atlas>> = const { RefCell::new(None) };
     static OPEN: RefCell<Vec<Option<Box<dyn Scene>>>> = const { RefCell::new(Vec::new()) };
 }
 
@@ -96,6 +126,24 @@ fn handle(request: &str) -> Result<String, String> {
         Request::Sample { id, file, params, t } => {
             to_json(&gp_sim::sample(source(&id, &file)?, &params, if t.is_finite() { t } else { 0.0 })?)
         }
+        Request::Around { thing, most } => MAP.with_borrow(|map| {
+            let around = map.as_ref().ok_or(NO_MAP)?.around(thing, most.min(400), &gp_graph::Layout::default());
+            let places = around.things.iter().zip(&around.places);
+            to_json(&places.map(|(&thing, b)| Place { thing, x: b.x, y: b.y, r: b.r }).collect::<Vec<_>>())
+        }),
+        Request::Way { from, to } => MAP.with_borrow(|map| {
+            let map = map.as_ref().ok_or(NO_MAP)?;
+            let mut at = from;
+            let steps = map.way(from, to).map(|hops| {
+                let step = hops.into_iter().filter_map(|hop| {
+                    let tie = map.tie(at, hop)?;
+                    at = hop.to;
+                    Some(Step { to: hop.to, forward: hop.forward, relation: tie.relation, line: tie.line })
+                });
+                step.collect::<Vec<_>>()
+            });
+            to_json(&steps)
+        }),
         Request::Judge { id, file } => {
             let source = source(&id, &file)?;
             let spec = source.open(&Params::new())?.0;
@@ -136,6 +184,20 @@ pub unsafe extern "C" fn gp_call(ptr: *mut u8, len: usize) -> *mut u8 {
     let mut out = (answer.len() as u32).to_le_bytes().to_vec();
     out.extend_from_slice(answer.as_bytes());
     Box::leak(out.into_boxed_slice()).as_mut_ptr()
+}
+
+/// Loads the map of the library, the bytes that [`gp_graph::Atlas::to_bytes`] wrote. Returns 1 when it is whole.
+///
+/// # Safety
+/// `ptr` must come from `gp_alloc(len)` and must not be used afterwards.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn gp_map(ptr: *mut u8, len: usize) -> u32 {
+    // SAFETY: the caller hands back exactly the allocation made by `gp_alloc`.
+    let bytes = unsafe { Box::from_raw(std::ptr::slice_from_raw_parts_mut(ptr, len)) };
+    let map = gp_graph::Atlas::from_bytes(&bytes).ok();
+    let whole = map.is_some();
+    MAP.set(map);
+    whole.into()
 }
 
 /// Releases a result of [`gp_call`].
@@ -186,6 +248,23 @@ mod tests {
         assert!((period["value"].as_f64().unwrap() - 4.0 * std::f64::consts::PI).abs() < 1e-9);
         assert!(s["ok"]["worst_law"].as_f64().unwrap() <= 1.0);
         assert_eq!(through_abi(r#"{"op":"judge","id":"harmonic-oscillator"}"#)["ok"]["right"], 1);
+    }
+
+    #[test]
+    fn the_map_answers_what_is_around_and_how_things_connect() {
+        assert!(through_abi(r#"{"op":"way","from":0,"to":1}"#)["error"].is_string(), "no map yet");
+        let spot = gp_graph::Spot::default();
+        let tie = |from, to| gp_graph::Tie { from, to, relation: 1, line: 7 };
+        let bytes = gp_graph::Atlas::new(vec![spot; 3], vec![tie(0, 1), tie(2, 1)], [1.0; 8]).to_bytes();
+        let load = |b: &[u8]| unsafe {
+            let ptr = gp_alloc(b.len());
+            std::ptr::copy_nonoverlapping(b.as_ptr(), ptr, b.len());
+            gp_map(ptr, b.len())
+        };
+        assert_eq!((load(&bytes[1..]), load(&bytes)), (0, 1));
+        let way = through_abi(r#"{"op":"way","from":0,"to":2}"#);
+        assert_eq!(way["ok"][1], serde_json::json!({"to": 2, "forward": false, "relation": 1, "line": 7}));
+        assert_eq!(through_abi(r#"{"op":"around","thing":1,"most":2}"#)["ok"].as_array().unwrap().len(), 2);
     }
 
     #[test]
