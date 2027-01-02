@@ -27,6 +27,9 @@ pub mod gguf;
 pub mod kv;
 pub mod lbq;
 pub mod model;
+// grandphysics: kernels for 64-bit ARM.
+#[cfg(target_arch = "aarch64")]
+pub mod neon;
 pub mod pool;
 pub mod prefix;
 pub mod quant;
@@ -114,7 +117,14 @@ pub fn simd_name() -> &'static str {
         }
         return "scalar";
     }
-    // grandphysics: there are no NEON kernels yet, so an ARM machine runs the portable code and says so.
+    // grandphysics: the kernels for quantised weights need `SDOT`; the others need only NEON.
+    #[cfg(target_arch = "aarch64")]
+    {
+        if neon::have_dot() {
+            return "neon+dotprod";
+        }
+        return "neon";
+    }
     #[allow(unreachable_code)]
     "scalar"
 }
