@@ -73,8 +73,11 @@ gp-sim & Solvers, the built-in scenes, their questions and the scene language. D
 gp-lean & Index of Lean sources, incremental refresh, search, difference of two versions. \\
 gp-repos & Registry, clone, fast-forward update. Refuses a checkout with local changes. \\
 gp-compute & \code{Backend} trait, CPU and wgpu backends, calibrated planner. \\
-gp-ai & Provider clients, screen, kernel gate, repair loop. \\
-gp-mcp & Ten tools and five roles for agents, over the Model Context Protocol. \\
+gp-know, gp-graph & Knowledge graph, search, groups, layout and ways. \\
+smiley-core, gp-local & Engine for local models, catalog, downloads, machine check. \\
+gp-ai & One interface to local and cloud models, screen, kernel gate, repair loop. \\
+gp-agent & The assistant: results before the model, answer checks, memory. \\
+gp-mcp & Twelve tools and five roles for agents, over the Model Context Protocol. \\
 gp-wasm & Scene interface for the browser: one call, JSON in and out. \\
 gp-cli & The \code{gp} command. \\
 gp\_stage & Stage, goals panel, Lean language, agent tools. The only crate that links Zed. \\
@@ -149,7 +152,10 @@ check [files] & Run all laws, resolve all Lean names \\
 frame <scene> {-}{-}t <s> & Print one frame as JSON \\
 index <repo> -o <file> & Write an index; \code{{-}{-}against} compares it \\
 repo list | add | update & Manage Lean repositories \\
+ask <question> & Ask the assistant \\
 ai scene | lean <request> & Draft, check and save \\
+ai models | download & Local models for this machine \\
+know ask | way <a> <b> & Search the graph, connect two things \\
 mcp & Serve the tools to an agent \\
 bench [{-}{-}json] & Measure frames, index and devices \\
 export, serve [scene] & Data for the player, local server \\
@@ -163,8 +169,9 @@ Table~\ref{tab:scenes} lists every built-in scene with its number of laws and, o
 
 \subsection{Security and privacy}
 \begin{itemize}
+  \item With a local model, questions, notes and conversations stay on the machine.
   \item The tool server opens no network connection and writes only new files in \code{scenes/}. Drafts that import \code{Lean}, \code{Lake}, \code{Init} or \code{Std} are refused.
-  \item API keys come from the environment and are never written to a file.
+  \item API keys come from the keychain of the system or the environment and are never written to a file.
   \item Telemetry, crash reports, automatic updates and account sign-in are off by default.
   \item Repository addresses must use HTTPS. Git never prompts for a password.
   \item \code{gp serve} listens on the local machine and refuses requests with a foreign host name.

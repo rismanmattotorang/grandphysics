@@ -16,7 +16,7 @@
 \usepackage{pgfplots}
 \usepackage{listings}
 \usepackage{cite}
-\usepackage[hidelinks,pdftitle={GrandPhysics: An IDE for Relearning Physics from Lean Definitions in Motion},pdfauthor={Gaussian R\&D Team}]{hyperref}
+\usepackage[hidelinks,pdftitle={GrandPhysics: An IDE for Relearning Physics from Lean Definitions in Motion},pdfauthor={Gaussian AI R\&D Team}]{hyperref}
 \input{figures/style}
 
 \newtheorem{proposition}{Proposition}
@@ -33,16 +33,16 @@
 \begin{document}
 
 \title{\gpmark{9mm}\\[2mm]GrandPhysics: An IDE for Relearning Physics\\from Lean Definitions in Motion}
-\author{\IEEEauthorblockN{Gaussian R\&D Team}
+\author{\IEEEauthorblockN{Gaussian AI R\&D Team}
 \IEEEauthorblockA{Gaussian.id, Indonesia\\\#1 Digital Twin company in Indonesia}}
 \maketitle
 
 \begin{abstract}
-Physics libraries for proof assistants state laws precisely, and animations make laws easy to see. Learners seldom get both in one place. GrandPhysics is an integrated development environment that puts a moving, adjustable picture beside the Lean definition it draws. It is built from the Zed editor at a pinned commit, with one added crate and a small patch. One Rust simulator feeds both the native view in the editor and a React player in the browser. Each picture checks its own physical law while it runs and names the theorem that states the law. We treated eight design decisions as mathematical problems and proved a proposition for each in Lean before building on it. Forty-six scenes cite 189 declarations of PhysLib, and all 122 law checks pass. Each scene first asks for a prediction, and the simulator, not the author, decides which answer is right. Ten tools let a language model run scenes, search the library and submit proofs, and every result comes from the simulator or the Lean kernel. Frames take at most 0.26\,ms at the median on a cloud processor, and the whole of PhysLib, 2{,}024 modules, is indexed in 0.10\,s. A further path starts from Rust: functions translated to Lean by Charon and Aeneas, with five theorems about them. We also state what is not shown yet, above all whether learners learn more with it.
+Physics libraries for proof assistants state laws precisely, and animations make laws easy to see. Learners seldom get both in one place. GrandPhysics is an integrated development environment that puts a moving, adjustable picture beside the Lean definition it draws. It is built from the Zed editor at a pinned commit, with one added crate and a small patch. One Rust simulator feeds both the native view in the editor and a React player in the browser. Each picture checks its own physical law while it runs and names the theorem that states the law. We treated eight design decisions as mathematical problems and proved a proposition for each in Lean before building on it. Forty-six scenes cite 189 declarations of PhysLib, and all 122 law checks pass. Each scene first asks for a prediction, and the simulator, not the author, decides which answer is right. Twelve tools let a language model run scenes, search the library and submit proofs, and every result comes from the simulator or the Lean kernel. The assistant runs on the learner's own processor by default, and a cloud model is a choice. @@ABS@@ A graph with 36{,}479 things and 156{,}488 links ties theorems, concepts and scenes together, answers questions with sources, and draws the whole library as one map. Frames take at most 0.26\,ms at the median on a cloud processor. We also state what is not shown yet, above all whether learners learn more with it.
 \end{abstract}
 
 \begin{IEEEkeywords}
-interactive theorem proving, Lean~4, physics education, scientific visualization, AI agents, Rust, integrated development environments
+interactive theorem proving, Lean~4, physics education, scientific visualization, knowledge graphs, local language models, AI agents, Rust
 \end{IEEEkeywords}
 
 \section{Introduction}
@@ -50,12 +50,13 @@ Returning to physics after some years is hard for a particular reason. The ideas
 
 Formal libraries offer what simulations lack. PhysLib, which grew out of HepLean~\cite{toobysmith2024}, states physical definitions and theorems in Lean~4~\cite{moura2021} on top of Mathlib~\cite{mathlib2020}. At the commit we use it holds 32{,}684 declarations, and a small kernel has checked every proof. Nothing in it moves, however, and few learners begin with a file of Lean.
 
-GrandPhysics joins the two. A person opens \leanname{HarmonicOscillator} in the editor, and a mass on a spring swings beside the source. They drag the mass, the period changes, and a line under the picture says that energy is still conserved, by how much, and which theorem says it must be. This paper reports five results:
+GrandPhysics joins the two. A person opens \leanname{HarmonicOscillator} in the editor, and a mass on a spring swings beside the source. They drag the mass, the period changes, and a line under the picture says that energy is still conserved, by how much, and which theorem says it must be. This paper reports six results:
 \begin{itemize}
   \item A design method in which each architectural decision is a problem statement with a proposition that the Lean kernel has accepted (Section~\ref{sec:design}).
-  \item An architecture that turns Zed into a physics environment with a patch of 19 source files, and that draws the same frames in the editor and the browser (Section~\ref{sec:arch}).
+  \item An architecture that turns Zed into a physics environment with a patch of 21 source files, and that draws the same frames in the editor and the browser (Section~\ref{sec:arch}).
   \item Scenes that separate what is proved, what is checked and what is only drawn, and questions whose answers are computed (Section~\ref{sec:scenes}).
   \item A tool interface for AI agents in which no tool returns a number or a statement that the model wrote (Section~\ref{sec:agents}).
+  \item An assistant that makes a language model of 1.6\,GB useful for physics without a graphics processor or a network, with a knowledge graph as its memory of the library (Section~\ref{sec:local}).
   \item Two routes for new material, from Rust and from language models, that both end at a machine check (Section~\ref{sec:routes}).
 \end{itemize}
 
@@ -120,7 +121,7 @@ Let $u$ and $o$ be edits. If no path is touched by both, then $o(u(t))=u(o(t))$ 
 \begin{proof}
 Fix a path $x$. If only $u$ touches $x$, both orders give $u$'s contents at $x$. The same holds for $o$, and if neither touches $x$, both orders give $t(x)$. The second claim is the contrapositive at a single path.
 \end{proof}
-The files to review after a Zed release are therefore the intersection of two lists (Fig.~\ref{fig:overlay}). This argues for few touched files, and our patch touches 19, of which one is the lock file. The proposition is about text. Two edits to different files can still disagree in meaning, which is why an upgrade also has to compile and pass the tests.
+The files to review after a Zed release are therefore the intersection of two lists (Fig.~\ref{fig:overlay}). This argues for few touched files, and our patch touches 21, of which one is the lock file. The proposition is about text. Two edits to different files can still disagree in meaning, which is why an upgrade also has to compile and pass the tests.
 
 \begin{figure}[t]
 \centering\input{figures/overlay}
@@ -180,7 +181,7 @@ The proof is short, and its value is in what it makes explicit. Trust moves from
 \end{figure*}
 
 \subsection{Why Zed, and why not an extension}
-Zed is written in Rust and draws its interface on the GPU through GPUI, which became a separate repository in 2026~\cite{zedgpui}. It brings an editor, a language-server client, git, a terminal and an agent panel that already speaks to Anthropic, OpenAI and OpenRouter. Zed's extensions run as WebAssembly and can add languages, themes and commands. They cannot draw custom panels or send custom messages to a language server, and GrandPhysics needs both. That decided for an overlay at source level. Of the existing extensions we adopted the Lean grammar and the editor queries of \emph{zed-lean4}, and compiled them in.
+Zed is written in Rust and draws its interface on the GPU through GPUI, which became a separate repository in 2026~\cite{zedgpui}. It brings an editor, a language-server client, git, a terminal and an agent panel. Zed's extensions run as WebAssembly and can add languages, themes and commands. They cannot draw custom panels or send custom messages to a language server, and GrandPhysics needs both. That decided for an overlay at source level. Of the existing extensions we adopted the Lean grammar and the editor queries of \emph{zed-lean4}, and compiled them in.
 
 \subsection{Parts}
 Fig.~\ref{fig:arch} shows the system. The crate \code{gp\_stage} is the only one that knows about Zed. It adds four things to the editor: the \emph{Stage}, which draws and controls a scene; the \emph{Lean goals} panel, which asks the Lean server for the proof state at the cursor; Lean~4 as a built-in language; and the tools of Section~\ref{sec:agents} in the agent panel. Everything else is an ordinary Rust workspace that builds in about a minute without Zed.
@@ -236,7 +237,7 @@ The \emph{Library} page opens what no scene draws. Each of the 32{,}684 declarat
 \section{Agents with Checked Tools}\label{sec:agents}
 A language model is useful for what the rest of the system cannot do: hold a conversation, turn a description into a model, or guess a pattern. It is unreliable for what the rest of the system does well. We divide the work along that line.
 
-The crate \code{gp-mcp} serves ten tools over the Model Context Protocol~\cite{mcp2026}. The IDE starts it for its agent panel without any setup, and other clients can run \code{gp mcp}. Table~\ref{tab:tools} groups the tools by who decides their result. Five prompts, which we call roles, set a way of working: a \emph{tutor} that asks for predictions, a \emph{scene author}, a \emph{prover}, an \emph{experimenter} that searches for a law and then tries to break it, and a \emph{referee} that sorts claims into proved, measured, refuted or open.
+The crate \code{gp-mcp} serves twelve tools over the Model Context Protocol~\cite{mcp2026}. The IDE starts it for its agent panel without any setup, and other clients can run \code{gp mcp}. Table~\ref{tab:tools} groups the tools by who decides their result. Five prompts, which we call roles, set a way of working: a \emph{tutor} that asks for predictions, a \emph{scene author}, a \emph{prover}, an \emph{experimenter} that searches for a law and then tries to break it, and a \emph{referee} that sorts claims into proved, measured, refuted or open.
 
 \begin{table}[t]
 \caption{Agent Tools and Who Decides Their Result}\label{tab:tools}
@@ -247,6 +248,7 @@ The crate \code{gp-mcp} serves ten tools over the Model Context Protocol~\cite{m
 \midrule
 Simulator & list\_scenes, run\_scene, sweep, judge\_challenge \\
 Library source & search\_declarations, read\_declaration \\
+Knowledge graph & find\_knowledge, related \\
 Simulator and library & scene\_format, check\_scene, save\_scene \\
 Lean kernel & check\_lean \\
 \bottomrule
@@ -257,7 +259,39 @@ Three rules keep the interface honest. First, a wrong name, slider or value is a
 
 Two refusals illustrate the effect. We gave \code{check\_scene} a spring pendulum with a small drag term that its text did not mention. It answered that the law ``Energy is conserved'' drifts by $1.07\times10^{-2}$ where $10^{-6}$ is allowed. We gave \code{check\_lean} a false form of Kepler's law closed with \code{sorry}, and it refused the file before elaboration.
 
-The combination points at research as well as learning. An experimenter can sweep a parameter, propose a conserved quantity and test it over the whole range, and a prover can then try to state and prove it. Each step leaves evidence of a known kind. We have built this path and tested its parts. We have not used it to find anything new.
+The combination points at research as well as learning. An experimenter can sweep a parameter, propose a conserved quantity and test it over the whole range, and a prover can then try to state and prove it. Each step leaves evidence of a known kind. We have tested the parts of this path. We have not used it to find anything new.
+
+\section{The Library as Knowledge, and a Local Assistant}\label{sec:local}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.49\textwidth]{../docs/images/player-map.jpg}\hfill
+\includegraphics[width=.49\textwidth]{../docs/images/ide-agent.jpg}
+\caption{Left: the whole library as a map. Each dot is a theorem, a definition, a concept or a scene, and what uses each other lies close together. Right: the assistant in the IDE, which runs on the learner's own processor. Its answer ends with what it rests on.}\label{fig:map}
+\end{figure*}
+\subsection{A graph without invented links}
+The graph has four kinds of things: 32{,}684 declarations, 3{,}465 notes of authors, 46 scenes and 284 concepts from the Physics Subject Headings~\cite{physh}. Its links say that one thing uses, draws, checks, is about or is part of another. Each link is found by rule and carries its evidence: a file and a line, a scene, or the address of a concept. No language model writes into it. The \emph{uses} links are read from source text, because that needs no build of Mathlib. We compared them with the links of the compiled library. Of those read from text, 93\% are right, and they are half of all compiled links. The others do not stand in the text: instances, notation and lemmas that tactics find.
+
+A question is answered by three signals: words, with weights by field; the average of one fixed vector per word; and the links of the best hits. On 74 held-out questions, a right source is first for 47\% and among the first five for 77\%. The same search without links reaches 64\%. It takes 2\,ms on a processor. A walk over the whole graph, which other systems use for ranking, added nothing in our test.
+
+\subsection{A map of physics}
+The same graph can be looked at (Fig.~\ref{fig:map}). Groups come from Louvain's method, size from PageRank, and places from a force layout that goes from coarse to fine. The layout of all 36{,}479 things takes 2.6\,s and is made once. The browser draws it with WebGL. For two things the map shows the cheapest path and names the reason of each step. From the simple pendulum to the hydrogen atom it goes through the concept of angular momentum, which the equation of motion of the first is about, and the Pauli operators of the second.
+
+\subsection{The engine}
+Local models run on Smiley Core, the inference engine of Nafs-Aql~\cite{nafsaql}. It is written in Rust, so the application has no server to install. We added the vocabulary and templates of two model families, a looped architecture, and vector kernels for ARM that equal the portable code to the last bit. Tokens agree with those of the reference tokenizers on 60\,KB of text. From Nafs-Aql we also took the starting points of the graph algorithms and the order of a prompt: evidence first and an unchanging beginning, which the engine has to read only once. The program measures the memory and its speed on the learner's machine and offers the models that fit. The default is MiniCPM5 2B~\cite{minicpm5} at four bits.
+
+\subsection{A harness for a small model}
+A model of this size often does not know that it should look something up, loses itself in tool calls, and makes slips in formulas. We give it less to do:
+\begin{itemize}
+  \item \textbf{Look before the model reads.} The program finds quantities with units in the question, matches them with a sheet of 92 formulas, and computes the result. It runs a scene when the question names one. The model gets the results with their source and explains them.
+  \item \textbf{Few tools, plain results.} A slip with one possible meaning is corrected. Every other slip gets a list of valid names.
+  \item \textbf{A gate for answers.} Each number is compared with the results, and each Lean name is looked up. A wrong answer is refused with the reason, at most twice. Then the program shows its own result instead.
+  \item \textbf{Grounds.} The program, not the model, writes the list of what the answer rests on: theorems with their line, runs with their settings, calculations, or \emph{not checked}.
+\end{itemize}
+Proposition~\ref{p:gate} covers this loop only as far as its check is sound. It finds wrong numbers and invented names. It does not find a wrong idea in correct words.
+
+@@EVAL@@
+
+A learner who wants a stronger model adds a key for Claude, OpenAI, OpenRouter or DeepSeek, which stays in the keychain of the system. Tools, gate and grounds are the same. We tested this path against stand-ins for the four services and not with paid models.
 
 \section{New Material}\label{sec:routes}
 \subsection{A small language for scenes}
@@ -275,7 +309,7 @@ Where no Lean exists yet, Route~B starts from Rust. Aeneas accepts safe Rust and
 The statements speak about what the Rust program returns, including the absence of overflow. Tests alone could not cover the loop, which has up to $2^{32}-1$ steps.
 
 \subsection{From a language model}
-The command \code{gp ai} sends a request to Claude, OpenAI or OpenRouter and runs the loop of Fig.~\ref{fig:gate}. Before the kernel sees a Lean draft, a screen rejects words that could fake a proof or run code during elaboration, such as \code{axiom} and \code{\#eval}. The screen can only reject more, never accept more. We have tested the loop with scripted models, including one that cheats, and the request formats against recorded shapes. An independent client, the official protocol library, connects to the tool server in both its current and its previous revision. We have not measured how often a given model succeeds.
+The command \code{gp ai} sends a request to the chosen model, local or in the cloud, and runs the loop of Fig.~\ref{fig:gate}. Before the kernel sees a Lean draft, a screen rejects words that could fake a proof or run code during elaboration, such as \code{axiom} and \code{\#eval}. The screen can only reject more, never accept more. We have tested the loop with scripted models, including one that cheats, and the request formats against recorded shapes. An independent client, the official protocol library, connects to the tool server in both its current and its previous revision. We have not measured how often a given model succeeds.
 
 \section{Evaluation}\label{sec:eval}
 All times are from a cloud machine with four cores of an Intel Xeon at 2.3\,GHz and no GPU. The commands are \code{gp bench} and \code{gp check}.

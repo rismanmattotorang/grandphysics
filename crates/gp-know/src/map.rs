@@ -63,6 +63,12 @@ const STRENGTH: gp_graph::Strength = [1.0, 3.0, 3.0, 0.7, 0.4, 1.0, 0.4, 0.0];
 
 /// `ClassicalMechanics` as people write it.
 fn spaced(folder: &str) -> String {
+    // Folders whose names say too little without the one above.
+    match folder {
+        "General" => return "General relativity".to_owned(),
+        "ForMathlib" => return "More mathematics".to_owned(),
+        _ => {}
+    }
     let c: Vec<char> = folder.chars().collect();
     let small = |j: usize| c.get(j).is_some_and(|c| c.is_lowercase());
     let mut out = String::new();

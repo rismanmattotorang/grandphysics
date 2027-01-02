@@ -23,23 +23,31 @@ export const SHOTS: Record<string, Shot> = {
   title: {
     length: 7,
     play: { id: "galaxy", from: 2, speed: 2.2 },
-    words: [[0.3, 6.7, "GrandPhysics", "big"], [0.9, 6.7, "", "", "An open-source IDE for relearning physics, and for working out what comes next."]],
+    words: [[0.3, 6.7, "GrandPhysics", "big"], [0.9, 6.7, "", "", "One place to learn physics, to teach it and to work out what comes next."]],
   },
   predict: {
     length: 14,
-    words: [[0.2, 5.6, "Guess first.", "", "Every scene asks a question before it answers one."], [5.8, 13.8, "Then watch what happens.", "", "Nobody marked the right option. The simulator ran both orbits and measured it."]],
+    words: [[0.2, 5.6, "Guess first.", "", "For a class: every scene asks a question before it answers one."], [5.8, 13.8, "Then watch what happens.", "", "Nobody marked the right option. The simulator ran both orbits and measured it."]],
   },
   sweep: {
     length: 11,
-    words: [[0.2, 10.8, "Find the pattern.", "", "Thirty-one runs of one slider. The curve is Kepler's third law."]],
+    words: [[0.2, 10.8, "Find the pattern.", "", "Thirty-one experiments with one slider. The curve is Kepler's third law."]],
   },
   ide: {
     length: 13.5,
     words: [[0.2, 6.6, "Read why it holds.", "", "The Lean proof and its open goal sit beside the motion."], [6.8, 13.3, "Break it, and learn more.", "", "A careless integrator gains energy. The theorem on the left says exactly how fast."]],
   },
+  ask: {
+    length: 15,
+    words: [[0.2, 7, "Ask it.", "", "The model runs on your own computer, without network and without an account."], [7.2, 14.8, "See what the answer rests on.", "", "Theorems with their line, measured runs, or “not checked”. Cloud models are a choice."]],
+  },
+  map: {
+    length: 15,
+    words: [[0.2, 6.2, "See how it hangs together.", "", "36,479 theorems, concepts and simulations, by what they use."], [6.4, 14.8, "Find the way between two ideas.", "", "From a pendulum to the hydrogen atom, with the reason for each step."]],
+  },
   agents: {
     length: 15,
-    words: [[0.2, 14.8, "Agents propose.\nThe simulator and the kernel decide.", "top"]],
+    words: [[0.2, 14.8, "For research, agents propose.\nThe simulator and the kernel decide.", "top"]],
     log: [
       [1.4, "Scene author", "A spring pendulum, with a drag term that it forgot to mention", "Refused. Energy drifts by 1.07e-2, and 1e-6 is allowed", false],
       [4.2, "Prover", "theorem kepler (h : T ^ 2 = a ^ 3) : T = a := by sorry", "Refused. “sorry” is not a proof", false],

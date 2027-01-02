@@ -13,7 +13,6 @@ const PAGES = [
   ["agents", "Work with agents", "docs/guide/agents.md"],
   ["libraries", "Lean libraries", "docs/guide/libraries.md"],
   ["specification", "Specification", "SPECS.md"],
-  ["roadmap", "Roadmap", "ROADMAP.md"],
 ];
 const page = new Map(PAGES.map(([slug, , source]) => [source, slug]));
 

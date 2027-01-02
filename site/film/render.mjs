@@ -1,6 +1,6 @@
 // Renders shots of the film. Each shot is a function of time, so every run gives the same pictures.
 //   cd web && npm run build && node ../site/film/render.mjs OUT [shot...]
-// The IDE shot needs a screen recording, OUT/ide.mp4. ffmpeg joins the shots with the sound of score.py.
+// The shots of the IDE need screen recordings, OUT/ide.mp4 and OUT/ask.mp4. ffmpeg joins the shots with the sound of score.py.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, readdirSync } from "node:fs";
@@ -20,15 +20,16 @@ const base = server.resolvedUrls.local[0];
 // The player takes its time from the film and not from the clock on the wall.
 function clock() {
   let now = 0;
-  let queue = [];
-  window.requestAnimationFrame = (f) => queue.push(f);
-  window.cancelAnimationFrame = (id) => void (queue[id - 1] = () => {});
+  let last = 0;
+  let queue = new Map();
+  window.requestAnimationFrame = (f) => (queue.set(++last, f), last);
+  window.cancelAnimationFrame = (id) => void queue.delete(id);
   performance.now = () => now;
   window.advance = (ms) => {
     now += ms;
     const due = queue;
-    queue = [];
-    for (const f of due) f(now);
+    queue = new Map();
+    for (const f of due.values()) f(now);
   };
 }
 
@@ -36,10 +37,11 @@ function clock() {
 const HANDS = {
   predict: { page: "#orbit?a=0.5", moves: [[3.6, 5.2, ".guess >> nth=1", "click"]], scroll: ["aside", 260] },
   sweep: { page: "#orbit", moves: [[0.6, 1.6, "text=Every setting of a slider", "click"]], scroll: ["main", 250] },
+  map: { page: "#map", moves: [[4.8, 6.2, "text=The way from a pendulum", "click"]], scroll: ["aside", 0] },
 };
 
-const browser = await chromium.launch();
-const names = only.length ? only : ["open", "title", "predict", "sweep", "ide", "agents", "scenes", "end"];
+const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const names = only.length ? only : ["open", "title", "predict", "sweep", "ide", "ask", "map", "agents", "scenes", "end"];
 for (const name of names) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, colorScheme: "dark" });
   page.on("pageerror", (e) => console.error(name, e.message));
@@ -55,12 +57,12 @@ for (const name of names) {
   if (hand) {
     await page.evaluate((src) => Object.assign(document.getElementById("player"), { hidden: false, src }), `/web/dist/index.html${hand.page}`);
     player = page.frames().find((f) => f !== page.mainFrame()) ?? (await page.waitForEvent("frameattached"));
-    await player.locator(".stage").first().waitFor();
+    await player.locator(name === "map" ? ".steps a" : ".stage").first().waitFor();
   }
-  if (name === "ide") {
-    mkdirSync(`${out}/ide`, { recursive: true });
-    await new Promise((done) => spawn("ffmpeg", ["-y", "-loglevel", "error", "-i", `${out}/ide.mp4`, "-q:v", "2", `${out}/ide/%04d.jpg`]).on("exit", done));
-    stills = readdirSync(`${out}/ide`).sort();
+  if (["ide", "ask"].includes(name)) {
+    mkdirSync(`${out}/${name}`, { recursive: true });
+    await new Promise((done) => spawn("ffmpeg", ["-y", "-loglevel", "error", "-i", `${out}/${name}.mp4`, "-q:v", "2", `${out}/${name}/%04d.jpg`]).on("exit", done));
+    stills = readdirSync(`${out}/${name}`).sort();
     await page.evaluate(() => (document.getElementById("shot").hidden = false));
   }
   let at = [1500, 900];
@@ -70,12 +72,13 @@ for (const name of names) {
     await page.evaluate(([n, t]) => window.film.seek(n, t), [name, t]);
     for (const [from, to, target, act] of hand?.moves ?? []) {
       if (t < from || t > to + 0.6) continue;
-      const box = await player.locator(target).first().boundingBox();
+      // The click may take the element away.
+      const box = t <= to && (await player.locator(target).first().boundingBox());
       if (i === Math.ceil(from * FPS)) start = at;
       const k = Math.min(1, (t - from) / (to - from));
       const s = k * k * (3 - 2 * k);
       // boundingBox already counts the scale of the frame.
-      if (box && t <= to) at = [start[0] + (box.x + box.width * 0.6 - start[0]) * s, start[1] + (box.y + box.height / 2 - start[1]) * s];
+      if (box) at = [start[0] + (box.x + box.width * 0.6 - start[0]) * s, start[1] + (box.y + box.height / 2 - start[1]) * s];
       const down = i === Math.round(to * FPS);
       await page.evaluate(([x, y, show]) => Object.assign(document.getElementById("cursor"), { hidden: !show }).setAttribute("style", `left:${x}px;top:${y}px`), [...at, t < to + 0.55]);
       if (down && act === "click") await player.locator(target).first().evaluate((e) => e.click());
@@ -86,7 +89,7 @@ for (const name of names) {
       await player.evaluate((ms) => window.advance(ms), 1000 / FPS);
       await page.waitForTimeout(8);
     }
-    if (stills.length) await page.evaluate((src) => { const shot = document.getElementById("shot"); shot.src = src; return shot.decode(); }, `data:image/jpeg;base64,${readFileSync(`${out}/ide/${stills[Math.min(i, stills.length - 1)]}`, "base64")}`);
+    if (stills.length) await page.evaluate((src) => { const shot = document.getElementById("shot"); shot.src = src; return shot.decode(); }, `data:image/jpeg;base64,${readFileSync(`${out}/${name}/${stills[Math.min(i, stills.length - 1)]}`, "base64")}`);
     const jpeg = await page.screenshot({ type: "jpeg", quality: 95 });
     if (!encoder.stdin.write(jpeg)) await new Promise((r) => encoder.stdin.once("drain", r));
   }
