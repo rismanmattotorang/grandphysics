@@ -29,6 +29,15 @@ type Buffer = wgpu::Buffer;
 struct Wrong(Arc<Mutex<Option<String>>>);
 
 impl Wrong {
+    /// Without this, an error of the driver would end the program.
+    fn listen(device: &wgpu::Device) -> Self {
+        let wrong = Self::default();
+        let heard = wrong.clone();
+        device.on_uncaptured_error(Arc::new(move |e| heard.say(e.to_string())));
+        let heard = wrong.clone();
+        device.set_device_lost_callback(move |_, why| heard.say(format!("the device was lost: {why}")));
+        wrong
+    }
     fn say(&self, e: String) {
         self.0.lock().unwrap_or_else(PoisonError::into_inner).get_or_insert(e);
     }
@@ -110,12 +119,7 @@ impl Gpu {
             },
             ..Default::default()
         }))?;
-        // Without this, an error of the driver would end the program.
-        let wrong = Wrong::default();
-        let heard = wrong.clone();
-        device.on_uncaptured_error(Arc::new(move |e| heard.say(e.to_string())));
-        let heard = wrong.clone();
-        device.set_device_lost_callback(move |_, why| heard.say(format!("the device was lost: {why}")));
+        let wrong = Wrong::listen(&device);
         let gpu =
             Self::build(format!("{} ({:?})", info.name, info.backend), device, queue, model, context, wrong.clone());
         match wrong.heard() {
@@ -545,6 +549,21 @@ fn pack(m: &Matrix) -> Result<(Vec<u32>, bool)> {
 mod tests {
     use super::*;
     use smiley_core::quant::{dequant_row, row_bytes};
+
+    /// A program that the driver refuses is an error that the engine hears, and not the end of the application.
+    #[test]
+    fn an_error_of_the_driver_is_heard() {
+        let adapter = pollster::block_on(wgpu::Instance::default().request_adapter(&Default::default()));
+        let Ok(adapter) = adapter else { return eprintln!("skipped: no device") };
+        let (device, _) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
+        let wrong = Wrong::listen(&device);
+        assert!(wrong.heard().is_none());
+        let _ = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: None,
+            source: wgpu::ShaderSource::Wgsl("this is no program".into()),
+        });
+        assert!(wrong.heard().is_some());
+    }
 
     /// The numbers that the packed form stands for are those of the format's own decoder.
     #[test]
