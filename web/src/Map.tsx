@@ -399,6 +399,31 @@ export default function LibraryMap({ core, theme, place, logo }: { core: Core; t
     });
   }, [a, from, heavy, held, theme]);
 
+  /** Moves the picture to a new place, so that the eye can follow. */
+  const trip = useRef(0);
+  const fresh = useRef(true);
+  const travel = useCallback(
+    (end: View) => {
+      cancelAnimationFrame(trip.current);
+      const start = view.current;
+      const began = performance.now();
+      const still = fresh.current || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      fresh.current = false;
+      const step = () => {
+        const t = still ? 1 : Math.min(1, (performance.now() - began) / 900);
+        const k = t * t * (3 - 2 * t);
+        const zoom = start.zoom * (end.zoom / start.zoom) ** k;
+        // In step with the zoom, so that the end stays in sight.
+        const far = Math.abs(end.zoom / start.zoom - 1) < 0.01 ? k : (1 / start.zoom - 1 / zoom) / (1 / start.zoom - 1 / end.zoom);
+        view.current = { x: start.x + (end.x - start.x) * far, y: start.y + (end.y - start.y) * far, zoom };
+        draw();
+        if (t < 1) trip.current = requestAnimationFrame(step);
+      };
+      step();
+    },
+    [draw],
+  );
+
   const fit = useCallback(
     (things?: number[]) => {
       const c = canvas.current;
@@ -411,10 +436,9 @@ export default function LibraryMap({ core, theme, place, logo }: { core: Core; t
       // The names need room beside the dots, and the key covers the lower edge.
       const [side, below] = [things ? 130 : 20, c.clientWidth < 700 ? 110 : 56];
       const zoom = Math.min(1.2, (c.clientWidth - side) / (x1 - x0 + 40), (c.clientHeight - below - 30) / (y1 - y0 + 40));
-      view.current = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 + (below - 30) / 2 / zoom, zoom };
-      draw();
+      travel({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 + (below - 30) / 2 / zoom, zoom });
     },
-    [a, draw],
+    [a, travel],
   );
 
   useEffect(() => {
@@ -451,6 +475,7 @@ export default function LibraryMap({ core, theme, place, logo }: { core: Core; t
     (by: number, px?: number, py?: number) => {
       const c = canvas.current;
       if (!c) return;
+      cancelAnimationFrame(trip.current);
       const v = view.current;
       const [dx, dy] = [(px ?? c.clientWidth / 2) - c.clientWidth / 2, (py ?? c.clientHeight / 2) - c.clientHeight / 2];
       const next = Math.min(6, Math.max(0.015, v.zoom * by));
@@ -493,6 +518,7 @@ export default function LibraryMap({ core, theme, place, logo }: { core: Core; t
   };
   const down = (e: React.PointerEvent) => {
     e.currentTarget.setPointerCapture(e.pointerId);
+    cancelAnimationFrame(trip.current);
     fingers.current.set(e.pointerId, place_(e));
     moved.current = 0;
   };
