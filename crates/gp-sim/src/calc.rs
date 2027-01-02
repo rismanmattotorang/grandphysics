@@ -26,11 +26,25 @@ pub const CONSTANTS: &[(&str, f64)] = &[
     ("deg", std::f64::consts::PI / 180.0),
 ];
 
+/// Other names that people and models write for the same constants, and the bodies that questions name.
+const ALIASES: &[(&str, f64)] = &[
+    ("kB", 1.380_649e-23),
+    ("qe", 1.602_176_634e-19),
+    ("me", 9.109_383_713_9e-31),
+    ("mp", 1.672_621_925_95e-27),
+    ("NA", 6.022_140_76e23),
+    ("ke", 8.987_551_786_2e9),
+    ("sigma", 5.670_374_419e-8),
+    ("Msun", 1.988_4e30),
+    ("Mearth", 5.972_2e24),
+    ("Rearth", 6.371e6),
+];
+
 /// Works out `m = 2; v = 3; m*v^2/2`. Every step may name a value for the next ones.
 pub fn calculate(text: &str) -> Result<f64, String> {
     let text = plain(text);
-    let mut names: Vec<String> = CONSTANTS.iter().map(|(n, _)| (*n).to_owned()).collect();
-    let mut values: Vec<f64> = CONSTANTS.iter().map(|(_, v)| *v).collect();
+    let mut names: Vec<String> = CONSTANTS.iter().chain(ALIASES).map(|(n, _)| (*n).to_owned()).collect();
+    let mut values: Vec<f64> = CONSTANTS.iter().chain(ALIASES).map(|(_, v)| *v).collect();
     let mut last = None;
     for step in text.split([';', '\n']).map(str::trim).filter(|s| !s.is_empty()) {
         let (name, formula) = match step.split_once('=') {
@@ -70,8 +84,14 @@ pub fn calculate(text: &str) -> Result<f64, String> {
 fn plain(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut raised = false;
+    let mut s = s.trim_matches(['`', '$', ' ', '\n']).to_owned();
     // `Real.pi` is how the library writes it, and `math.pi` how Python does.
-    for c in s.replace("**", "^").replace("Real.", "").replace("math.", "").chars() {
+    for (from, to) in
+        [("**", "^"), ("Real.", ""), ("math.", ""), ("np.", ""), ("arcsin", "asin"), ("arccos", "acos"), ("arctan", "atan")]
+    {
+        s = s.replace(from, to);
+    }
+    for c in s.chars() {
         let digit = "⁰¹²³⁴⁵⁶⁷⁸⁹".chars().position(|d| d == c);
         if let Some(d) = digit.map(|d| d.to_string()).or_else(|| (c == '⁻').then(|| "-".into())) {
             if !raised {

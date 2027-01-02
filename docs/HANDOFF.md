@@ -2,6 +2,26 @@
 
 For whoever continues the work, with nothing but this repository. Read `CLAUDE.md` first for the map, commands and rules, then `ROADMAP.md`. Update this note with every push that changes the state.
 
+## Joining the two assistants: half done (2 January, 01:45 UTC)
+
+The last complete commit of this branch is `9aabeb8`. The commit after it is work in progress. It was not compiled or tested.
+
+Plan: keep this branch's shell (loop, panel, ACP, memory, quizzes, `gp ai eval`) and add the worked results of `claude/project-thread-2yqjz8`.
+
+In the unfinished commit:
+
+- `quantities.rs` and `formulas.json` are ported to `gp_sim::calc`. `gate.rs` is cut down to numbers. `notes.rs` is new and returns results with their `Fact`s. None of them is registered in `lib.rs` yet.
+- `calc.rs` knows the names that the formulas use (`kB`, `ke`, `sigma`).
+- `eval/questions.json` holds both sets: 105 `dev` and 35 `test`. All 70 questions of this branch are now `dev`, because their transcripts were read. The 35 `test` questions come from the other branch and were never run. Do not read them while you tune.
+
+Still to do:
+
+1. Register the modules. Give `eval::Question` the fields `right`, `wrong` and `run.percent`, and grade by word where there is no `choice`.
+2. In `Agent::converse`, for a small model: when `notes::named` finds something, let the model pick a number from the list. When `notes::results` finds something, send only the notes and the question, without tools and with quick thinking. Hold the text until `gate` has seen it, try twice more, and then show the note itself.
+3. Limit `Wants::Name` to questions that ask which declaration it is. "Explain this theorem" has to reach the model.
+4. Run the formulas on the 70 older questions without a model first. The formulas were not written for them, so this shows wrong matches quickly.
+5. Measure idea questions with and without tools, on `dev` only. Then freeze, and run `test` once.
+
 ## State
 
 - `main` is the default branch and holds Phases 0 to 11, done and tested. Each phase is merged when its checks are green, as the owner asked on 1 January 2027.
