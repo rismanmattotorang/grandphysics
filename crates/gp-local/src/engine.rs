@@ -30,7 +30,7 @@ pub struct EngineConfig {
 
 impl Default for EngineConfig {
     fn default() -> Self {
-        Self { threads: 0, context: crate::catalog::CONTEXT, slots: 2, gpu: true }
+        Self { threads: 0, context: crate::catalog::CONTEXT, slots: 2, gpu: false }
     }
 }
 

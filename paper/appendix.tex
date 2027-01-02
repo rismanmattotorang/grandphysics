@@ -1,8 +1,8 @@
 \appendices
 \section{Technical Specification}\label{app:spec}
-This appendix is the normative summary. \code{SPECS.md} in the repository holds the same specification with file paths. Requirement numbers R1 to R10 refer to \code{docs/PROMPT.md}.
+This appendix is the normative summary. \code{SPECS.md} in the repository holds the full specification with file paths, the formats of frames and of the index, the interfaces for scenes and devices and every command. Requirement numbers R1 to R10 refer to \code{docs/PROMPT.md}.
 
-\begin{table*}[t]
+\begin{table*}[b]
 \caption{Built-in Scenes, the Law Nearest to Its Tolerance at Default Parameters, and PhysLib Citations}\label{tab:scenes}
 \centering\scriptsize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{.9}
 \begin{tabularx}{\textwidth}{@{}lrLrrl@{}}
@@ -59,51 +59,8 @@ Counting families in string theory & 2 & Particles are counts minus mirror parti
 \end{tabularx}
 \end{table*}
 
-\subsection{Components}
-Table~\ref{tab:crates} lists the crates. Each has one responsibility and its own tests.
-\begin{table}[H]
-\caption{Components and Responsibilities}\label{tab:crates}
-\centering\footnotesize
-\begin{tabularx}{\columnwidth}{@{}>{\ttfamily}lL@{}}
-\toprule
-\normalfont\textbf{Crate} & \textbf{Responsibility} \\
-\midrule
-gp-scene & Types and JSON of parameters, frames, charts, law checks and Lean references. No input or output. \\
-gp-sim & Solvers, the built-in scenes, their questions and the scene language. Deterministic. \\
-gp-lean & Index of Lean sources, incremental refresh, search, difference of two versions. \\
-gp-repos & Registry, clone, fast-forward update. Refuses a checkout with local changes. \\
-gp-compute & \code{Backend} trait, CPU and wgpu backends, calibrated planner. \\
-gp-know, gp-graph & Knowledge graph, search, groups, layout and ways. \\
-smiley-core, gp-local & Engine for local models, catalog, downloads, machine check. \\
-gp-ai & One interface to local and cloud models, screen, kernel gate, repair loop. \\
-gp-agent & The assistant: results before the model, answer checks, memory. \\
-gp-mcp & Twelve tools and five roles for agents, over the Model Context Protocol. \\
-gp-wasm & Scene interface for the browser: one call, JSON in and out. \\
-gp-cli & The \code{gp} command. \\
-gp\_stage & Stage, goals panel, Lean language, agent tools. The only crate that links Zed. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
 \subsection{Pinned versions}
 Zed 1.36.0 at \code{a83ce67}, Rust 1.100.0, PhysLib at \code{538ceb7} with Lean 4.37.1, Aeneas at \code{f06cd91} with Lean 4.38.0-rc2, wgpu~31, React~19.3, Nivo~0.99, Three.js~0.188, Tauri~2.
-
-\subsection{Scene interface}
-\begin{lstlisting}
-pub trait Scene: Send {
-    fn frame(&self, t: f64) -> Frame;
-    fn charts(&self) -> Vec<Chart>;
-    fn checks(&self) -> Vec<LawCheck>;
-}
-\end{lstlisting}
-\begin{itemize}
-  \item \code{open(params)} first replaces missing or non-finite values by defaults and clamps the rest to the range of each slider.
-  \item \code{frame} has no side effects. Equal inputs give equal frames.
-  \item A law check holds a name, a residual, a tolerance and, where one exists, the Lean theorem. It passes when the residual is at most the tolerance.
-\end{itemize}
-
-\subsection{Frame format}
-A frame is \code{\{t, panels, readouts\}}. A panel has a title, a view rectangle in world units, optional axis captions and a list of marks. Each mark has a tag \code{k} with the value \code{line}, \code{area}, \code{disc}, \code{dots}, \code{arrow}, \code{label} or \code{field}. A field is a grid of whole percents from $-100$ to $100$ with one ink for each sign. Positions use world units; radii and line widths use logical pixels. Inks are \code{primary}, \code{secondary}, \code{tertiary}, \code{warm}, \code{muted}, \code{faint} and \code{text}.
 
 \subsection{Scene file, schema \code{grandphysics.scene/1}}
 \begin{lstlisting}
@@ -123,46 +80,6 @@ A frame is \code{\{t, panels, readouts\}}. A panel has a title, a view rectangle
 \end{lstlisting}
 Limits: 64\,KB per file, 12 state variables, 200 shapes, 8 trails, 2{,}000 characters per formula, nesting depth 48, duration up to 600\,s. Unknown fields and unknown names are errors.
 
-\subsection{Index file, schema \code{grandphysics.index/1}}
-The file maps each module name to its path, the SHA-256 hash of its source and its declarations. A declaration has \code{name}, \code{kind}, \code{signature}, \code{line}, and optionally \code{end}, \code{doc}, \code{sorry} and \code{private}. The exporter adds \code{uses}.
-
-\subsection{Backend interface}
-\begin{lstlisting}
-pub trait Backend: Send + Sync {
-    fn name(&self) -> String;
-    fn kind(&self) -> DeviceKind;
-    fn accelerations(&self, pos: &[[f32; 4]],
-        law: &Gravity) -> Result<Vec<[f32; 4]>>;
-}
-\end{lstlisting}
-A new device implements this trait and registers with the planner, which calibrates it. A backend whose calibration fails is left out.
-
-\subsection{Commands}
-Table~\ref{tab:cli} lists the commands that are available without the IDE.
-\begin{table}[H]
-\caption{The \texttt{gp} Command}\label{tab:cli}
-\centering\footnotesize
-\begin{tabularx}{\columnwidth}{@{}>{\ttfamily\scriptsize}p{32mm}L@{}}
-\toprule
-\normalfont\footnotesize\textbf{Command} & \textbf{Effect} \\
-\midrule
-scenes, search <words> & List scenes, search declarations \\
-coverage & Count declarations and citations by area \\
-check [files] & Run all laws, resolve all Lean names \\
-frame <scene> {-}{-}t <s> & Print one frame as JSON \\
-index <repo> -o <file> & Write an index; \code{{-}{-}against} compares it \\
-repo list | add | update & Manage Lean repositories \\
-ask <question> & Ask the assistant \\
-ai scene | lean <request> & Draft, check and save \\
-ai models | download & Local models for this machine \\
-know ask | way <a> <b> & Search the graph, connect two things \\
-mcp & Serve the tools to an agent \\
-bench [{-}{-}json] & Measure frames, index and devices \\
-export, serve [scene] & Data for the player, local server \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
 \subsection{Scenes and measured residuals}
 Table~\ref{tab:scenes} lists every built-in scene with its number of laws and, of these, the one that comes nearest to its tolerance. \code{gp check} prints all of them.
 
@@ -173,7 +90,6 @@ Table~\ref{tab:scenes} lists every built-in scene with its number of laws and, o
   \item The tool server opens no network connection and writes only new files in \code{scenes/}. Drafts that import \code{Lean}, \code{Lake}, \code{Init} or \code{Std} are refused.
   \item API keys come from the keychain of the system or the environment and are never written to a file.
   \item Telemetry, crash reports, automatic updates and account sign-in are off by default.
-  \item Repository addresses must use HTTPS. Git never prompts for a password.
   \item \code{gp serve} listens on the local machine and refuses requests with a foreign host name.
   \item Scene files cannot run code. Lean files can, when Lean elaborates them, as in any Lean editor.
 \end{itemize}

@@ -48,7 +48,7 @@ pub struct Local {
     pub threads: usize,
     /// Tokens that one conversation can hold.
     pub context: usize,
-    /// Lets a graphics processor read prompts when it is faster than the processor.
+    /// Lets a graphics processor read prompts when it is faster than the processor. Off until it was measured on one.
     pub gpu: bool,
 }
 
@@ -61,7 +61,7 @@ impl Default for Local {
             server_model: String::new(),
             threads: 0,
             context: catalog::CONTEXT,
-            gpu: true,
+            gpu: false,
         }
     }
 }

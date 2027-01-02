@@ -1,6 +1,7 @@
 \documentclass[conference]{IEEEtran}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{stfloats}
 \usepackage{mathptmx}
 \usepackage{amssymb}
 \usepackage[scaled=.9]{helvet}
@@ -203,7 +204,7 @@ PhysLib is the first repository and not a special case. \code{gp repo add} regis
 \section{Scenes and Trust}\label{sec:scenes}
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.78\textwidth]{../docs/images/ide-goals.jpg}
+\includegraphics[width=.62\textwidth]{../docs/images/ide-goals.jpg}
 \caption{GrandPhysics on Linux. Left: the Lean proof of Proposition~\ref{p:euler}. Middle: the Stage runs the same explicit Euler method, and the total energy climbs as the theorem says. Right: the proof state at the cursor, in the induction step.}\label{fig:ide}
 \end{figure*}
 
@@ -312,7 +313,7 @@ The statements speak about what the Rust program returns, including the absence 
 The command \code{gp ai} sends a request to the chosen model, local or in the cloud, and runs the loop of Fig.~\ref{fig:gate}. Before the kernel sees a Lean draft, a screen rejects words that could fake a proof or run code during elaboration, such as \code{axiom} and \code{\#eval}. The screen can only reject more, never accept more. We have tested the loop with scripted models, including one that cheats, and the request formats against recorded shapes. An independent client, the official protocol library, connects to the tool server in both its current and its previous revision. We have not measured how often a given model succeeds.
 
 \section{Evaluation}\label{sec:eval}
-All times are from a cloud machine with four cores of an Intel Xeon at 2.3\,GHz and no GPU. The commands are \code{gp bench} and \code{gp check}.
+Unless stated, times are from a cloud machine with four cores of an Intel Xeon at 2.3\,GHz and no GPU. The commands are \code{gp bench} and \code{gp check}.
 
 \begin{table}[t]
 \caption{Measured Times}\label{tab:perf}
@@ -341,7 +342,7 @@ Index again, no changes & 23\,ms & \\
 \centering\input{figures/forces}
 \caption{All-pairs gravity on three backends. The Vulkan driver here runs on the processor, so the curve tests the GPU code path and says nothing about GPU speed.}\label{fig:forces}
 \end{figure}
-\textbf{Devices.} Fig.~\ref{fig:forces} compares force kernels for gravity with $n$ bodies, the standard all-pairs method~\cite{nyland2007}. Four threads gain a factor of 2.6 at 8{,}192 bodies. We had no GPU to measure. CPU and GPU backends exist, the latter through wgpu on Vulkan, Metal and Direct3D~12. TPUs and other accelerators are an interface without an implementation. The kernel is available to the library and the benchmark and is not yet used by a built-in scene.
+\textbf{Devices.} Fig.~\ref{fig:forces} compares force kernels for gravity with $n$ bodies, the standard all-pairs method~\cite{nyland2007}. Four threads gain a factor of 2.6 at 8{,}192 bodies. The GPU backend uses wgpu, which reaches Vulkan, Metal and Direct3D~12. We also ran it on a desktop computer with an AMD Radeon Pro 555X, a modest card, through Metal: 8{,}192 bodies take 8.4\,ms there, against 225\,ms on one core of the same machine, and below about 1{,}000 bodies the processor wins, as Proposition~\ref{p:planner} expects. TPUs and other accelerators are an interface without an implementation. The kernel is available to the library and the benchmark and is not yet used by a built-in scene.
 
 \textbf{Correctness.} All 122 law checks pass, and all 189 cited names resolve at the pinned commit. All 189 are compiled, and none rests on \code{sorry}. Each of the 46 questions has exactly one right option. A browser test compares the Library page with the index, answers every question, sweeps a slider, and uses the player by keyboard alone and at the width of a phone. The check earned its place during development, when it found two citations with a wrong namespace.
 
