@@ -22,7 +22,7 @@ futures.workspace = true
 gp-agent = { path = "../../crates/gp-agent" }
 gp-ai = { path = "../../crates/gp-ai" }
 gp-know = { path = "../../crates/gp-know" }
-gp-local = { path = "../../crates/gp-local" }
+gp-local = { path = "../../crates/gp-local", features = ["gpu"] }
 gp-mcp = { path = "../../crates/gp-mcp" }
 gp-scene = { path = "../../crates/gp-scene" }
 gp-sim = { path = "../../crates/gp-sim" }

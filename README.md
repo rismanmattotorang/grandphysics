@@ -211,7 +211,7 @@ Version 0.1, an early release.
 |---|---|
 | Works, and is tested | IDE on Linux, web player, map, desktop player, command line, local assistant, agent tools, Lean proofs |
 | Builds, passes its tests and plays a scene on hosted machines, not signed | IDE on macOS, for Intel and Apple silicon, and on Windows |
-| Works on the one card we have, off by default | A graphics processor that reads for the local assistant, in the terminal |
+| Works on the one card we have, off by default | A graphics processor that reads for the local assistant |
 | Written but not tested | Calls to the live model services with a real key |
 | Not started | TPU and other accelerators, a study with learners |
 

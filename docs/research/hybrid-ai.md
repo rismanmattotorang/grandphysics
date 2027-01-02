@@ -136,6 +136,6 @@ The engine gives one chunk to each of the two, compares the times, and keeps the
 | A device lost in the middle of a prompt | The answer is the same as without it |
 | A real one: AMD Radeon Pro 555X (2 GB) through Metal, 512 tokens with MiniCPM5 1B | 98 to 108 tokens a second, against 63 to 69 on the four cores of that iMac while another program used part of them. Divergence 0.002 |
 
-This one card is all we have tested, so the switch is off at first. `gp ai use local --gpu on` turns it on in the terminal. The assistant inside the IDE does not use it yet.
+This one card is all we have tested, so the switch is off at first. `gp ai use local --gpu on` turns it on, and so does the switch in the AI settings of the IDE.
 
 Not supported there: models of the Qwen family, which stay on the processor. For large models a local server such as Ollama, LM Studio or llama.cpp is better. GrandPhysics uses it like a local model: no key, and nothing leaves the machine. This path is tested against a server on a processor only.
