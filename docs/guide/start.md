@@ -36,7 +36,7 @@ cd zed && cargo run --release -p zed
 
 If Zed's repository is already on your disk, `./ide/apply.sh ../zed` copies from it and leaves your clone alone.
 
-You can also skip the build. Every successful [IDE](https://github.com/rismanmattotorang/grandphysics/actions/workflows/ide.yml) run on GitHub offers these files under *Artifacts*. You need to be signed in to GitHub.
+You can also skip the build. The [releases](https://github.com/rismanmattotorang/grandphysics/releases) have these files. Every successful [IDE](https://github.com/rismanmattotorang/grandphysics/actions/workflows/ide.yml) run also offers them under *Artifacts*, to people signed in to GitHub.
 
 | Computer | File | How to start it |
 |---|---|---|

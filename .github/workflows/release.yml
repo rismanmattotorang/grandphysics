@@ -1,0 +1,51 @@
+name: Release
+# Publishes the packages of a run of the IDE workflow on main, once for each version.
+on:
+  workflow_run:
+    workflows: [IDE]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id: { description: A successful run of the IDE workflow on main, required: true }
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency: release
+
+jobs:
+  release:
+    # Only what was built from main of this repository, and passed every job there.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: ${{ github.event.workflow_run.id || inputs.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The commit that was built
+        run: |
+          read -r sha branch conclusion < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" \
+            --jq '"\(.head_sha) \(.head_branch) \(.conclusion)"')
+          test "$branch" = main && test "$conclusion" = success
+          git fetch -q --depth 1 origin "$sha" && git checkout -q "$sha"
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: grandphysics-*
+          merge-multiple: true
+          path: dist
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
+      - name: Publish
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is already released"; exit 0; fi
+          test "$(ls dist | wc -l)" = 4
+          (cd dist && sha256sum -- * > SHA256SUMS)
+          gh release create "v$version" dist/* --target "$SHA" --title "GrandPhysics $version" --notes-file docs/release-notes.md

@@ -64,6 +64,8 @@ The set has 140 physics questions in `crates/gp-agent/eval/questions.json`. We t
 - Fast answers are those where the program had the result before the model began. A question without a formula or a scene takes half a minute.
 - **Cloud models were not measured.** The project has no keys, so the cloud path is tested with mock servers only. With a key: `gp ai key set claude`, then `gp ai eval --provider claude`.
 
+**Nanbeige4.3 3B**, the larger model, ran the same 35 questions once with the program, after the last change to it: 34 right (13, 5, 13 and 3). Half of the answers came within 43 s and nine of ten within 208 s, while other programs used the machine at times. It was not run alone. MiniCPM5 2B stays the default, because its answers come ten times sooner.
+
 The raw answers are in `crates/gp-agent/eval/results`.
 
 ## Limits
