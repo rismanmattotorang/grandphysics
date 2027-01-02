@@ -674,6 +674,24 @@ pub fn dot_batch(fmt: Format, w: &[u8], acts: &[QuantAct], out: &mut [f32]) {
     }
 }
 
+// grandphysics: rows that [`dot_rows`] takes at once.
+pub const ROWS: usize = 4;
+
+/// grandphysics: [`ROWS`] weight rows, one after the other in `w`, against a prompt. Row `r` and activation `b`
+/// write `out[r * acts.len() + b]`, with the same bits as [`dot_batch`]. Without a kernel for it nothing happens
+/// and the answer is `false`.
+#[inline]
+pub fn dot_rows(fmt: Format, w: &[u8], acts: &[QuantAct], out: &mut [f32]) -> bool {
+    debug_assert!(out.len() >= ROWS * acts.len());
+    #[cfg(target_arch = "x86_64")]
+    if crate::simd::have_batched() {
+        // SAFETY: as in `dot_batch`.
+        return unsafe { crate::simd::dot_rows(fmt, w, acts, out) };
+    }
+    let _ = (fmt, w, acts, out);
+    false
+}
+
 #[allow(clippy::identity_op, clippy::needless_range_loop)]
 pub fn dot_scalar(fmt: Format, w: &[u8], a: &QuantAct) -> f32 {
     debug_assert_eq!(w.len(), row_bytes(fmt, a.n));

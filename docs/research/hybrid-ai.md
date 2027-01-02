@@ -111,7 +111,14 @@ The harness is the program around the model: what it is shown, which tools it ma
 
 Reading a prompt is arithmetic, and writing an answer is memory traffic. The engine treats them apart.
 
-**The processor** reads a prompt in chunks of 64 tokens, so each weight is unpacked once for all of them. On processors with AVX-512 VNNI the inner step is two instructions for 64 weights instead of six (`smiley-core/src/avx512.rs`). Every result is the same to the last bit.
+**The processor** reads a prompt in chunks of 64 tokens, so each weight is unpacked once for all of them. It takes four rows of weights at a time (`rows_k` in `smiley-core/src/simd.rs`). The numbers of 64 tokens fill more than the fastest cache. One row at a time reads all of them again for each row, and the core waits. Four rows share each load. Every result is the same to the last bit.
+
+| 512 tokens, four Xeon cores at 2.3 GHz | One row | Four rows |
+|---|---|---|
+| MiniCPM5 1B | 164 tokens/s | 224 tokens/s |
+| MiniCPM5 2B | 63 tokens/s | 83 tokens/s |
+
+We also wrote the inner step for AVX-512 VNNI, with two instructions instead of six. It brought 2 to 11 % without the change above and made things slower with it, so it is gone. ARM still takes one row at a time.
 
 **A graphics processor** can read prompts through Vulkan, Metal or Direct3D 12 (`gp-local/src/gpu.rs`). It runs every layer in the same 8-bit arithmetic and returns the keys and values to the processor's cache. The processor then writes the answer. That division has three reasons:
 

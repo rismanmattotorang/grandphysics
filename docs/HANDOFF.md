@@ -20,7 +20,7 @@ When a scene is added, the counts change in `README.md`, `ROADMAP.md`, `site/ind
 
 - Nanbeige4.3 3B runs in the engine and wrote the same 26 tokens as llama.cpp on one prompt. Still to do: `GP_TEST_MODEL=<file> cargo test --release -p gp-local --test model`, `gp ai eval --model nanbeige43-3b`, its speed, and the ARM test of the Q5_K kernel.
 - The graphics processor for local models (`crates/gp-local/src/gpu.rs`) has run on one AMD card through Metal and on a software driver. Other makers are untested, and the IDE does not use it: give `gp_stage` the feature `gpu` of `gp-local`, and build all packages again. To measure: `cargo run --release -p gp-local --features gpu --example gpu -- <model.gguf> 512`.
-- The kernels for AVX-512 VNNI give the same bits, but no speed has been measured on a quiet machine: `cargo run --release -p smiley-core --example prefill_bench -- <model.gguf> 4 512 2 64,128`, with and without `SMILEY_CORE_NO_AVX512=1`.
+- Prompts are read four rows at a time on x86-64 only. `neon.rs` has no `dot_rows` yet. To measure: `cargo run --release -p smiley-core --example prefill_bench -- <model.gguf> 4 512 2 64,128`.
 
 ## Next
 

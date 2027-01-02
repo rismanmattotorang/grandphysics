@@ -25,7 +25,7 @@ use crate::gguf::{f16, Format, Gguf, TensorInfo};
 use crate::kv::KvCache;
 use crate::lbq::Slb;
 use crate::pool::{share, Claims, Pool};
-use crate::quant::{dot_batch, row_bytes, QuantAct};
+use crate::quant::{dot_batch, dot_rows, row_bytes, QuantAct, ROWS};
 use crate::tokenizer::Tokenizer;
 use std::time::Instant;
 
@@ -1075,6 +1075,7 @@ impl Model {
         let claims = Claims::new(total, pool.width(), claim_rows(nb));
         pool.run(|wk, _| {
             let mut tmp = [0.0f32; MAX_BATCH];
+            let mut many = [0.0f32; ROWS * MAX_BATCH];
             claims.drain(wk, |lo, hi| {
                 let mut off = 0usize;
                 for j in jobs {
@@ -1084,7 +1085,19 @@ impl Model {
                     if a < z {
                         let rb = row_bytes(j.w.kind, n);
                         let bytes = self.g.bytes(j.w);
-                        for r in (a - off)..(z - off) {
+                        let (mut r, end) = (a - off, z - off);
+                        // grandphysics: several rows at once where the kernel can, so that the activations
+                        // cross from the second cache once for all of them.
+                        while r + ROWS <= end
+                            && dot_rows(j.w.kind, &bytes[r * rb..(r + ROWS) * rb], acts, &mut many)
+                        {
+                            for (i, &v) in many[..ROWS * nb].iter().enumerate() {
+                                // SAFETY: as below.
+                                unsafe { j.out.set(i % nb * rows + r + i / nb, v) };
+                            }
+                            r += ROWS;
+                        }
+                        for r in r..end {
                             dot_batch(j.w.kind, &bytes[r * rb..(r + 1) * rb], acts, &mut tmp[..nb]);
                             for (b, &v) in tmp[..nb].iter().enumerate() {
                                 // SAFETY: `Claims` hands every index of the concatenated row space to

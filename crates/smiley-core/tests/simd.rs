@@ -219,11 +219,11 @@ fn batched_kernels_match_the_scalar_specification_at_every_batch_width() {
     }
 }
 
-/// grandphysics: the kernels for a prompt take tiles of eight on AVX-512 and of four on AVX2. Their integers and the
-/// order of their floats are the same as in the tiled kernels, so a prompt reads the same on every machine.
+/// grandphysics: the kernels for a prompt, one row or four at a time, do the same integer work and the same order of
+/// floats as the tiled kernels, so a prompt reads the same in chunks of any size.
 #[test]
 fn a_wide_batch_equals_its_tiles_to_the_last_bit() {
-    use smiley_core::quant::dot_batch;
+    use smiley_core::quant::{dot_batch, dot_rows, ROWS};
     for fmt in [Format::Q4_K, Format::Q5_K, Format::Q6_K] {
         let n = 2048;
         let mut w = prng_bytes(0xFACE, row_bytes(fmt, n));
@@ -242,6 +242,17 @@ fn a_wide_batch_equals_its_tiles_to_the_last_bit() {
             }
             let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
             assert_eq!(bits(&wide), bits(&tiled), "{} nb={nb}", fmt.label());
+
+            // Four different rows at once, where there is a kernel for it.
+            let mut four = prng_bytes(0xD00D, ROWS * w.len());
+            sane(fmt, &mut four);
+            let mut together = vec![f32::NAN; ROWS * nb];
+            if dot_rows(fmt, &four, &acts, &mut together) {
+                for (row, out) in four.chunks(w.len()).zip(together.chunks(nb)) {
+                    dot_batch(fmt, row, &acts, &mut wide);
+                    assert_eq!(bits(out), bits(&wide), "{} rows nb={nb}", fmt.label());
+                }
+            }
         }
     }
 }
