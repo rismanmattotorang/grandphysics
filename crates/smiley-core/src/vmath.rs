@@ -106,6 +106,13 @@ pub fn exp_shift_sum(x: &mut [f32], shift: f32) -> f64 {
             return unsafe { exp_shift_sum_avx2(x, shift) };
         }
     }
+    // grandphysics: NEON here and in the three functions below.
+    #[cfg(target_arch = "aarch64")]
+    {
+        // SAFETY: NEON is part of the base instruction set.
+        return unsafe { crate::neon::exp_scaled_sum(x, shift, 1.0) };
+    }
+    #[allow(unreachable_code)]
     let mut sum = 0.0f64;
     for v in x.iter_mut() {
         *v = (*v - shift).exp();
@@ -144,6 +151,12 @@ pub fn exp_scaled_sum(x: &mut [f32], shift: f32, scale: f32) -> f64 {
             return unsafe { exp_scaled_sum_avx2(x, shift, scale) };
         }
     }
+    #[cfg(target_arch = "aarch64")]
+    {
+        // SAFETY: as above.
+        return unsafe { crate::neon::exp_scaled_sum(x, shift, scale) };
+    }
+    #[allow(unreachable_code)]
     let mut sum = 0.0f64;
     for v in x.iter_mut() {
         *v = ((*v - shift) * scale).exp();
@@ -185,6 +198,12 @@ pub fn max(x: &[f32]) -> f32 {
             return unsafe { max_avx2(x) };
         }
     }
+    #[cfg(target_arch = "aarch64")]
+    {
+        // SAFETY: as above.
+        return unsafe { crate::neon::max(x) };
+    }
+    #[allow(unreachable_code)]
     x.iter().copied().fold(f32::NEG_INFINITY, f32::max)
 }
 
@@ -218,6 +237,12 @@ pub fn swiglu(gate: &mut [f32], up: &[f32]) {
             return unsafe { swiglu_avx2(gate, up) };
         }
     }
+    #[cfg(target_arch = "aarch64")]
+    {
+        // SAFETY: as above; lengths equal.
+        return unsafe { crate::neon::swiglu(gate, up) };
+    }
+    #[allow(unreachable_code)]
     for (g, &u) in gate.iter_mut().zip(up) {
         *g = (*g / (1.0 + (-*g).exp())) * u;
     }

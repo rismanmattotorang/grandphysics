@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel, windows-2025]
+        os: [macos-15, macos-15-intel, windows-2025, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
     defaults:
       run: { shell: bash }
@@ -31,6 +31,7 @@ jobs:
       - run: rustup show
       - run: cargo test --release -p smiley-core -p gp-local -p gp-ai
       - name: The keychain keeps and deletes a key
+        if: runner.os != 'Linux' # A Linux runner has no keychain service.
         run: GP_TEST_KEYCHAIN=1 cargo test --release -p gp-ai --test keychain -- --nocapture
       - name: Download and verify a model
         run: |

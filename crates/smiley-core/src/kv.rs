@@ -329,6 +329,15 @@ impl KvCache {
                     }
                 }
                 let buf = if is_k { &mut self.k } else { &mut self.v };
+                // grandphysics: NEON.
+                #[cfg(target_arch = "aarch64")]
+                {
+                    if hd.is_multiple_of(8) {
+                        // SAFETY: `off + hd` elements fit (vec_index).
+                        unsafe { crate::neon::encode_f16(x, &mut buf[off * 2..(off + hd) * 2]) };
+                        return;
+                    }
+                }
                 for (i, &val) in x.iter().enumerate() {
                     let h = to_f16(val).to_le_bytes();
                     buf[(off + i) * 2] = h[0];
@@ -425,6 +434,29 @@ impl KvCache {
                 // SAFETY: features checked; `vec_index` and `p0 + n <= max_ctx` keep
                 // every read inside this head's run of positions.
                 unsafe { return self.decode_block_avx2(is_k, idx0, n, out) };
+            }
+        }
+        // grandphysics: NEON.
+        #[cfg(target_arch = "aarch64")]
+        {
+            if hd.is_multiple_of(8) {
+                let buf = if is_k { &self.k } else { &self.v };
+                match self.prec {
+                    KvPrec::F16 => {
+                        let b = &buf[idx0 * hd * 2..(idx0 + n) * hd * 2];
+                        // SAFETY: both slices have checked bounds, and `hd` is a multiple of 8.
+                        unsafe { crate::neon::decode_f16(b, &mut out[..n * hd]) };
+                    }
+                    KvPrec::I8 => {
+                        let scales = if is_k { &self.ks } else { &self.vs };
+                        for (p, row) in out.chunks_exact_mut(hd).enumerate().take(n) {
+                            let b = &buf[(idx0 + p) * hd..(idx0 + p + 1) * hd];
+                            // SAFETY: as above.
+                            unsafe { crate::neon::decode_i8(b, scales[idx0 + p], row) };
+                        }
+                    }
+                }
+                return;
             }
         }
         self.decode_block_scalar(is_k, idx0, n, out);
