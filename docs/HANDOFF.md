@@ -27,6 +27,21 @@ Branch `claude/project-thread-g2zoar`. Read [knowledge.md](knowledge.md) first.
 - There are now twelve agent tools. The README, the website and the paper still say ten. They are to be revised at the end, together with the numbers of the new phases.
 - Do not tune search on the `test` half of `eval/questions.json`.
 
+### Graph features and the map, in progress
+
+`crates/gp-graph`, `gp-know/src/map.rs`, the better `links.rs` and the map calls of `gp-wasm` are on `claude/project-thread-g2zoar`, taken from `claude/project-thread-2yqjz8` and put on `main`. Their tests and Clippy pass. Nothing uses the map yet.
+
+Measured on 4 cores with `cargo run --release -p gp-know --example graph`: 36,479 things and 165,886 links. Groups 29 ms (Nafs-Aql's function 221 ms, same modularity of 0.90), places for everything 2.1 s, places for 60 things 3 ms, map file 2.1 MB. Search is unchanged at 71 % in the first five.
+
+Left, in this order:
+
+1. False `uses` links to declarations with one-letter names. `a` has 558 links and `ε` has 69, which gives them too much weight in the map. Many come from names that `links.rs` does not yet see as bound. Compare precision and recall in `index.yml` before and after, and put them in `docs/knowledge.md`.
+2. Some groups have poor names, such as `alpha` or `Probabilistic theory, Probabilistic theory`.
+3. `gp export` writes `map.json` (ids, titles, sources, groups) and `map.bin` (`Atlas::to_bytes`).
+4. The page `#map` in `web`: the whole library in WebGL2, what is around a thing and the way between two things from `gp-wasm`. Plan: one of the four data inks for each of the four kinds, groups told apart by place and label, SVG with real text for the small views, and a second color mode for depth.
+5. `gp know way`, `open` and `export`.
+6. `NOTICE.md`, `CLAUDE.md`, `SPECS.md`, `docs/knowledge.md` and the browser test.
+
 ## In progress
 
 - [ ] Phase 9: the assistant itself (`crates/gp-agent`), which speaks the Agent Client Protocol to the IDE's agent panel. Then the comparison of local and cloud setups.

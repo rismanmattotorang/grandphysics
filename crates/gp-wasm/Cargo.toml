@@ -17,5 +17,6 @@ workspace = true
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
+gp-graph = { workspace = true, default-features = false }
 gp-scene.workspace = true
 gp-sim.workspace = true
